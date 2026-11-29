@@ -7,7 +7,8 @@ import { getRoster } from "./classrooms.service.js";
 const STRUGGLING_ATTEMPTS = 3;
 
 // The student's report totals plus per-level progress, sorted by level number.
-async function buildStudentReport(studentId) {
+// Callers must check that the viewer may see this student first.
+export async function getStudentReport(studentId) {
   const { data: report, error: reportError } = await adminSupabase
     .from("student_reports")
     .select(
@@ -54,7 +55,7 @@ async function buildStudentReport(studentId) {
 }
 
 export async function getMyReport(studentId) {
-  return buildStudentReport(studentId);
+  return getStudentReport(studentId);
 }
 
 export async function getStudentReportForTeacher(teacherId, studentId) {
@@ -72,7 +73,7 @@ export async function getStudentReportForTeacher(teacherId, studentId) {
     throw new AppError(404, "student_not_found");
   }
 
-  const report = await buildStudentReport(studentId);
+  const report = await getStudentReport(studentId);
   return {
     student: {
       user_id: student.user_id,
