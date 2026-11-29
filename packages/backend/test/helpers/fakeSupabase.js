@@ -40,7 +40,15 @@ export const newAuthClient = vi.fn();
 // reads the same table both ways (one row with maybeSingle, a list with await).
 export function fakeQuery(result, singleResult = result) {
   const query = {};
-  for (const method of ["select", "eq", "in", "order", "limit", "update"]) {
+  for (const method of [
+    "select",
+    "eq",
+    "in",
+    "order",
+    "limit",
+    "update",
+    "upsert"
+  ]) {
     query[method] = vi.fn(() => query);
   }
   query.maybeSingle = vi.fn(async () => singleResult);
