@@ -18,7 +18,13 @@ export const STUDENT = {
   role: "STUDENT",
   displayName: "Nova"
 };
-const USERS = [TEACHER, STUDENT];
+export const PARENT = {
+  token: "parent-token",
+  id: "parent-lee",
+  role: "PARENT",
+  displayName: "Mr. Lee"
+};
+const USERS = [TEACHER, STUDENT, PARENT];
 
 export const adminSupabase = {
   rpc: vi.fn(),
@@ -29,14 +35,16 @@ export const createUserClient = vi.fn();
 export const newAuthClient = vi.fn();
 
 // A stand-in for a Supabase query builder: every filter returns the builder,
-// and awaiting it (or calling maybeSingle/single) resolves to `result`.
-export function fakeQuery(result) {
+// and awaiting it resolves to `result`. maybeSingle/single resolve to
+// `singleResult`, which defaults to `result`; pass it separately when the code
+// reads the same table both ways (one row with maybeSingle, a list with await).
+export function fakeQuery(result, singleResult = result) {
   const query = {};
   for (const method of ["select", "eq", "in", "order", "limit", "update"]) {
     query[method] = vi.fn(() => query);
   }
-  query.maybeSingle = vi.fn(async () => result);
-  query.single = vi.fn(async () => result);
+  query.maybeSingle = vi.fn(async () => singleResult);
+  query.single = vi.fn(async () => singleResult);
   query.then = (resolve, reject) =>
     Promise.resolve(result).then(resolve, reject);
   return query;
