@@ -11,6 +11,7 @@ export class ApiError extends Error {
 }
 
 const API_BASE = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
+const TE8_INTENTIONAL_LINT_FAILURE = true;
 
 function apiUrl(path: string) {
   return `${API_BASE}${path}`;
