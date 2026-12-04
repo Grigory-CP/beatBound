@@ -10,6 +10,12 @@ export class ApiError extends Error {
   }
 }
 
+const API_BASE = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
+
+function apiUrl(path: string) {
+  return `${API_BASE}${path}`;
+}
+
 function isRefreshExempt(path: string) {
   return (
     path === "/api/auth/login" ||
@@ -20,7 +26,7 @@ function isRefreshExempt(path: string) {
 
 async function refreshSession() {
   try {
-    const response = await fetch("/api/auth/refresh", {
+    const response = await fetch(apiUrl("/api/auth/refresh"), {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" }
@@ -48,7 +54,7 @@ export async function apiFetch<T>(
   retry = true
 ): Promise<T> {
   try {
-    const response = await fetch(path, {
+    const response = await fetch(apiUrl(path), {
       credentials: "include",
       headers: {
         "Content-Type": "application/json",

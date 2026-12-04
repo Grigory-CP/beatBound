@@ -14,9 +14,17 @@ import { errorHandler } from "./errors.js";
 // requests with Supertest without opening a port. server.js starts it.
 const app = express();
 
+export function parseFrontendOrigins(value = process.env.FRONTEND_ORIGIN) {
+  const origins = (value ?? "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  return origins.length ? origins : ["http://localhost:3000"];
+}
+
 app.use(
   cors({
-    origin: process.env.FRONTEND_ORIGIN || "http://localhost:3000",
+    origin: parseFrontendOrigins(),
     credentials: true
   })
 );
