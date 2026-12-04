@@ -3,10 +3,19 @@ import * as auth from "../services/auth.service.js";
 import { requireAuth } from "../middleware/auth.js";
 
 const router = Router();
-const isProd = process.env.NODE_ENV === "production";
+
+export function sessionCookieOptions(nodeEnv = process.env.NODE_ENV) {
+  const isProd = nodeEnv === "production";
+  return {
+    httpOnly: true,
+    sameSite: isProd ? "none" : "lax",
+    secure: isProd,
+    path: "/"
+  };
+}
 
 function setSessionCookies(res, session) {
-  const base = { httpOnly: true, sameSite: "lax", secure: isProd, path: "/" };
+  const base = sessionCookieOptions();
   res.cookie("bb_access", session.access_token, {
     ...base,
     maxAge: session.expires_in * 1000
@@ -42,8 +51,9 @@ router.post(
 );
 
 router.post("/logout", (req, res) => {
-  res.clearCookie("bb_access", { path: "/" });
-  res.clearCookie("bb_refresh", { path: "/" });
+  const options = sessionCookieOptions();
+  res.clearCookie("bb_access", options);
+  res.clearCookie("bb_refresh", options);
   res.json({ ok: true });
 });
 

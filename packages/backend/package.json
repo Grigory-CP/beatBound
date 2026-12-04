@@ -4,9 +4,10 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "start": "node --env-file=.env src/server.js",
-    "dev": "node --env-file=.env --watch src/server.js",
-    "db:check": "node --env-file=.env src/scripts/checkDb.js",
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "dev": "node --env-file-if-exists=.env --watch src/server.js",
+    "db:check": "node --env-file-if-exists=.env src/scripts/checkDb.js",
+    "lint": "eslint . && prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest"
   },
