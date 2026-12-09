@@ -28,6 +28,8 @@ Tools, test files and counts, mocks and limitations: see [TESTING.md](TESTING.md
 
 This phase follows the class example for secure app access: passwords are hashed with bcrypt in Supabase Auth (never stored or sent in plain text, never in a URL); sign-in issues a signed JWT access token (short-lived) plus a refresh token; the tokens are sent as `httpOnly`, `SameSite=Lax` cookies (`Secure` in production) instead of local storage, so page JavaScript cannot read them (XSS protection). The backend also accepts `Authorization: Bearer ...`; `requireAuth` verifies the token on every protected request (401), `requireRole` checks the role (403), and Row Level Security in Postgres is a second check (each request uses a user-scoped DB client; the admin key is only used in `src/services/`). Students log in with a username (mapped to an internal email); teachers and parents use email. Sign-up and login are the only unprotected auth routes.
 
+In production the frontend and backend are two Vercel projects. The frontend's `packages/frontend/vercel.json` rewrites `/api/*` to the backend project, and `VITE_API_URL` is left empty, so the browser only ever talks to the site's own address and the login cookies are first-party. Calling the backend's own `*.vercel.app` address directly would make the cookies third-party (`vercel.app` is a public suffix), and private windows, Safari and phones block those.
+
 ### Sequence diagrams
 
 ```mermaid
