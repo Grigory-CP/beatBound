@@ -43,8 +43,6 @@ export async function getRoster(classId) {
 // 20261209000500). There is no scheduler: the backend runs the purge before
 // it shows classrooms to a teacher or a student. A failed purge is logged and
 // never blocks the page; the next request tries again.
-export const DAYS_BEFORE_DELETE = 30;
-
 export async function purgeExpiredClassrooms() {
   try {
     const { error } = await adminSupabase.rpc("purge_expired_classrooms");

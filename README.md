@@ -1,14 +1,29 @@
--- beatBound is an music learning environment for classrooms --
+# beatBound
+
+A music-learning RPG for classrooms: students sing notes and tap rhythms to defeat monsters across six worlds, while teachers and parents follow their progress.
+
 Lead Engineer: Amogh Arora; Scrum Master: Grigory Polunin; Product Owner: Edgar Olozagaste-Olea; Tester: All
+
+Requirements: [beatBound_SRD.md](beatBound_SRD.md). Tests: [TESTING.md](TESTING.md).
+
+## What it does
+
+- **Students** join a class with a code, then play 6 worlds of pitch and rhythm battles (bosses in Worlds 3 and 6). Singing is graded in the browser with Pitchy (any octave, ±50 cents, room-noise gate); rhythm rounds have a count-in, a metronome and tap grading. Damage follows accuracy: a 70% average defeats the monster. Clearing a world gives 100 XP; levels unlock avatars and leaderboard titles. Battles pause and resume, even after a refresh.
+- **Teachers** create classes with join codes; archive, restore and delete classes (archived classes are deleted after 30 days); see each student's current world, last played, minutes this week, pitch vs rhythm accuracy and a needs-help flag; and see the challenges with the lowest pass rate and the leaderboards.
+- **Parents** link one or more children with their codes, follow their progress, set a daily practice limit and unlink.
+- **Everyone** has a Settings page (password; email for adults, username for students), background music and sound effects, and a layout that works on phones.
+
+Stack: React 19 + Vite + TypeScript (`packages/frontend`), Express 5 (`packages/backend`), Supabase PostgreSQL + Auth (`supabase/migrations`). Deployed as two Vercel projects; see [Access control](#access-control-te6).
 
 ## Running locally
 
 - Backend: `cd packages/backend`, copy `.env.example` to `.env` and fill in `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `SUPABASE_PUBLISHABLE_KEY`, then run `npm install` and `npm run dev` to start on `:4000`.
 - Frontend: `cd packages/frontend`, run `npm install`, then `npm run dev` to start on `:3000`, which proxies `/api` to `:4000`.
+- Database: `npx supabase db push` from the repo root applies every migration in `supabase/migrations/` (first-time setup: [docs/supabase-setup.md](docs/supabase-setup.md)).
 
 ## Testing
 
-No database, `.env` file or network needed. From the repo root:
+382 automated tests (219 backend, 163 frontend); no database, `.env` file or network needed. From the repo root:
 
 ```bash
 npm install   # once
