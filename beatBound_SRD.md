@@ -1,7 +1,3 @@
-# STUDENT PROJECT TEMPLATE (SRS)
-
-_(INSTRUCTION FOR STUDENTS: THIS DOCUMENT SERVES AS THE FORMAL 'CONTRACT' FOR YOUR TEAM PROJECT. IT MUST BE MAINTAINED IN YOUR GITHUB REPOSITORY.)_
-
 # beatBound
 
 ## SOFTWARE REQUIREMENTS SPECIFICATION
@@ -12,9 +8,9 @@ _(INSTRUCTION FOR STUDENTS: THIS DOCUMENT SERVES AS THE FORMAL 'CONTRACT' FOR YO
 
 **THE ENGINEERING TEAM:**
 
-1. STUDENT A: Amogh Arora — Lead Engineer
-2. STUDENT B: Grigory Polunin — Scrum Master
-3. STUDENT C: Edgar Olozagaste-Olea — Product Owner
+1. Amogh Arora — Lead Engineer
+2. Grigory Polunin — Scrum Master
+3. Edgar Olozagaste-Olea — Product Owner
 
 **PROJECT ASSETS:**
 
@@ -48,6 +44,7 @@ _(INSTRUCTION FOR STUDENTS: THIS DOCUMENT SERVES AS THE FORMAL 'CONTRACT' FOR YO
 | 12/8/2026         | Edgar Olozagaste-Olea | Locked the six-world MVP game loop; added the quest map, microphone pitch and rhythm battle screen, pause/resume UI, six/ten-round battle rules, XP-only progression, and automated tests. Updated Sections 1, 5.1, 5.2, 5.4, 8 and 9.                                                                                                                                                          |
 | 12/8/2026         | Edgar Olozagaste-Olea | Replaced role-dashboard mocks with authenticated student, teacher and parent portals; connected reports, rosters, classroom management, parent linking/settings and both leaderboards; enforced the parent daily time limit when starting battles. Updated Sections 5.1, 5.2, 8 and 9.                                                                                                          |
 | 12/8/2026         | Amogh Arora           | Template conformance cleanup: linked table of contents, added Sections 2.1/2.2 and 4.1/4.2 headings, embedded the wireframes (6.1), added the persistent data list (7.1), listed every migration in 5.2, rebuilt the traceability matrix (8) with one row per user story and functional requirement, listed the AI models used (9), and set the submission date. Archived docs/backend-todo.md. |
+| 12/8/2026         | Amogh Arora           | Removed the template title and instruction lines, dropped the STUDENT A/B/C labels from the team list, and replaced the placeholder prompt in Section 9 with example prompts we used.                                                                                                                                                                                                           |
 
 ---
 
@@ -448,8 +445,10 @@ One row for every user story (Section 2) and every functional requirement (Secti
 ## 9. AI USAGE & DISCLOSURE (MANDATORY)
 
 - **MODEL(S) USED:** Claude (Anthropic), used through the Claude Code VS Code extension and claude.ai; GitHub Copilot (11/1 and 11/6 entries below); Codex (OpenAI) (12/8 entries below).
-- **PROMPTS USED DURING CODING:**
-  Help with generating the actual diagram after feeding it all the details
+- **PROMPTS USED DURING CODING (examples):**
+  - "Implement the battles endpoints from these rules: start a battle for an unlocked level, submit turns with score and accuracy, pause/resume/abandon, and do all writes in database functions that only service_role can run."
+  - "Write system tests for the classroom routes using the fake Supabase helper: create and list classrooms, 401 without a cookie, 403 for a student, and a hidden 500 on a database error."
+  - "Plan the least-privilege refactor: routes use a user-scoped Supabase client so RLS applies, and the secret-key admin client can only be imported from src/services/."
 - **Backend authentication (10/17/2026):** Claude (Anthropic) generated the sign-up/classroom database migration and the Express authentication code (routes, middleware, services) from our TE3 schema and TE4 design. Tested by Amogh Arora against our Supabase project: teacher sign-up, login, classroom creation, student sign-up with class code, `/api/auth/me`, and role checks (403 for students on teacher routes) all passed.
 - **Least-privilege access and classroom/levels endpoints (11/1/2026):** AI assistants (Claude and GitHub Copilot) were used to plan the least-privilege refactor and the classroom/levels endpoints, generate the code and migrations, and write/run temporary API tests. All changes were reviewed and tested by Amogh Arora.
 - **TE6 access control (11/6/2026):** AI assistants (Claude and GitHub Copilot) were used to plan and implement the TE6 frontend auth wiring and protected home page, write the sequence diagrams, and run temporary end-to-end tests (14 checks). All changes were reviewed and tested by Amogh Arora.
