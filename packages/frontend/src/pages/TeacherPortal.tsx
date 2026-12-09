@@ -5,7 +5,9 @@ import {
   CheckCircle2,
   Copy,
   Plus,
+  RotateCcw,
   Target,
+  Trash2,
   Trophy,
   Users
 } from "lucide-react";
@@ -19,13 +21,24 @@ import type {
   ClassroomLeaderboardRow,
   ClassroomReportResponse,
   GlobalLeaderboardRow,
+  RosterStudent,
   StudentReportResponse
 } from "../portals/types";
 import { SkeletonRows } from "../components/Skeleton";
+import { DAYS_BEFORE_DELETE, deletionInfo } from "../portals/classDeletion";
+import { accuracyLabel, lastPlayedLabel } from "../portals/studentStats";
 import "./Dashboard.css";
 import "./Portal.css";
 
 export type TeacherView = "dashboard" | "classes" | "reports";
+
+// One line under each page title, saying what that page is for.
+const TEACHER_SUBTITLES: Record<TeacherView, string> = {
+  dashboard: "Your classes at a glance: students, accuracy and battles won.",
+  classes:
+    "Create classes, share their join codes, and archive the ones you no longer teach.",
+  reports: "See who is progressing and who may need a little support."
+};
 
 interface ClassData {
   classroom: Classroom;
@@ -204,16 +217,43 @@ export default function TeacherPortal({
     }
   }
 
-  async function archiveClass(classroom: Classroom) {
+  // Delete an archived class for good (after the card's warning step).
+  async function deleteClass(classroom: Classroom) {
+    setSaving(true);
+    try {
+      await apiFetch(`/api/classrooms/${classroom.class_id}`, {
+        method: "DELETE"
+      });
+      await loadDashboard();
+      setError(null);
+      return true;
+    } catch {
+      setError("The classroom could not be deleted.");
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  // Archive (after the card's confirm step) or restore a class. Archiving
+  // keeps every student and their progress; only the join code stops working.
+  async function setClassActive(classroom: Classroom, isActive: boolean) {
     setSaving(true);
     try {
       await apiFetch(`/api/classrooms/${classroom.class_id}`, {
         method: "PATCH",
-        body: JSON.stringify({ is_active: false })
+        body: JSON.stringify({ is_active: isActive })
       });
       await loadDashboard();
+      setError(null);
+      return true;
     } catch {
-      setError("The classroom could not be archived.");
+      setError(
+        isActive
+          ? "The classroom could not be restored."
+          : "The classroom could not be archived."
+      );
+      return false;
     } finally {
       setSaving(false);
     }
@@ -236,9 +276,7 @@ export default function TeacherPortal({
                 ? "Progress and leaderboards"
                 : `Welcome, ${displayName}`}
           </h1>
-          <p className="dash-subtitle">
-            See who is progressing and who may need a little support.
-          </p>
+          <p className="dash-subtitle">{TEACHER_SUBTITLES[view]}</p>
         </div>
       </section>
 
@@ -251,7 +289,8 @@ export default function TeacherPortal({
           newClassName={newClassName}
           setNewClassName={setNewClassName}
           onCreate={createClass}
-          onArchive={archiveClass}
+          onSetActive={setClassActive}
+          onDelete={deleteClass}
           saving={saving}
         />
       ) : view === "reports" ? (
@@ -326,16 +365,20 @@ function TeacherClasses({
   newClassName,
   setNewClassName,
   onCreate,
-  onArchive,
+  onSetActive,
+  onDelete,
   saving
 }: {
   classes: ClassData[];
   newClassName: string;
   setNewClassName: (name: string) => void;
   onCreate: (event: FormEvent<HTMLFormElement>) => void;
-  onArchive: (classroom: Classroom) => void;
+  onSetActive: (classroom: Classroom, isActive: boolean) => Promise<boolean>;
+  onDelete: (classroom: Classroom) => Promise<boolean>;
   saving: boolean;
 }) {
+  const [confirmId, setConfirmId] = useState<number | null>(null);
+  const [deleteId, setDeleteId] = useState<number | null>(null);
   return (
     <>
       <section className="dash-panel portal-create-class">
@@ -379,22 +422,93 @@ function TeacherClasses({
                 {classroom.is_active ? "Active" : "Archived"}
               </p>
             </div>
-            {classroom.is_active && (
+            {classroom.is_active ? (
+              confirmId !== classroom.class_id && (
+                <button
+                  type="button"
+                  className="portal-archive"
+                  onClick={() => setConfirmId(classroom.class_id)}
+                  disabled={saving}
+                >
+                  <Archive size={16} aria-hidden="true" /> Archive
+                </button>
+              )
+            ) : (
               <button
                 type="button"
                 className="portal-archive"
-                onClick={() => onArchive(classroom)}
+                onClick={() => onSetActive(classroom, true)}
                 disabled={saving}
+                aria-label={`Restore ${classroom.name}`}
               >
-                <Archive size={16} aria-hidden="true" /> Archive
+                <RotateCcw size={16} aria-hidden="true" /> Restore
               </button>
+            )}
+            {classroom.is_active && confirmId === classroom.class_id && (
+              <div
+                className="portal-archive-confirm"
+                role="group"
+                aria-label={`Archive ${classroom.name}?`}
+              >
+                <p>
+                  Students keep their progress and can still play; the class
+                  code stops working. You can restore it within{" "}
+                  {DAYS_BEFORE_DELETE} days; after that it is deleted
+                  automatically.
+                </p>
+                <div>
+                  <button
+                    type="button"
+                    className="portal-small-button is-danger"
+                    onClick={async () => {
+                      if (await onSetActive(classroom, false)) {
+                        setConfirmId(null);
+                      }
+                    }}
+                    disabled={saving}
+                  >
+                    Archive {classroom.name}
+                  </button>
+                  <button
+                    type="button"
+                    className="portal-small-button"
+                    onClick={() => setConfirmId(null)}
+                    disabled={saving}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+            {!classroom.is_active && (
+              <ArchivedClassActions
+                classroom={classroom}
+                confirming={deleteId === classroom.class_id}
+                onAsk={() => setDeleteId(classroom.class_id)}
+                onCancel={() => setDeleteId(null)}
+                onDelete={async () => {
+                  if (await onDelete(classroom)) setDeleteId(null);
+                }}
+                saving={saving}
+              />
             )}
             {report?.students.length ? (
               <ul className="portal-roster">
                 {report.students.map((student) => (
                   <li key={student.user_id}>
-                    <span>{student.display_name}</span>
-                    <span>Level {student.level}</span>
+                    <span>
+                      {student.display_name}
+                      {student.needs_help && (
+                        <em className="portal-help-flag">Needs help</em>
+                      )}
+                    </span>
+                    <span>
+                      {student.current_world
+                        ? `World ${student.current_world.level_number}`
+                        : student.current_world === null
+                          ? "All cleared"
+                          : `Level ${student.level}`}
+                    </span>
                     <strong>
                       {Math.round(student.average_accuracy ?? 0)}%
                     </strong>
@@ -471,14 +585,17 @@ function TeacherReports({
             tone="pink"
           />
           <StatCard
-            label="Average score"
+            label="Average XP"
             value={String(
-              Math.round(Number(selected.report.report.average_score))
+              Math.round(Number(selected.report.report.average_xp ?? 0))
             )}
             icon={BarChart3}
             tone="green"
           />
         </section>
+      )}
+      {selected?.report && (
+        <StudentStatsTable students={selected.report.students} />
       )}
       <div className="dash-columns portal-leaderboards">
         <LeaderboardTable title="Class leaderboard" rows={classLeaderboard} />
@@ -531,7 +648,6 @@ function TeacherReports({
                         {studentReport.student.xp} XP
                       </span>
                     )}
-                    <span>{studentReport.report.total_score} points</span>
                     <span>
                       {Math.round(studentReport.report.average_accuracy)}%
                       accuracy
@@ -620,6 +736,137 @@ function GlobalTable({ rows }: { rows: GlobalLeaderboardRow[] }) {
         ))}
       </ol>
       {!rows.length && <p className="portal-muted">No scores yet.</p>}
+    </section>
+  );
+}
+
+// Under an archived class: when it will be deleted automatically, and a
+// Delete button with a warning step (deleting can't be undone).
+function ArchivedClassActions({
+  classroom,
+  confirming,
+  onAsk,
+  onCancel,
+  onDelete,
+  saving
+}: {
+  classroom: Classroom;
+  confirming: boolean;
+  onAsk: () => void;
+  onCancel: () => void;
+  onDelete: () => void;
+  saving: boolean;
+}) {
+  const deletion = deletionInfo(classroom.archived_at);
+  return (
+    <div className="portal-archived-note">
+      <p>
+        {deletion
+          ? `Deleted automatically on ${deletion.date} (${
+              deletion.daysLeft === 1 ? "1 day" : `${deletion.daysLeft} days`
+            } left) unless you restore it.`
+          : `Deleted automatically ${DAYS_BEFORE_DELETE} days after archiving unless you restore it.`}
+      </p>
+      {confirming ? (
+        <div
+          className="portal-archive-confirm is-warning"
+          role="group"
+          aria-label={`Delete ${classroom.name}?`}
+        >
+          <p>
+            <strong>This can't be undone.</strong> Students keep their XP and
+            worlds, but they will no longer see {classroom.name}, its teacher or
+            its class leaderboard, and its class report is deleted. They can
+            join a new class with a code.
+          </p>
+          <div>
+            <button
+              type="button"
+              className="portal-small-button is-danger"
+              onClick={onDelete}
+              disabled={saving}
+            >
+              Delete {classroom.name} for good
+            </button>
+            <button
+              type="button"
+              className="portal-small-button"
+              onClick={onCancel}
+              disabled={saving}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="portal-small-button"
+          onClick={onAsk}
+          disabled={saving}
+        >
+          <Trash2 size={16} aria-hidden="true" /> Delete class
+        </button>
+      )}
+    </div>
+  );
+}
+
+// Reports: one row per student with where they are and how they practice.
+function StudentStatsTable({ students }: { students: RosterStudent[] }) {
+  const needHelp = students.filter((student) => student.needs_help).length;
+  return (
+    <section className="dash-panel portal-panel portal-student-stats">
+      <div className="dash-panel-head">
+        <h2>Students at a glance</h2>
+        <p className="portal-muted">
+          {needHelp
+            ? `${needHelp} ${needHelp === 1 ? "student needs" : "students need"} help: 3 or more tries on their current world.`
+            : "Nobody is stuck: no one has 3 or more tries on their current world."}
+        </p>
+      </div>
+      {students.length ? (
+        <div className="portal-table-scroll">
+          <table className="portal-table">
+            <thead>
+              <tr>
+                <th scope="col">Student</th>
+                <th scope="col">Current world</th>
+                <th scope="col">Last played</th>
+                <th scope="col">This week</th>
+                <th scope="col">Pitch</th>
+                <th scope="col">Rhythm</th>
+              </tr>
+            </thead>
+            <tbody>
+              {students.map((student) => (
+                <tr key={student.user_id}>
+                  <th scope="row">
+                    {student.display_name}
+                    {student.needs_help && (
+                      <em className="portal-help-flag">Needs help</em>
+                    )}
+                  </th>
+                  <td>
+                    {student.current_world
+                      ? `${student.current_world.level_number}. ${student.current_world.title}`
+                      : "All worlds cleared"}
+                    {student.needs_help && (
+                      <small> ({student.current_world_attempts} tries)</small>
+                    )}
+                  </td>
+                  <td>{lastPlayedLabel(student.last_played_at)}</td>
+                  <td>{student.minutes_this_week ?? 0} min</td>
+                  <td>{accuracyLabel(student.pitch_accuracy)}</td>
+                  <td>{accuracyLabel(student.rhythm_accuracy)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="portal-muted">No students in this class yet.</p>
+      )}
     </section>
   );
 }

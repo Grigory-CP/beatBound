@@ -288,6 +288,8 @@ button,
 .portal-empty button,
 .portal-create-class button,
 .portal-controls form > button,
+.portal-link-form button,
+.settings-form button,
 .tutorial-page .tutorial-primary {
   color: var(--plank-text, #fff3d6);
   font-size: 20px;
@@ -317,14 +319,18 @@ button,
 .dash-primary-button:active,
 .portal-empty button:active,
 .portal-create-class button:active,
-.portal-controls form > button:active {
+.portal-controls form > button:active,
+.portal-link-form button:active,
+.settings-form button:active {
   transform: translateY(2px);
   box-shadow: none;
 }
 
 .submit:disabled,
 .portal-create-class button:disabled,
-.portal-controls form > button:disabled {
+.portal-controls form > button:disabled,
+.portal-link-form button:disabled,
+.settings-form button:disabled {
   filter: grayscale(0.6) brightness(0.9);
 }
 
@@ -337,6 +343,7 @@ button,
 .review-edit,
 .home-logout,
 .portal-archive,
+.portal-small-button,
 .portal-code button {
   display: inline-flex;
   align-items: center;
@@ -364,6 +371,7 @@ button,
 
 .review-edit,
 .portal-archive,
+.portal-small-button,
 .portal-code button,
 .dash-icon-button {
   padding: 0 4px;
@@ -376,6 +384,7 @@ button,
 .tutorial-skip:hover,
 .review-edit:hover,
 .portal-archive:hover,
+.portal-small-button:hover,
 .dash-icon-button:hover {
   color: var(--wood-ink, #37180f);
   background: none;
@@ -386,8 +395,17 @@ button,
 .auth-back:active,
 .sh-link:active,
 .tutorial-skip:active,
-.portal-archive:active {
+.portal-archive:active,
+.portal-small-button:active:not(:disabled) {
   transform: translateY(2px);
+}
+
+/* The confirm step of a lasting action (unlink, archive): dark plank. */
+.portal-small-button.is-danger,
+.portal-small-button.is-danger:hover {
+  color: var(--plank-text, #fff3d6);
+  text-shadow: 0 2px 0 var(--wood-ink, #37180f);
+  border-image: url("/fantasy/plank.png") 5 4 fill / 10px 8px / 0 round;
 }
 
 /* Plain text links. */
@@ -413,6 +431,7 @@ button,
 .portal-controls select,
 .portal-create-class input,
 .portal-empty input,
+.portal-link-form input,
 .add-classroom input,
 .music-control .music-song select {
   color: var(--ink);
@@ -427,6 +446,7 @@ button,
 .portal-controls select:focus,
 .portal-create-class input:focus,
 .portal-empty input:focus,
+.portal-link-form input:focus,
 .music-control .music-song select:focus {
   background-color: #fff;
   border-color: var(--wood-ink, #37180f);

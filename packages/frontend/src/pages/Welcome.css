@@ -199,6 +199,19 @@
   }
 }
 
+/* The company slogan, matching the signed-in footer. */
+.welcome-slogan {
+  margin: 10px 0 0;
+  color: var(--ink-soft);
+  font-family: var(--font-pixel);
+  font-size: 20px;
+  letter-spacing: 0.02em;
+}
+
+.welcome-slogan q {
+  quotes: "\201C" "\201D";
+}
+
 .welcome-footer svg {
   margin-right: 8px;
   vertical-align: -3px;

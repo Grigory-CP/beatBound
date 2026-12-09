@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { LogOut, Music } from "lucide-react";
+import { LogOut, Music, Settings } from "lucide-react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { logout, me } from "../auth/api";
 import { avatarFor } from "../game/cosmetics";
@@ -196,6 +196,10 @@ function AccountMenu({
             <strong>{name || "…"}</strong>
           </p>
           {extra}
+          <Link to="/home/settings" className="app-menu-logout">
+            <Settings size={17} aria-hidden="true" />
+            Settings
+          </Link>
           <button type="button" className="app-menu-logout" onClick={onLogout}>
             <LogOut size={17} aria-hidden="true" />
             Log out
@@ -230,7 +234,9 @@ export function AppFooter({ onLogout }: { onLogout?: () => void }) {
             </span>
             <strong>beatBound</strong>
           </span>
-          <span>Music learning that moves with you.</span>
+          <q className="app-footer-slogan">
+            Music learning that moves with you.
+          </q>
         </p>
         <button
           type="button"

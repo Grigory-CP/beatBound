@@ -17,6 +17,14 @@ function utcDay(value) {
   return Number.isNaN(date.valueOf()) ? null : date.toISOString().slice(0, 10);
 }
 
+// Minutes the student has played today (UTC day); 0 if they last played on
+// an earlier day. Used by the daily limit and the student's settings page.
+export function minutesPlayedToday(student, now = new Date()) {
+  return utcDay(student?.last_played_at) === utcDay(now)
+    ? (student?.minutes_played_today ?? 0)
+    : 0;
+}
+
 export function playedMinutes(battle) {
   const started = new Date(battle?.started_at).valueOf();
   const ended = new Date(battle?.ended_at).valueOf();
@@ -46,10 +54,7 @@ async function enforceDailyTimeLimit(studentId) {
   if (settingsError) throw settingsError;
   if (!student) throw new AppError(404, "student_not_found");
 
-  const playedToday =
-    utcDay(student.last_played_at) === utcDay(new Date())
-      ? student.minutes_played_today
-      : 0;
+  const playedToday = minutesPlayedToday(student);
   if (
     settings?.daily_time_limit_min !== null &&
     settings?.daily_time_limit_min !== undefined &&

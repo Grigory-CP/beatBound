@@ -7,6 +7,7 @@ import {
   INVALID_CODE_MESSAGE,
   linkChild,
   listChildren,
+  unlinkChild,
   updateChildSettings
 } from "../services/parents.service.js";
 
@@ -75,6 +76,15 @@ router.post("/link", async (req, res, next) => {
 router.get("/children", async (req, res, next) => {
   try {
     res.json({ children: await listChildren(req.user.id) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete("/children/:id", async (req, res, next) => {
+  try {
+    const studentId = parseStudentId(req.params.id);
+    res.json(await unlinkChild(req.user.id, studentId));
   } catch (err) {
     next(err);
   }

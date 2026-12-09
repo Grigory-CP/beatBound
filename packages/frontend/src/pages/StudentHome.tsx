@@ -10,6 +10,7 @@ import {
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { apiFetch } from "../api/client";
 import { AppFooter } from "../components/AppHeader";
+import ClassEnded, { type MyClassroom } from "../components/ClassEnded";
 import LookPicker, { type Look } from "../components/LookPicker";
 import StudentHeader from "../components/StudentHeader";
 import Sprite from "../components/Sprite";
@@ -28,12 +29,7 @@ interface StudentHomeProps {
 }
 
 interface ClassroomMine {
-  classroom: {
-    class_id: number;
-    name: string;
-    teacher_name: string;
-    parent_link_code: string;
-  };
+  classroom: MyClassroom;
 }
 
 export default function StudentHome({
@@ -47,6 +43,7 @@ export default function StudentHome({
     null
   );
   const [error, setError] = useState(false);
+  const [joinedName, setJoinedName] = useState<string | null>(null);
   // "Choose my look" from a level-up opens the picker via ?look=1.
   const location = useLocation();
   const navigate = useNavigate();
@@ -254,8 +251,10 @@ export default function StudentHome({
               <div>
                 {classroom ? (
                   <>
-                    <strong>{classroom.name}</strong>
-                    <small>Teacher: {classroom.teacher_name}</small>
+                    <strong>{classroom.name ?? "No class yet"}</strong>
+                    {classroom.teacher_name && (
+                      <small>Teacher: {classroom.teacher_name}</small>
+                    )}
                     <small>Parent code: {classroom.parent_link_code}</small>
                   </>
                 ) : (
@@ -270,6 +269,20 @@ export default function StudentHome({
                 View ranks <ChevronRight size={18} aria-hidden="true" />
               </Link>
             </div>
+            {classroom?.is_active === false && (
+              <ClassEnded
+                classroom={classroom}
+                onJoined={(next) => {
+                  setClassroom(next);
+                  setJoinedName(next.name);
+                }}
+              />
+            )}
+            {joinedName && (
+              <p className="sh-class-joined" role="status">
+                You joined {joinedName}. Your XP and worlds came with you!
+              </p>
+            )}
           </section>
         </div>
 

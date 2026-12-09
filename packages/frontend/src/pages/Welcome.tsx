@@ -55,6 +55,9 @@ export default function Welcome() {
           <ShieldCheck size={18} aria-hidden="true" />
           Safe, focused, and made for young musicians
         </p>
+        <p className="welcome-slogan">
+          <q>Music learning that moves with you.</q>
+        </p>
       </main>
     </div>
   );
