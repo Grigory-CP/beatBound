@@ -8,6 +8,7 @@ import ParentPortal, { type ParentView } from "./ParentPortal";
 import StudentHome from "./StudentHome";
 import StudentLeaderboards from "./StudentLeaderboards";
 import TeacherPortal, { type TeacherView } from "./TeacherPortal";
+import AccountSettings from "./AccountSettings";
 
 type User = {
   id: string;
@@ -60,6 +61,16 @@ export default function Home() {
 
   const role = user.role.toUpperCase();
   const segment = location.pathname.split("/").filter(Boolean)[1] ?? "";
+
+  if (segment === "settings") {
+    return (
+      <AccountSettings
+        role={role}
+        displayName={user.displayName}
+        onLogout={handleLogout}
+      />
+    );
+  }
 
   if (role === "STUDENT") {
     return segment === "leaderboards" ? (

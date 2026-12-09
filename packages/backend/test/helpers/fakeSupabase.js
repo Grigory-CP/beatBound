@@ -29,7 +29,14 @@ const USERS = [TEACHER, STUDENT, PARENT];
 export const adminSupabase = {
   rpc: vi.fn(),
   from: vi.fn(),
-  auth: { getUser: vi.fn(), admin: { signOut: vi.fn() } }
+  auth: {
+    getUser: vi.fn(),
+    admin: {
+      signOut: vi.fn(),
+      getUserById: vi.fn(),
+      updateUserById: vi.fn()
+    }
+  }
 };
 export const createUserClient = vi.fn();
 export const newAuthClient = vi.fn();
@@ -88,6 +95,8 @@ export function resetFakeSupabase() {
     adminSupabase.from,
     adminSupabase.auth.getUser,
     adminSupabase.auth.admin.signOut,
+    adminSupabase.auth.admin.getUserById,
+    adminSupabase.auth.admin.updateUserById,
     createUserClient,
     newAuthClient
   ]) {

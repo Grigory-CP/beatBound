@@ -3,7 +3,7 @@ import { AppError } from "../errors.js";
 
 const STUDENT_EMAIL_DOMAIN =
   process.env.STUDENT_EMAIL_DOMAIN || "students.beatbound.app";
-const studentEmail = (username) =>
+export const studentEmail = (username) =>
   `${username.toLowerCase()}@${STUDENT_EMAIL_DOMAIN}`;
 
 function requireFields(fields, body) {
@@ -26,7 +26,7 @@ function checkDisplayName(displayName) {
   }
 }
 
-function checkPassword(password) {
+export function checkPassword(password) {
   if (password.length < 8) {
     throw new AppError(
       400,
