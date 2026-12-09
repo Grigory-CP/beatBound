@@ -239,6 +239,10 @@
   transition: transform 0.08s ease;
 }
 
+a.app-menu-logout {
+  text-decoration: none;
+}
+
 .app-menu-logout:active,
 .app-footer-logout:active {
   transform: translateY(2px);

@@ -289,6 +289,7 @@ button,
 .portal-create-class button,
 .portal-controls form > button,
 .portal-link-form button,
+.settings-form button,
 .tutorial-page .tutorial-primary {
   color: var(--plank-text, #fff3d6);
   font-size: 20px;
@@ -319,7 +320,8 @@ button,
 .portal-empty button:active,
 .portal-create-class button:active,
 .portal-controls form > button:active,
-.portal-link-form button:active {
+.portal-link-form button:active,
+.settings-form button:active {
   transform: translateY(2px);
   box-shadow: none;
 }
@@ -327,7 +329,8 @@ button,
 .submit:disabled,
 .portal-create-class button:disabled,
 .portal-controls form > button:disabled,
-.portal-link-form button:disabled {
+.portal-link-form button:disabled,
+.settings-form button:disabled {
   filter: grayscale(0.6) brightness(0.9);
 }
 

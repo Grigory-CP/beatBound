@@ -1,0 +1,76 @@
+/* Settings page (every role). Colors and frames come from site-theme.css. */
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 22px;
+  align-items: start;
+}
+
+.settings-card {
+  display: grid;
+  gap: 10px;
+}
+
+.settings-card h2 {
+  margin: 0;
+}
+
+.settings-card > p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.settings-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.settings-form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.settings-form input {
+  min-height: 44px;
+  padding: 9px 12px;
+  font-size: 16px;
+}
+
+.settings-form button {
+  justify-self: start;
+  padding: 10px 18px;
+  font-weight: 800;
+}
+
+.settings-warning {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 18px;
+  margin: 0;
+  line-height: 1.5;
+  color: #6b4a07;
+  background: #fff4d9;
+  border: 2px solid #a87a1c;
+}
+
+.settings-warning svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.settings-error,
+.settings-saved {
+  margin: 0;
+  font-weight: 700;
+}
+
+.settings-error {
+  color: var(--danger, #b3261e);
+}
+
+.settings-saved {
+  color: #1f5f3a;
+}
