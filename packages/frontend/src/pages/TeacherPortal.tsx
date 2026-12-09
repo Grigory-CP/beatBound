@@ -689,7 +689,10 @@ function ClassCards({ classes }: { classes: ClassData[] }) {
           <span>{classroom.class_code}</span>
           <div>
             <strong>{classroom.name}</strong>
-            <small>{report?.student_count ?? 0} students</small>
+            <small>
+              {report?.student_count ?? 0} students
+              {!classroom.is_active && " · Archived"}
+            </small>
           </div>
           <b>{Math.round(Number(report?.report.average_accuracy ?? 0))}%</b>
         </li>

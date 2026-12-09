@@ -296,10 +296,6 @@ export function releaseMusic(reason: string) {
   if (ducks.delete(reason)) applyVolume();
 }
 
-export function isMusicMuted() {
-  return state.muted;
-}
-
 export function setMusicMuted(value: boolean) {
   update({ muted: value });
   applyVolume();
@@ -321,10 +317,6 @@ function subscribe(listener: () => void) {
 
 export function useMusicState() {
   return useSyncExternalStore(subscribe, getMusicState, getMusicState);
-}
-
-export function useMusicMuted() {
-  return useMusicState().muted;
 }
 
 /** Play a track while this screen is shown (null leaves the music as is). */
