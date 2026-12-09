@@ -981,3 +981,89 @@ button,
     height: 40px;
   }
 }
+
+/* ---------- Every button reacts: lighter on hover, pressed on click ---------- */
+
+/* :where() has no specificity, so a component's own hover/press styles still
+   win; this only fills in buttons that had none (e.g. Copy code). The
+   individual `translate` property adds to any transform a button already
+   uses for its position. */
+:where(
+  button,
+  [role="button"],
+  summary,
+  a.app-nav-link,
+  a.app-brand,
+  a.app-menu-logout,
+  a.sh-link,
+  a.sh-button-primary,
+  a.sh-button-outline,
+  a.dash-primary-button,
+  a.dash-soft-button,
+  a.auth-back,
+  .battle-header > a,
+  .battle-result a,
+  .level-up-actions a,
+  .quest-page a,
+  .sh-classroom-card > a,
+  .role-card
+) {
+  transition:
+    filter 0.12s ease,
+    translate 0.08s ease;
+}
+
+@media (hover: hover) {
+  :where(
+      button,
+      [role="button"],
+      summary,
+      a.app-nav-link,
+      a.app-brand,
+      a.app-menu-logout,
+      a.sh-link,
+      a.sh-button-primary,
+      a.sh-button-outline,
+      a.dash-primary-button,
+      a.dash-soft-button,
+      a.auth-back,
+      .battle-header > a,
+      .battle-result a,
+      .level-up-actions a,
+      .quest-page a,
+      .sh-classroom-card > a,
+      .role-card
+    ):not(:disabled):hover {
+    filter: brightness(1.07);
+  }
+}
+
+:where(
+    button,
+    [role="button"],
+    summary,
+    a.app-nav-link,
+    a.app-brand,
+    a.app-menu-logout,
+    a.sh-link,
+    a.sh-button-primary,
+    a.sh-button-outline,
+    a.dash-primary-button,
+    a.dash-soft-button,
+    a.auth-back,
+    .battle-header > a,
+    .battle-result a,
+    .level-up-actions a,
+    .quest-page a,
+    .sh-classroom-card > a,
+    .role-card
+  ):not(:disabled):active {
+  translate: 0 2px;
+  filter: brightness(0.94);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(button, [role="button"], a):active {
+    translate: none;
+  }
+}

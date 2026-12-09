@@ -7,6 +7,10 @@ import "./styles/pixel-theme.css";
 import "./styles/fantasy-theme.css";
 import "./styles/site-theme.css";
 
+// iPhones only show a button's :active (pressed) style when the page listens
+// for touches; an empty listener is enough.
+document.addEventListener("touchstart", () => {}, { passive: true });
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
