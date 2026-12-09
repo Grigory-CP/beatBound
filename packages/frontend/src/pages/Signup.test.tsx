@@ -84,3 +84,17 @@ describe("Student sign-up errors from the server", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("Student sign-up success", () => {
+  it("opens the one-time tutorial", async () => {
+    serverAnswers(201, {
+      user: { id: "u1", role: "STUDENT", displayName: "Nova" }
+    });
+
+    await fillStudentSignupAndSubmit();
+
+    expect(
+      await screen.findByRole("heading", { name: "Welcome to beatBound!" })
+    ).toBeInTheDocument();
+  });
+});
