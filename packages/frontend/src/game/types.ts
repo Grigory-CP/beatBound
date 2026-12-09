@@ -3,6 +3,9 @@ export type ChallengeType = "PITCH" | "RHYTHM";
 export interface CharacterProgress {
   level: number;
   xp: number;
+  /** Chosen avatar and title ids (game/cosmetics.ts). */
+  avatar?: string;
+  title?: string;
 }
 
 export interface QuestLevel {

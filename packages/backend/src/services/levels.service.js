@@ -1,10 +1,11 @@
 import { adminSupabase } from "../db/supabase.js";
 import { AppError } from "../errors.js";
+import { characterLook } from "./characters.service.js";
 
 export async function getStudentProgress(studentId) {
   const { data: character, error: characterError } = await adminSupabase
     .from("characters")
-    .select("level, xp")
+    .select("*")
     .eq("student_id", studentId)
     .maybeSingle();
   if (characterError) throw characterError;
@@ -35,7 +36,11 @@ export async function getStudentProgress(studentId) {
   }
 
   return {
-    character: { level: character.level, xp: character.xp },
+    character: {
+      level: character.level,
+      xp: character.xp,
+      ...characterLook(character)
+    },
     progressByChallengeId
   };
 }

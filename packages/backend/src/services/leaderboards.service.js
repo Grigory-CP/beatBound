@@ -47,6 +47,8 @@ export async function getClassroomLeaderboard(user, classId) {
       user_id: student.user_id,
       display_name: student.display_name,
       level: student.level ?? 1,
+      avatar: student.avatar,
+      title: student.title,
       total_score: student.total_score ?? 0,
       average_accuracy: Number(student.average_accuracy ?? 0)
     }))

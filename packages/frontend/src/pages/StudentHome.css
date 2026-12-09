@@ -862,3 +862,18 @@
   --card: #ffffff;
   --edge: #ece9f2;
 }
+
+.sh-change-look {
+  justify-self: start;
+  margin-top: 10px;
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #4f3a86;
+  background: #efe8ff;
+  border-radius: 10px;
+}
+
+.sh-goal-mascot .sprite {
+  margin-inline: auto;
+}

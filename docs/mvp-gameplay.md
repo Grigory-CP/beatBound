@@ -15,9 +15,14 @@ learning loop that makes beatBound distinct.
    do not award the same XP again.
 7. Every 100 XP raises the character one level and unlocks the next world.
 
-Health is feedback for the battle presentation; the result is determined at
-the configured round limit. A passing average reduces enemy health to zero,
-while a failing average reduces player health to zero.
+Damage follows accuracy. The monster's health is the accuracy still needed
+for a 70% average over all of the quest's rounds: 70% every round defeats it
+on the last round, and better rounds defeat it sooner (100% every round wins
+in round 5 of 6). The player's health is the accuracy that can still be lost;
+it runs out only when a 70% average can no longer be reached, which ends the
+battle early as a loss. After a battle the summary shows accuracy, rounds,
+score and XP gained; a level-up pop-up lists new avatars and titles, a "Next
+world" button leads on, and beating World 6 shows a finale.
 
 ## Round flow
 
@@ -36,6 +41,10 @@ while a failing average reduces player health to zero.
 - **Music:** each kind of screen has a looping track (see `docs/music.md`).
 - **Tutorial:** new students see a three-step tutorial with a microphone
   check right after signing up.
+- **Monsters and avatars:** each world has its own monster (Off-Key Toad,
+  Off-Beat Werewolf, Echo Wraith, Ruins Ogre, Tempo Skull, Moonlight Demon).
+  Students fight as an avatar; levels 2 to 7 unlock more avatars and
+  leaderboard titles.
 
 ## Quest sequence
 

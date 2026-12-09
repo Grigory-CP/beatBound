@@ -172,3 +172,14 @@
     transform: translateY(6px);
   }
 }
+
+.student-board-card .student-board-list > li > span.student-board-who {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.student-board-who > span {
+  display: grid;
+}

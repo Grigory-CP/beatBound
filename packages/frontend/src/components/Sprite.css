@@ -1,0 +1,19 @@
+.sprite {
+  display: inline-block;
+  flex: none;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  image-rendering: pixelated;
+}
+
+@keyframes sprite-play {
+  to {
+    background-position: calc(var(--sheet-w) * -1) 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sprite {
+    animation-iteration-count: 1 !important;
+  }
+}

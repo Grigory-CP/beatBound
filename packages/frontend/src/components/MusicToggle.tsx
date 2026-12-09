@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Music, Volume2, VolumeX, X } from "lucide-react";
+import { Music, Sparkles, Volume2, VolumeX, X } from "lucide-react";
 import {
   chooseSong,
   MUSIC_LIBRARY,
@@ -8,15 +8,22 @@ import {
   setMusicVolume,
   useMusicState
 } from "../audio/music";
+import {
+  playSfx,
+  setSfxEnabled,
+  setSfxVolume,
+  useSfxState
+} from "../audio/sfx";
 import "./MusicToggle.css";
 
 /**
  * Music controls on every screen: a round button in the bottom-left corner
  * opens a small panel with mute, a volume slider and a song picker for the
- * current screen.
+ * current screen, plus an on/off switch and volume for sound effects.
  */
 export default function MusicToggle() {
   const { muted, volume, choices, scene } = useMusicState();
+  const effects = useSfxState();
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const silent = muted || volume === 0;
@@ -99,6 +106,50 @@ export default function MusicToggle() {
               </select>
             </label>
           )}
+
+          <div className="music-effects">
+            <span>Sound effects</span>
+            <div className="music-row">
+              <button
+                type="button"
+                className="music-mute"
+                aria-pressed={!effects.enabled}
+                aria-label={
+                  effects.enabled
+                    ? "Turn sound effects off"
+                    : "Turn sound effects on"
+                }
+                onClick={() => {
+                  setSfxEnabled(!effects.enabled);
+                  if (!effects.enabled) playSfx("confirm");
+                }}
+              >
+                {effects.enabled ? (
+                  <Sparkles size={20} aria-hidden="true" />
+                ) : (
+                  <VolumeX size={20} aria-hidden="true" />
+                )}
+              </button>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                value={Math.round(effects.volume * 100)}
+                aria-label="Sound effects volume"
+                disabled={!effects.enabled}
+                onChange={(event) =>
+                  setSfxVolume(Number(event.target.value) / 100)
+                }
+                onPointerUp={() => playSfx("confirm")}
+              />
+              <span className="music-value">
+                {effects.enabled
+                  ? `${Math.round(effects.volume * 100)}%`
+                  : "Off"}
+              </span>
+            </div>
+          </div>
         </div>
       )}
       <button

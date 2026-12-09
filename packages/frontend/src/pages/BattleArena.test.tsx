@@ -102,7 +102,13 @@ describe("Battle arena", () => {
     const fetchMock = stubApi({
       "GET /api/levels/2": { status: 200, body: rhythmLevel },
       "GET /api/battles/current": { status: 200, body: { battle: null } },
-      "POST /api/battles": { status: 201, body: { battle } }
+      "POST /api/battles": { status: 201, body: { battle } },
+      "GET /api/characters/me": {
+        status: 200,
+        body: {
+          character: { level: 1, xp: 0, avatar: "coral", title: "newcomer" }
+        }
+      }
     });
     const user = userEvent.setup();
     renderBattle(2);
@@ -121,6 +127,7 @@ describe("Battle arena", () => {
       screen.getByRole("button", { name: "Hear the rhythm" })
     ).toBeInTheDocument();
     expect(requestsSent(fetchMock)).toEqual([
+      "GET /api/characters/me",
       "GET /api/levels/2",
       "GET /api/battles/current",
       "POST /api/battles"
@@ -151,7 +158,7 @@ describe("Battle arena", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Round 4 of 6 is saved.")).toBeInTheDocument();
     expect(health("You")).toHaveAttribute("aria-valuenow", "80");
-    expect(health("Off-Key Goblin")).toHaveAttribute("aria-valuenow", "30");
+    expect(health("Off-Beat Werewolf")).toHaveAttribute("aria-valuenow", "30");
 
     await user.click(screen.getByRole("button", { name: "Resume" }));
 
@@ -159,7 +166,7 @@ describe("Battle arena", () => {
       await screen.findByRole("heading", { name: "60 BPM" })
     ).toBeInTheDocument();
     expect(health("You")).toHaveAttribute("aria-valuenow", "80");
-    expect(health("Off-Key Goblin")).toHaveAttribute("aria-valuenow", "30");
+    expect(health("Off-Beat Werewolf")).toHaveAttribute("aria-valuenow", "30");
     expect(requestsSent(fetchMock)).not.toContain("POST /api/battles");
   });
 
@@ -331,5 +338,76 @@ describe("Battle arena", () => {
       expect.anything(),
       expect.objectContaining({ segmentsMs: [1500, 1500], minVoicedMs: 500 })
     );
+  });
+
+  it("plays the finishing blow, then shows the summary, XP and level-up", async () => {
+    const lastRound = { ...pitchBattle, turns: 5, enemy_health: 8 };
+    stubApi({
+      "GET /api/levels/1": { status: 200, body: pitchLevel },
+      "GET /api/battles/current": { status: 200, body: { battle: lastRound } },
+      "POST /api/battles/7/turns": {
+        status: 200,
+        body: {
+          battle: {
+            ...lastRound,
+            status: "COMPLETED",
+            outcome: "WON",
+            turns: 6,
+            enemy_health: 0,
+            accuracy: 88,
+            score: 530
+          },
+          turn: { player_damage: 8, enemy_damage: 0 },
+          outcome: "WON",
+          level_result: {
+            passed: true,
+            first_clear: true,
+            xp_gained: 100,
+            xp: 100,
+            level: 2,
+            newly_unlocked: [2]
+          }
+        }
+      }
+    });
+    vi.mocked(openMicrophone).mockResolvedValue({
+      read: vi.fn(),
+      close: vi.fn(async () => {})
+    });
+    vi.mocked(capturePitch).mockResolvedValueOnce({
+      verdicts: [{ status: "heard", frequency: 261.63, voicedMs: 2000 }],
+      noisy: false
+    });
+    const user = userEvent.setup();
+    renderBattle(1);
+
+    await user.click(
+      await screen.findByRole("button", { name: "Check my note" })
+    );
+    expect(
+      await screen.findByText(
+        "Off-Key Toad is defeated!",
+        {},
+        { timeout: 3000 }
+      )
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole(
+        "heading",
+        { name: "You defeated the Off-Key Toad!" },
+        { timeout: 4000 }
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByText("+100 XP")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Next world/ })).toHaveAttribute(
+      "href",
+      "/battle/2"
+    );
+
+    const levelUp = screen.getByRole("dialog", { name: "You reached level 2" });
+    expect(levelUp).toHaveTextContent("Frog Knight");
+    expect(levelUp).toHaveTextContent("Note Finder");
+    await user.click(screen.getByRole("button", { name: "Keep playing" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });

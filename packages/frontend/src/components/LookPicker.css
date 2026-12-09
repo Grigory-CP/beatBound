@@ -1,0 +1,148 @@
+.look-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: rgb(31 20 60 / 0.55);
+}
+
+.look-picker {
+  display: grid;
+  gap: 10px;
+  width: min(640px, 100%);
+  padding: 24px;
+  color: #2b2240;
+  background: white;
+  border-radius: 24px;
+}
+
+.look-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.look-head h2 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.look-close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.look-hint {
+  margin: 0;
+  color: #6d6384;
+}
+
+.look-picker h3 {
+  margin: 10px 0 0;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #6d6384;
+}
+
+.look-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.look-option {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 130px;
+  padding: 10px 6px;
+  font-weight: 800;
+  background: #f6f2ff;
+  border: 2px solid transparent;
+  border-radius: 14px;
+}
+
+.look-option[aria-pressed="true"] {
+  outline: 3px solid #6b4fd8;
+  outline-offset: 2px;
+}
+
+.look-option:disabled {
+  cursor: not-allowed;
+}
+
+.look-option:disabled .sprite {
+  filter: brightness(0) opacity(0.35);
+}
+
+.look-option small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #8a7fa3;
+}
+
+.look-titles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.look-titles label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  font-weight: 700;
+  background: #f6f2ff;
+  border-radius: 999px;
+}
+
+.look-titles label[data-locked="true"] {
+  color: #9a93ad;
+}
+
+.look-titles small {
+  font-size: 11px;
+}
+
+.look-error {
+  margin: 0;
+  font-weight: 700;
+  color: #b6294d;
+}
+
+.look-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.look-actions button {
+  padding: 12px 18px;
+  font-weight: 800;
+  color: white;
+  background: #6b4fd8;
+  border-radius: 12px;
+}
+
+.look-actions .look-cancel {
+  color: #4f3a86;
+  background: #efe8ff;
+}

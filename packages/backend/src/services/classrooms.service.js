@@ -1,4 +1,5 @@
 import { adminSupabase } from "../db/supabase.js";
+import { characterLook } from "./characters.service.js";
 import { AppError } from "../errors.js";
 
 export async function createClassroom(teacherId, name) {
@@ -17,7 +18,7 @@ export async function getRoster(classId) {
   const { data, error } = await adminSupabase
     .from("students")
     .select(
-      "user_id, username, user:users!students_user_id_fkey(display_name), character:characters!characters_student_id_fkey(level, xp), report:student_reports!student_reports_student_id_fkey(total_score, battles_played, battles_won, average_accuracy)"
+      "user_id, username, user:users!students_user_id_fkey(display_name), character:characters!characters_student_id_fkey(*), report:student_reports!student_reports_student_id_fkey(total_score, battles_played, battles_won, average_accuracy)"
     )
     .eq("classroom_id", classId);
   if (error) throw error;
@@ -29,6 +30,7 @@ export async function getRoster(classId) {
       display_name: student.user?.display_name,
       level: student.character?.level,
       xp: student.character?.xp,
+      ...characterLook(student.character),
       total_score: student.report?.total_score,
       battles_played: student.report?.battles_played,
       battles_won: student.report?.battles_won,

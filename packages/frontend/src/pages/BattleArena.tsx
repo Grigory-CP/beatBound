@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties
+} from "react";
 import {
   ArrowLeft,
   Clock3,
@@ -7,12 +14,12 @@ import {
   Pause,
   Play,
   RotateCcw,
-  Shield,
+  Sparkles,
   Swords,
-  Trophy,
   Volume2,
   VolumeX
 } from "lucide-react";
+import { createPortal } from "react-dom";
 import { Link, useParams } from "react-router-dom";
 import { ApiError, apiFetch } from "../api/client";
 import {
@@ -29,6 +36,7 @@ import {
   noteToMidi
 } from "../audio/pitch";
 import { duckMusic, releaseMusic } from "../audio/music";
+import { holdSfx, playSfx, preloadSfx, releaseSfx } from "../audio/sfx";
 import {
   audioContext,
   heardAt,
@@ -57,6 +65,15 @@ import type {
   TurnResult
 } from "../game/types";
 import PageLoader from "../components/PageLoader";
+import PixelIcon from "../components/PixelIcon";
+import Sprite from "../components/Sprite";
+import {
+  avatarFor,
+  levelForXp,
+  unlocksBetween,
+  type Avatar
+} from "../game/cosmetics";
+import { EFFECTS, monsterFor, type Monster } from "../game/monsters";
 import "./BattleArena.css";
 
 type Feedback = { message: string; accuracy: number };
@@ -91,6 +108,8 @@ const SEQUENCE_PREVIEW_NOTE_MS = 700;
 export const SCORING_MIN_MS = 600;
 /** How long the round's score is shown before the next round appears. */
 export const REVEAL_MS = 2200;
+/** The finishing blow (death or knockout) plays this long before the summary. */
+export const ENDING_MS = 1500;
 
 const wait = (ms: number) =>
   new Promise<void>((resolve) => window.setTimeout(resolve, ms));
@@ -134,6 +153,9 @@ export default function BattleArena() {
   const [playingNote, setPlayingNote] = useState(false);
   const [scoring, setScoring] = useState(false);
   const [reveal, setReveal] = useState<Feedback | null>(null);
+  const [avatarId, setAvatarId] = useState<string | null>(null);
+  const [hits, setHits] = useState({ enemy: 0, player: 0 });
+  const [ending, setEnding] = useState(false);
 
   const leaving = useRef(false);
   const timers = useRef<number[]>([]);
@@ -149,6 +171,7 @@ export default function BattleArena() {
     clicks.current = [];
     releaseMusic("rhythm");
     releaseMusic("cue");
+    releaseSfx("rhythm");
   }, []);
 
   useEffect(() => {
@@ -157,8 +180,40 @@ export default function BattleArena() {
       leaving.current = true;
       clearSchedule();
       releaseMusic("listen");
+      releaseSfx("listen");
     };
   }, [clearSchedule]);
+
+  // Load the battle sounds early so the first hit is on time.
+  useEffect(() => {
+    preloadSfx([
+      "encounter",
+      "slash",
+      "impact",
+      "miss",
+      "enemy-death",
+      "debuff",
+      "pause",
+      "unpause",
+      "xp",
+      "level-up"
+    ]);
+  }, []);
+
+  // The student's chosen avatar fights for them (XP unlocks).
+  useEffect(() => {
+    let active = true;
+    apiFetch<{ character: { avatar?: string } }>("/api/characters/me")
+      .then((response) => {
+        if (active) setAvatarId(response.character.avatar ?? null);
+      })
+      .catch(() => {
+        // Keep the starter avatar.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Load the quest and any unfinished battle, so a paused (or interrupted)
   // battle comes back with the same round, health and score.
@@ -229,7 +284,9 @@ export default function BattleArena() {
       });
       setBattle(response.battle);
       setOtherBattle(null);
+      playSfx("encounter");
     } catch (requestError) {
+      playSfx("denied");
       setError(
         requestError instanceof ApiError &&
           requestError.code === "time_limit_reached"
@@ -261,6 +318,25 @@ export default function BattleArena() {
       setBattle(response.battle);
       setResult(response.level_result);
       setFeedback({ accuracy, message });
+      // A swing at the monster (or a miss), then its counter-attack.
+      playSfx(response.turn.player_damage > 0 ? "slash" : "miss");
+      if (response.turn.enemy_damage > 0) playSfx("impact", 350);
+      // Hit sparks on whoever took damage this round.
+      setHits((current) => ({
+        enemy: current.enemy + (response.turn.player_damage > 0 ? 1 : 0),
+        player: current.player + (response.turn.enemy_damage > 0 ? 1 : 0)
+      }));
+      if (response.battle.status === "COMPLETED") {
+        // Let the finishing blow play before the summary.
+        playSfx(
+          response.battle.outcome === "WON" ? "enemy-death" : "debuff",
+          500
+        );
+        setEnding(true);
+        timers.current.push(
+          window.setTimeout(() => setEnding(false), ENDING_MS)
+        );
+      }
       // Show the score big for a moment, then fade into the next round.
       if (response.battle.status !== "COMPLETED") {
         setReveal({ accuracy, message });
@@ -301,10 +377,12 @@ export default function BattleArena() {
   // graded as the student's voice, and comes back afterwards.
   async function checkPitch() {
     duckMusic("listen", 0);
+    holdSfx("listen");
     try {
       await listenAndGrade();
     } finally {
       releaseMusic("listen");
+      releaseSfx("listen");
     }
   }
 
@@ -431,8 +509,10 @@ export default function BattleArena() {
     setNotice(null);
     setError(null);
     if (mode === "play") setRhythmErrors(null);
-    // A song at another tempo would throw off the count, so it fades out.
+    // A song at another tempo would throw off the count, so it fades out,
+    // and effects wait until the round is over.
     duckMusic("rhythm", 0);
+    holdSfx("rhythm");
 
     let context: AudioContext;
     try {
@@ -501,6 +581,7 @@ export default function BattleArena() {
       patternStart.current + last + Math.max(beat, config.timing_window_ms * 3);
     at(end, () => {
       releaseMusic("rhythm");
+      releaseSfx("rhythm");
       setActiveCue(null);
       setRhythm({ phase: "idle" });
       if (mode === "play") void finishRhythm(pattern, config.timing_window_ms);
@@ -558,7 +639,9 @@ export default function BattleArena() {
         { method: "POST" }
       );
       setBattle(response.battle);
+      playSfx(action === "pause" ? "pause" : "unpause");
     } catch {
+      playSfx("denied");
       setError(`The battle could not ${action}.`);
     } finally {
       setBusy(false);
@@ -572,6 +655,8 @@ export default function BattleArena() {
 
   const rhythmConfig =
     level.type === "RHYTHM" ? (level.config as RhythmConfig) : null;
+  const monster = monsterFor(level.level_number);
+  const avatar = avatarFor(avatarId);
 
   return (
     <div className="battle-page">
@@ -625,38 +710,97 @@ export default function BattleArena() {
             </button>
             {error && <p className="battle-error">{error}</p>}
           </section>
-        ) : battle.status === "COMPLETED" ? (
+        ) : battle.status === "COMPLETED" && !ending ? (
           <BattleResult
             battle={battle}
             result={result}
+            levelNumber={level.level_number}
+            monster={monster}
+            avatar={avatar}
             onReplay={startBattle}
             busy={busy}
           />
         ) : (
           <>
             <section className="battle-stage" aria-label="Battle status">
-              <HealthBar
-                label="You"
-                current={battle.player_health}
-                maximum={battle.player_max_health}
-              />
-              <div className="battle-versus">
-                <Shield size={58} aria-hidden="true" />
-                <span>VS</span>
-                <div className="battle-enemy" aria-hidden="true">
-                  {level.is_boss ? "🐉" : level.type === "PITCH" ? "👺" : "👹"}
+              <div className="battle-side">
+                <HealthBar
+                  label="You"
+                  current={battle.player_health}
+                  maximum={battle.player_max_health}
+                />
+                <div
+                  className="battle-fighter is-player"
+                  data-down={ending && battle.outcome === "LOST"}
+                >
+                  <Sprite
+                    sheet={avatar.sheet}
+                    height={130}
+                    label={avatar.name}
+                  />
+                  {hits.player > 0 && (
+                    <Sprite
+                      key={`player-hit-${hits.player}`}
+                      sheet={EFFECTS.hit}
+                      height={80}
+                      once
+                      className="battle-hit"
+                    />
+                  )}
                 </div>
               </div>
-              <HealthBar
-                label={battle.enemy.name}
-                current={battle.enemy_health}
-                maximum={battle.enemy.max_health}
-                enemy
-              />
+              <div className="battle-versus" aria-hidden="true">
+                <span>VS</span>
+              </div>
+              <div className="battle-side">
+                <HealthBar
+                  label={monster.name}
+                  current={battle.enemy_health}
+                  maximum={battle.enemy.max_health}
+                  enemy
+                />
+                <div
+                  className="battle-fighter is-enemy"
+                  data-boss={level.is_boss}
+                  key={`enemy-${hits.enemy}`}
+                  data-hit={hits.enemy > 0}
+                >
+                  {ending && battle.outcome === "WON" ? (
+                    <Sprite
+                      sheet={EFFECTS.death}
+                      height={Math.max(150, monster.height)}
+                      once
+                      label={`${monster.name} defeated`}
+                    />
+                  ) : (
+                    <Sprite
+                      sheet={monster.sheet}
+                      height={monster.height}
+                      label={monster.name}
+                    />
+                  )}
+                  {hits.enemy > 0 && !ending && (
+                    <Sprite
+                      sheet={EFFECTS.hit}
+                      height={90}
+                      once
+                      className="battle-hit"
+                    />
+                  )}
+                </div>
+              </div>
             </section>
 
             <section className="battle-task" aria-live="polite">
-              {scoring ? (
+              {ending ? (
+                <div className="battle-scoring" role="status">
+                  <h1>
+                    {battle.outcome === "WON"
+                      ? `${monster.name} is defeated!`
+                      : `The ${monster.name} wins this time…`}
+                  </h1>
+                </div>
+              ) : scoring ? (
                 <div className="battle-scoring" role="status">
                   <span className="battle-spinner" aria-hidden="true" />
                   <h1>Scoring…</h1>
@@ -668,6 +812,7 @@ export default function BattleArena() {
                   data-passed={reveal.accuracy >= 70}
                   onClick={() => setReveal(null)}
                 >
+                  <PixelIcon name={reveal.accuracy >= 70 ? "check" : "cross"} />
                   <span className="battle-reveal-score">
                     {Math.round(reveal.accuracy)}%
                   </span>
@@ -738,7 +883,7 @@ export default function BattleArena() {
               {error && <p className="battle-error">{error}</p>}
             </section>
 
-            {battle.status === "ACTIVE" && (
+            {battle.status === "ACTIVE" && !ending && (
               <button
                 type="button"
                 className="battle-pause"
@@ -1022,30 +1167,189 @@ function HealthBar({
 function BattleResult({
   battle,
   result,
+  levelNumber,
+  monster,
+  avatar,
   onReplay,
   busy
 }: {
   battle: Battle;
   result: TurnResult["level_result"];
+  levelNumber: number;
+  monster: Monster;
+  avatar: Avatar;
   onReplay: () => void;
   busy: boolean;
 }) {
   const won = battle.outcome === "WON";
+  const xpGained = result?.xp_gained ?? 0;
+  const xpAfter = result?.xp ?? null;
+  const xpBefore = xpAfter === null ? null : xpAfter - xpGained;
+  const levelBefore = xpBefore === null ? null : levelForXp(xpBefore);
+  const levelAfter = result?.level ?? null;
+  const leveledUp =
+    levelBefore !== null && levelAfter !== null && levelAfter > levelBefore;
+  const [showLevelUp, setShowLevelUp] = useState(leveledUp);
+  const unlocks =
+    leveledUp && levelBefore !== null && levelAfter !== null
+      ? unlocksBetween(levelBefore, levelAfter)
+      : { avatars: [], titles: [] };
+  const finale = won && levelNumber === 6;
+  const barFrom = xpBefore === null ? 0 : leveledUp ? 0 : xpBefore % 100;
+  // A level-up fills the bar all the way; otherwise it fills to the new XP.
+  const barTo = xpAfter === null ? 0 : leveledUp ? 100 : xpAfter % 100;
+
+  // A chime as the XP bar fills, and a fanfare when a level is reached.
+  useEffect(() => {
+    if (xpGained > 0) playSfx("xp", 300);
+    if (leveledUp) playSfx("level-up", 1200);
+  }, [xpGained, leveledUp]);
+
   return (
-    <section className="battle-result" data-won={won}>
-      <Trophy size={60} aria-hidden="true" />
-      <p>{won ? "Quest cleared" : "Keep practicing"}</p>
-      <h1>{won ? "You won!" : "Almost there!"}</h1>
-      <span>
-        Final accuracy <strong>{Math.round(battle.accuracy)}%</strong>
-      </span>
-      {result?.xp_gained ? <b>+{result.xp_gained} XP</b> : null}
-      <div>
-        <Link to="/quests">Return to quest map</Link>
+    <section
+      className="battle-result"
+      data-won={won}
+      data-finale={finale}
+      aria-labelledby="battle-result-title"
+    >
+      <Sprite
+        sheet={avatar.sheet}
+        height={110}
+        label={avatar.name}
+        className="battle-result-avatar"
+      />
+      <p>
+        {finale
+          ? "All six worlds cleared"
+          : won
+            ? "Quest cleared"
+            : "Keep practicing"}
+      </p>
+      <h1 id="battle-result-title">
+        {finale
+          ? "You beat beatBound!"
+          : won
+            ? `You defeated the ${monster.name}!`
+            : `The ${monster.name} got away`}
+      </h1>
+      {finale && (
+        <span className="battle-result-finale">
+          <Sparkles size={18} aria-hidden="true" /> The Moonlight Demon is gone
+          and every world sings again. Replay any world to beat your best score
+          and climb the leaderboard.
+        </span>
+      )}
+
+      <dl className="battle-result-stats">
+        <div>
+          <dt>Accuracy</dt>
+          <dd>{Math.round(battle.accuracy)}%</dd>
+        </div>
+        <div>
+          <dt>Rounds</dt>
+          <dd>
+            {battle.turns} / {battle.round_limit}
+          </dd>
+        </div>
+        <div>
+          <dt>Score</dt>
+          <dd>{battle.score}</dd>
+        </div>
+      </dl>
+
+      {xpAfter !== null && (
+        <div className="battle-result-xp">
+          <strong>
+            {xpGained > 0
+              ? `+${xpGained} XP`
+              : won
+                ? "No new XP: you already cleared this world"
+                : "No XP this time: score 70% to win"}
+          </strong>
+          <span
+            className="battle-result-xpbar"
+            role="progressbar"
+            aria-label="XP toward next level"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={barTo}
+            style={
+              {
+                "--xp-from": `${barFrom}%`,
+                "--xp-to": `${barTo}%`
+              } as CSSProperties
+            }
+          >
+            <span />
+          </span>
+          <small>
+            Level {levelAfter} · {xpAfter} XP
+          </small>
+        </div>
+      )}
+      {!won && (
+        <span className="battle-result-tip">
+          Tip: use “Hear the note” or “Hear the rhythm” before each round.
+        </span>
+      )}
+
+      <div className="battle-result-actions">
+        {won && levelNumber < 6 && (
+          <Link
+            to={`/battle/${levelNumber + 1}`}
+            className="battle-result-next"
+          >
+            Next world <PixelIcon name="arrow" />
+          </Link>
+        )}
         <button type="button" onClick={onReplay} disabled={busy}>
           <RotateCcw size={17} aria-hidden="true" /> Replay
         </button>
+        <Link to={finale ? "/home" : "/quests"}>
+          {finale ? "Back to dashboard" : "Quest map"}
+        </Link>
       </div>
+
+      {showLevelUp &&
+        levelAfter !== null &&
+        createPortal(
+          <div className="level-up-backdrop">
+            <div
+              className="level-up"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="level-up-title"
+            >
+              <p>Level up!</p>
+              <h2 id="level-up-title">You reached level {levelAfter}</h2>
+              {unlocks.avatars.length + unlocks.titles.length > 0 && (
+                <>
+                  <span>New unlocks:</span>
+                  <ul>
+                    {unlocks.avatars.map((item) => (
+                      <li key={item.id}>
+                        <Sprite sheet={item.sheet} height={64} />
+                        {item.name}
+                      </li>
+                    ))}
+                    {unlocks.titles.map((item) => (
+                      <li key={item.id}>
+                        <PixelIcon name="check" />“{item.name}” title
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              <div className="level-up-actions">
+                <Link to="/home?look=1">Choose my look</Link>
+                <button type="button" onClick={() => setShowLevelUp(false)}>
+                  Keep playing
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </section>
   );
 }

@@ -8,6 +8,7 @@ import battlesRoutes from "./routes/battles.routes.js";
 import reportsRoutes from "./routes/reports.routes.js";
 import leaderboardsRoutes from "./routes/leaderboards.routes.js";
 import parentsRoutes from "./routes/parents.routes.js";
+import charactersRoutes from "./routes/characters.routes.js";
 import { errorHandler } from "./errors.js";
 
 // The Express app without app.listen(), so tests can import it and send
@@ -39,6 +40,7 @@ app.use("/api/battles", battlesRoutes);
 app.use("/api/reports", reportsRoutes);
 app.use("/api/leaderboards", leaderboardsRoutes);
 app.use("/api/parents", parentsRoutes);
+app.use("/api/characters", charactersRoutes);
 
 app.use((req, res) => res.status(404).json({ error: "not_found" }));
 app.use(errorHandler);
