@@ -81,27 +81,10 @@ describe("Logging in", () => {
     }
   });
 
-  it("takes a student to their level progress", async () => {
-    stubApi({
+  it("takes a student to their dashboard", async () => {
+    const fetchMock = stubApi({
       "POST /api/auth/login": { status: 200, body: { user: STUDENT } },
-      "GET /api/auth/me": { status: 200, body: { user: STUDENT } },
-      "GET /api/levels": {
-        status: 200,
-        body: {
-          character: { level: 2, xp: 150 },
-          levels: [
-            {
-              challenge_id: 1,
-              level_number: 1,
-              title: "First Notes",
-              type: "PITCH",
-              unlocked: true,
-              completed: true,
-              best_score: 90
-            }
-          ]
-        }
-      }
+      "GET /api/auth/me": { status: 200, body: { user: STUDENT } }
     });
     const user = openApp("/login/student");
 
@@ -109,13 +92,21 @@ describe("Logging in", () => {
     await user.type(screen.getByLabelText("Password"), "SchoolTest123!");
     await user.click(screen.getByRole("button", { name: "Log in" }));
 
-    expect(await screen.findByText("Hi, Nova")).toBeInTheDocument();
-    expect(await screen.findByText("#1 First Notes")).toBeInTheDocument();
-    expect(screen.getByText("Level 2")).toBeInTheDocument();
-    expect(screen.getByText("150 XP")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", {
+        name: "Let’s make music, Nova!"
+      })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Pick your next move" })
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole("heading", { name: "Your classrooms" })
     ).not.toBeInTheDocument();
+    expect(requestsSent(fetchMock)).toEqual([
+      "POST /api/auth/login",
+      "GET /api/auth/me"
+    ]);
   });
 
   it("shows an error and stays on the login page when the password is wrong", async () => {
