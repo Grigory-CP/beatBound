@@ -73,6 +73,9 @@ export interface ClassroomReportResponse {
 }
 
 export interface ClassroomLeaderboardRow {
+  /** Chosen avatar and title ids (game/cosmetics.ts). */
+  avatar?: string;
+  title?: string;
   rank: number;
   user_id: string;
   display_name: string;

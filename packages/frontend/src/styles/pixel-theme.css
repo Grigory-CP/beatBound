@@ -11,9 +11,10 @@
   --px-ink: #000000;
   --px-cream: #fffdf5;
   --px-peach: #ffc579;
-  --px-blue: #267ae9;
-  --px-blue-light: #4fb8ff;
-  --px-blue-dark: #1b4ab9;
+  /* Main accent (purple, matches the beatBound logo). */
+  --px-blue: #6b4fd8;
+  --px-blue-light: #a98bff;
+  --px-blue-dark: #452ca3;
   --px-orange: #ffa61f;
   --px-orange-light: #ffd156;
   --px-orange-dark: #e36f1f;
@@ -21,7 +22,7 @@
   --px-green-dark: #07a807;
   --px-red: #ee0004;
   --px-red-dark: #a40003;
-  --px-sky: #cfeeff;
+  --px-sky: #e6dcff;
   --font-pixel: "Pixelify Sans", "Outfit", system-ui, sans-serif;
 }
 
@@ -75,13 +76,13 @@
   transform: translateY(calc(var(--px) * 3));
 }
 
-/* Blue hero frame (sprite: FrameSlot02a). */
+/* Blue hero frame (sprite: FrameSlot02a, recolored purple). */
 .student-home .sh-hero {
   color: white;
   background: none;
   border-style: solid;
   border-width: calc(var(--px) * 3);
-  border-image: url("/ui/button-blue.png") 3 fill / calc(var(--px) * 3) / 0
+  border-image: url("/ui/button-purple.png") 3 fill / calc(var(--px) * 3) / 0
     stretch;
   border-radius: 0;
   box-shadow: none;
@@ -107,7 +108,7 @@
 
 /* ---------- Buttons ---------- */
 
-/* Primary: blue (sprite: FrameSlot02a). */
+/* Primary: blue (sprite: FrameSlot02a, recolored purple). */
 .student-home .sh-button-primary,
 .quest-page .quest-play,
 .battle-page .battle-intro button,
@@ -124,7 +125,7 @@
   background: none;
   border-style: solid;
   border-width: calc(var(--px) * 3);
-  border-image: url("/ui/button-blue.png") 3 fill / calc(var(--px) * 3) / 0
+  border-image: url("/ui/button-purple.png") 3 fill / calc(var(--px) * 3) / 0
     stretch;
   border-radius: 0;
   box-shadow: 0 var(--px) 0 var(--px-ink);
@@ -303,7 +304,7 @@
   background: none;
   border-style: solid;
   border-width: calc(var(--px) * 3);
-  border-image: url("/ui/button-blue.png") 3 fill / calc(var(--px) * 3) / 0
+  border-image: url("/ui/button-purple.png") 3 fill / calc(var(--px) * 3) / 0
     stretch;
   border-radius: 0;
   image-rendering: pixelated;
@@ -376,7 +377,7 @@
   background: none;
   border-style: solid;
   border-width: calc(var(--px) * 3);
-  border-image: url("/ui/button-blue.png") 3 fill / calc(var(--px) * 3) / 0
+  border-image: url("/ui/button-purple.png") 3 fill / calc(var(--px) * 3) / 0
     stretch;
   box-shadow: none;
   image-rendering: pixelated;
@@ -403,7 +404,7 @@
 .battle-page .battle-notes li[data-current="true"] {
   color: white;
   border-width: calc(var(--px) * 3);
-  border-image: url("/ui/button-blue.png") 3 fill / calc(var(--px) * 3) / 0
+  border-image: url("/ui/button-purple.png") 3 fill / calc(var(--px) * 3) / 0
     stretch;
 }
 
@@ -534,7 +535,7 @@
   background: none;
   border-style: solid;
   border-width: calc(var(--px) * 3);
-  border-image: url("/ui/button-blue.png") 3 fill / calc(var(--px) * 3) / 0
+  border-image: url("/ui/button-purple.png") 3 fill / calc(var(--px) * 3) / 0
     stretch;
   box-shadow: none;
   image-rendering: pixelated;
@@ -555,4 +556,103 @@
 
 .quest-page .quest-connector {
   border-radius: 0;
+}
+
+/* ---------- Summary, level-up, look picker ---------- */
+
+.battle-page .battle-result-stats div,
+.battle-page .level-up li,
+.look-picker .look-option {
+  border-radius: 0;
+  background: none;
+  border-style: solid;
+  border-width: var(--px) calc(var(--px) * 2) calc(var(--px) * 5);
+  border-image: url("/ui/card-pressed.png") 1 2 5 2 fill / var(--px)
+    calc(var(--px) * 2) calc(var(--px) * 5) / 0 stretch;
+  image-rendering: pixelated;
+}
+
+.battle-page .battle-result-xpbar {
+  height: calc(var(--px) * 4);
+  box-sizing: content-box;
+  border-radius: 0;
+  border-style: solid;
+  border-width: var(--px) var(--px) calc(var(--px) * 2);
+  border-image: url("/ui/bar.png") 1 1 2 1 fill / var(--px) var(--px)
+    calc(var(--px) * 2) / 0 stretch;
+  background: none;
+  image-rendering: pixelated;
+}
+
+.battle-page .battle-result-xpbar > span {
+  background: linear-gradient(
+    var(--px-orange-light) 0 34%,
+    var(--px-orange) 34% 70%,
+    var(--px-orange-dark) 70%
+  );
+}
+
+.battle-page .level-up,
+.look-picker {
+  border-radius: 0;
+  background: none;
+  border-style: solid;
+  border-width: var(--px) var(--px) calc(var(--px) * 4) var(--px);
+  border-image: url("/ui/panel.png") 1 1 4 1 fill / var(--px) var(--px)
+    calc(var(--px) * 4) var(--px) / 0 stretch;
+  image-rendering: pixelated;
+}
+
+.battle-page .level-up h2,
+.battle-page .battle-result h1,
+.battle-page .battle-result-stats dd,
+.battle-page .battle-result-xp strong,
+.look-picker h2 {
+  font-family: var(--font-pixel);
+}
+
+.battle-page .battle-result-actions a,
+.battle-page .level-up-actions a,
+.battle-page .level-up-actions button,
+.look-picker .look-actions button {
+  color: white;
+  font-family: var(--font-pixel);
+  font-weight: 700;
+  text-decoration: none;
+  background: none;
+  border-style: solid;
+  border-width: calc(var(--px) * 3);
+  border-image: url("/ui/button-purple.png") 3 fill / calc(var(--px) * 3) / 0
+    stretch;
+  border-radius: 0;
+  box-shadow: 0 var(--px) 0 var(--px-ink);
+  image-rendering: pixelated;
+}
+
+.battle-page .battle-result-actions .battle-result-next {
+  color: var(--px-ink);
+  border-width: calc(var(--px) * 2);
+  border-image: url("/ui/button-orange.png") 2 fill / calc(var(--px) * 2) / 0
+    stretch;
+}
+
+.battle-page .level-up-actions button,
+.look-picker .look-actions .look-cancel {
+  color: var(--px-ink);
+  border-width: var(--px) calc(var(--px) * 2) calc(var(--px) * 5);
+  border-image: url("/ui/card-pressed.png") 1 2 5 2 fill / var(--px)
+    calc(var(--px) * 2) calc(var(--px) * 5) / 0 stretch;
+  box-shadow: none;
+}
+
+.student-home .sh-change-look {
+  font-family: var(--font-pixel);
+  color: var(--px-ink);
+  background: none;
+  border-style: solid;
+  border-width: var(--px) calc(var(--px) * 2) calc(var(--px) * 5);
+  border-image: url("/ui/card-pressed.png") 1 2 5 2 fill / var(--px)
+    calc(var(--px) * 2) calc(var(--px) * 5) / 0 stretch;
+  border-radius: 0;
+  image-rendering: pixelated;
 }

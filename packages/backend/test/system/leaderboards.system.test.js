@@ -90,6 +90,9 @@ describe("leaderboards", () => {
         user_id: STUDENT.id,
         display_name: "Nova",
         level: 4,
+        // No avatar/title in the row yet: the starter look is used.
+        avatar: "pip",
+        title: "newcomer",
         total_score: 900,
         average_accuracy: 80,
         is_me: false

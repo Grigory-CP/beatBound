@@ -6,7 +6,8 @@
 - **Artist:** Crusenho Agus Hennihuno ([crusenho.itch.io](https://crusenho.itch.io))
 - **License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - **Changes:** a few sprites were cropped to remove transparent padding and
-  renamed (`packages/frontend/public/ui/`); they are drawn at 3x scale as
+  renamed, and the blue button was recolored purple
+  (`packages/frontend/public/ui/`); they are drawn at 3x scale as
   9-slice frames by `packages/frontend/src/styles/pixel-theme.css`.
 
 | File in `public/ui/` | Original sprite                     |
@@ -15,6 +16,7 @@
 | `card.png`           | `UI_Flat_Button01a_3.png` (cropped) |
 | `card-pressed.png`   | `UI_Flat_Button01a_1.png` (cropped) |
 | `button-blue.png`    | `UI_Flat_FrameSlot02a.png`          |
+| `button-purple.png` | `UI_Flat_FrameSlot02a.png` (recolored purple) |
 | `button-orange.png`  | `UI_Flat_FrameSlot03a.png`          |
 | `button-gray.png`    | `UI_Flat_FrameSlot01a.png`          |
 | `banner.png`         | `UI_Flat_Banner03a.png`             |

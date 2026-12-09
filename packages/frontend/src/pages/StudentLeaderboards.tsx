@@ -3,6 +3,8 @@ import { ArrowLeft, Medal, Music, Trophy } from "lucide-react";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../api/client";
 import Skeleton, { SkeletonRows } from "../components/Skeleton";
+import Sprite from "../components/Sprite";
+import { avatarFor, titleFor } from "../game/cosmetics";
 import type {
   ClassroomLeaderboardRow,
   GlobalLeaderboardRow
@@ -102,9 +104,18 @@ function Ranking({
             <span className="student-board-rank">
               {row.rank <= 3 ? <Medal size={22} /> : `#${row.rank}`}
             </span>
-            <span>
-              <strong>{row.display_name}</strong>
-              <small>Level {row.level}</small>
+            <span className="student-board-who">
+              <Sprite
+                sheet={avatarFor(row.avatar).sheet}
+                height={40}
+                playing={false}
+              />
+              <span>
+                <strong>{row.display_name}</strong>
+                <small>
+                  {titleFor(row.title).name} · Level {row.level}
+                </small>
+              </span>
             </span>
             <b>{row.total_score} pts</b>
           </li>

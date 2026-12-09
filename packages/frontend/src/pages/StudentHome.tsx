@@ -8,12 +8,14 @@ import {
   Target,
   Trophy
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { apiFetch } from "../api/client";
-import Mascot from "../components/Mascot";
+import LookPicker, { type Look } from "../components/LookPicker";
+import Sprite from "../components/Sprite";
 import NoteGlyph from "../components/NoteGlyph";
 import PixelIcon from "../components/PixelIcon";
 import Skeleton from "../components/Skeleton";
+import { avatarFor, titleFor } from "../game/cosmetics";
 import type { LevelsResponse, QuestLevel } from "../game/types";
 import type { StudentReportResponse } from "../portals/types";
 import "./StudentHome.css";
@@ -43,6 +45,26 @@ export default function StudentHome({
     null
   );
   const [error, setError] = useState(false);
+  // "Choose my look" from a level-up opens the picker via ?look=1.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [pickingLook, setPickingLook] = useState(
+    new URLSearchParams(location.search).has("look")
+  );
+
+  function closeLook() {
+    setPickingLook(false);
+    if (location.search) navigate("/home", { replace: true });
+  }
+
+  function saveLook(look: Look) {
+    setLevels((current) =>
+      current
+        ? { ...current, character: { ...current.character, ...look } }
+        : current
+    );
+    closeLook();
+  }
 
   useEffect(() => {
     let active = true;
@@ -112,7 +134,10 @@ export default function StudentHome({
             )}
           </div>
           <NoteGlyph className="sh-hero-note" />
-          <CharacterProgress levels={levels} />
+          <CharacterProgress
+            levels={levels}
+            onChangeLook={() => setPickingLook(true)}
+          />
           {loading && (
             <span className="sr-only" role="status">
               Loading your progress…
@@ -241,6 +266,18 @@ export default function StudentHome({
         </div>
       </main>
 
+      {pickingLook && levels && (
+        <LookPicker
+          level={levels.character.level}
+          current={{
+            avatar: avatarFor(levels.character.avatar).id,
+            title: titleFor(levels.character.title).id
+          }}
+          onClose={closeLook}
+          onSaved={saveLook}
+        />
+      )}
+
       <footer className="sh-footer">
         <div className="sh-footer-inner">
           <p>
@@ -332,16 +369,30 @@ function TopBar({
   );
 }
 
-function CharacterProgress({ levels }: { levels: LevelsResponse | null }) {
+function CharacterProgress({
+  levels,
+  onChangeLook
+}: {
+  levels: LevelsResponse | null;
+  onChangeLook: () => void;
+}) {
   const xp = levels?.character.xp ?? 0;
   const xpIntoLevel = xp % 100;
+  const avatar = avatarFor(levels?.character.avatar);
+  const title = titleFor(levels?.character.title);
   return (
     <div className="sh-goal">
       <div className="sh-goal-mascot">
-        <Mascot />
+        {levels ? (
+          <Sprite sheet={avatar.sheet} height={104} label={avatar.name} />
+        ) : (
+          <Skeleton width={90} height={104} radius={12} />
+        )}
       </div>
       <div className="sh-goal-text">
-        <p className="sh-goal-label">Character progress</p>
+        <p className="sh-goal-label">
+          {levels ? title.name : "Character progress"}
+        </p>
         <p className="sh-goal-value">
           {levels ? (
             `Level ${levels.character.level} · ${xp} XP`
@@ -359,6 +410,15 @@ function CharacterProgress({ levels }: { levels: LevelsResponse | null }) {
         >
           <span style={{ width: `${xpIntoLevel}%` }} />
         </span>
+        {levels && (
+          <button
+            type="button"
+            className="sh-change-look"
+            onClick={onChangeLook}
+          >
+            Change my look
+          </button>
+        )}
       </div>
     </div>
   );
