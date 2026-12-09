@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { Flame, Music } from "lucide-react";
+import { LogOut, Music } from "lucide-react";
 import "./DashboardLayout.css";
 
 export interface DashboardNavItem {
@@ -12,6 +12,7 @@ interface DashboardLayoutProps {
   theme: "parent" | "teacher";
   nav: DashboardNavItem[];
   initials: string;
+  onLogout?: () => void;
   children: ReactNode;
 }
 
@@ -21,6 +22,7 @@ export default function DashboardLayout({
   theme,
   nav,
   initials,
+  onLogout,
   children
 }: DashboardLayoutProps) {
   return (
@@ -48,10 +50,6 @@ export default function DashboardLayout({
           </nav>
 
           <div className="dash-header-end">
-            <span className="dash-week-pill">
-              <Flame size={18} strokeWidth={2.25} aria-hidden="true" />
-              <span className="dash-week-label">This week</span>
-            </span>
             <span className="dash-avatar" aria-label="Your account">
               {initials}
             </span>
@@ -67,9 +65,19 @@ export default function DashboardLayout({
             <strong>beatBound</strong>
             <span>Music learning that moves with you.</span>
           </p>
-          <Link to="/" className="dash-switch-role">
-            Switch role
-          </Link>
+          {onLogout ? (
+            <button
+              type="button"
+              className="dash-switch-role"
+              onClick={onLogout}
+            >
+              <LogOut size={16} aria-hidden="true" /> Log out
+            </button>
+          ) : (
+            <Link to="/" className="dash-switch-role">
+              Switch role
+            </Link>
+          )}
         </div>
       </footer>
     </div>

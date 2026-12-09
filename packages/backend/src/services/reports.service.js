@@ -62,7 +62,7 @@ export async function getStudentReportForTeacher(teacherId, studentId) {
   const { data: student, error } = await adminSupabase
     .from("students")
     .select(
-      "user_id, user:users!students_user_id_fkey(display_name), classroom:classrooms(teacher_id)"
+      "user_id, user:users!students_user_id_fkey(display_name), character:characters!characters_student_id_fkey(level, xp), classroom:classrooms(teacher_id)"
     )
     .eq("user_id", studentId)
     .maybeSingle();
@@ -77,7 +77,9 @@ export async function getStudentReportForTeacher(teacherId, studentId) {
   return {
     student: {
       user_id: student.user_id,
-      display_name: student.user?.display_name
+      display_name: student.user?.display_name,
+      level: student.character?.level ?? 1,
+      xp: student.character?.xp ?? 0
     },
     ...report
   };
@@ -112,5 +114,58 @@ export async function getClassroomReport(teacherId, classId) {
     },
     student_count: students.length,
     students
+  };
+}
+
+export function summarizeChallengeStats(studentReports) {
+  const grouped = new Map();
+  for (const student of studentReports) {
+    for (const level of student.levels) {
+      const current = grouped.get(level.level_number) ?? {
+        level_number: level.level_number,
+        title: level.title,
+        type: level.type,
+        attempts: 0,
+        students_attempted: 0,
+        passes: 0,
+        accuracy_total: 0
+      };
+      current.attempts += level.attempts;
+      current.students_attempted += 1;
+      current.passes += level.completed ? 1 : 0;
+      current.accuracy_total += Number(level.best_accuracy);
+      grouped.set(level.level_number, current);
+    }
+  }
+
+  return [...grouped.values()]
+    .map((level) => ({
+      level_number: level.level_number,
+      title: level.title,
+      type: level.type,
+      attempts: level.attempts,
+      students_attempted: level.students_attempted,
+      pass_rate: Math.round((level.passes / level.students_attempted) * 100),
+      average_best_accuracy:
+        Math.round((level.accuracy_total / level.students_attempted) * 100) /
+        100
+    }))
+    .sort(
+      (left, right) =>
+        left.pass_rate - right.pass_rate ||
+        left.average_best_accuracy - right.average_best_accuracy ||
+        right.attempts - left.attempts ||
+        left.level_number - right.level_number
+    );
+}
+
+export async function getClassroomChallengeStats(teacherId, classId) {
+  const classroom = await getClassroomReport(teacherId, classId);
+  const reports = await Promise.all(
+    classroom.students.map((student) => getStudentReport(student.user_id))
+  );
+  return {
+    classroom: classroom.classroom,
+    challenges: summarizeChallengeStats(reports)
   };
 }

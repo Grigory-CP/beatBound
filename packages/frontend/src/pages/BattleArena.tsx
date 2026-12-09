@@ -11,7 +11,7 @@ import {
   Trophy
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
-import { apiFetch } from "../api/client";
+import { ApiError, apiFetch } from "../api/client";
 import { listenForPitch } from "../audio/microphone";
 import {
   centsOff,
@@ -76,9 +76,12 @@ export default function BattleArena() {
         body: JSON.stringify({ levelNumber: level.level_number })
       });
       setBattle(response.battle);
-    } catch {
+    } catch (requestError) {
       setError(
-        "The battle could not start. Check your connection and try again."
+        requestError instanceof ApiError &&
+          requestError.code === "time_limit_reached"
+          ? "Your daily practice time is complete. Come back tomorrow!"
+          : "The battle could not start. Check your connection and try again."
       );
     } finally {
       setBusy(false);

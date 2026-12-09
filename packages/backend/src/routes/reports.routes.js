@@ -2,6 +2,7 @@ import { Router } from "express";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { AppError } from "../errors.js";
 import {
+  getClassroomChallengeStats,
   getClassroomReport,
   getMyReport,
   getStudentReportForTeacher
@@ -42,6 +43,19 @@ router.get("/students/:id", requireRole("TEACHER"), async (req, res, next) => {
     next(err);
   }
 });
+
+router.get(
+  "/classrooms/:id/challenges",
+  requireRole("TEACHER"),
+  async (req, res, next) => {
+    try {
+      const classId = parsePositiveInt(req.params.id);
+      res.json(await getClassroomChallengeStats(req.user.id, classId));
+    } catch (err) {
+      next(err);
+    }
+  }
+);
 
 router.get(
   "/classrooms/:id",

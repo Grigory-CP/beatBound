@@ -40,7 +40,7 @@ export async function getRoster(classId) {
 export async function getStudentClassroom(studentId) {
   const { data: student, error: studentError } = await adminSupabase
     .from("students")
-    .select("classroom_id")
+    .select("classroom_id, parent_link_code")
     .eq("user_id", studentId)
     .maybeSingle();
   if (studentError) throw studentError;
@@ -65,6 +65,7 @@ export async function getStudentClassroom(studentId) {
   return {
     class_id: classroom.class_id,
     name: classroom.name,
-    teacher_name: teacher.display_name
+    teacher_name: teacher.display_name,
+    parent_link_code: student.parent_link_code
   };
 }

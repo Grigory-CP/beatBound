@@ -2,108 +2,150 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
+import { stubApi } from "../test/fakeApi";
 import StudentHome from "./StudentHome";
-import {
-  PREVIEW_DASHBOARD,
-  type DashboardData
-} from "../student/dashboardPreview";
 
-const MONDAY = new Date(2026, 10, 16);
+const levels = [
+  {
+    challenge_id: 1,
+    type: "PITCH",
+    title: "Warm-Up Meadow",
+    description: "Match a comfortable starting note.",
+    level_number: 1,
+    difficulty: 1,
+    unlock_level: 1,
+    xp_reward: 100,
+    round_count: 6,
+    is_boss: false,
+    unlocked: true,
+    completed: true,
+    best_score: 900,
+    best_accuracy: 90,
+    attempts: 1
+  },
+  {
+    challenge_id: 2,
+    type: "RHYTHM",
+    title: "Note Forest",
+    description: "Keep four steady beats.",
+    level_number: 2,
+    difficulty: 1,
+    unlock_level: 2,
+    xp_reward: 100,
+    round_count: 6,
+    is_boss: false,
+    unlocked: true,
+    completed: false,
+    best_score: 0,
+    best_accuracy: 0,
+    attempts: 0
+  },
+  {
+    challenge_id: 3,
+    type: "PITCH",
+    title: "Echo Cavern",
+    description: "Echo a three-note chord.",
+    level_number: 3,
+    difficulty: 2,
+    unlock_level: 3,
+    xp_reward: 100,
+    round_count: 10,
+    is_boss: true,
+    unlocked: false,
+    completed: false,
+    best_score: 0,
+    best_accuracy: 0,
+    attempts: 0
+  }
+];
 
-function renderHome(data?: DashboardData) {
+function renderHome() {
+  stubApi({
+    "GET /api/levels": {
+      status: 200,
+      body: { levels, character: { level: 2, xp: 100 } }
+    },
+    "GET /api/reports/me": {
+      status: 200,
+      body: {
+        report: {
+          total_score: 900,
+          battles_played: 2,
+          battles_won: 1,
+          average_accuracy: 86
+        },
+        levels: [],
+        struggling: []
+      }
+    },
+    "GET /api/classrooms/mine": {
+      status: 200,
+      body: {
+        classroom: {
+          class_id: 7,
+          name: "Rhythm Explorers",
+          teacher_name: "Ms. Samira",
+          parent_link_code: "PARENT88"
+        }
+      }
+    }
+  });
   const onLogout = vi.fn();
   render(
     <MemoryRouter initialEntries={["/home"]}>
-      <StudentHome
-        displayName="Nova Kim"
-        onLogout={onLogout}
-        data={data}
-        today={MONDAY}
-      />
+      <StudentHome displayName="Nova Kim" onLogout={onLogout} />
     </MemoryRouter>
   );
   return { onLogout, user: userEvent.setup() };
 }
 
 describe("Student dashboard", () => {
-  it("greets the student by first name with today's streak", () => {
+  it("shows real XP and sends the student to their next quest", async () => {
     renderHome();
 
     expect(
       screen.getByRole("heading", { level: 1, name: "Let’s make music, Nova!" })
     ).toBeInTheDocument();
+    expect(await screen.findAllByText("Level 2 · 100 XP")).toHaveLength(2);
     expect(
-      screen.getByText("Monday · Your 6th day in a row")
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("day streak", { exact: false }).parentElement
-    ).toHaveTextContent("6 day streak");
-    expect(
-      screen.getByRole("link", { name: "Open quest map" })
+      screen.getByRole("link", { name: "Play Note Forest" })
     ).toHaveAttribute("href", "/quests");
   });
 
-  it("marks Dashboard as the current page in the top navigation", () => {
+  it("shows completed, available, and locked quest worlds", async () => {
     renderHome();
 
-    const nav = screen.getByRole("navigation", { name: "Student" });
+    const region = screen.getByRole("region", { name: "Quest worlds" });
     expect(
-      within(nav).getByRole("link", { name: "Dashboard" })
-    ).toHaveAttribute("aria-current", "page");
+      await within(region).findByText("Warm-Up Meadow")
+    ).toBeInTheDocument();
+    expect(within(region).getByText("Cleared")).toBeInTheDocument();
+    expect(
+      within(region).getByRole("link", { name: /Note Forest/ })
+    ).toHaveAttribute("href", "/battle/2");
+    expect(within(region).getByText("Reach level 3")).toBeInTheDocument();
+  });
+
+  it("shows persisted report and classroom data", async () => {
+    renderHome();
+
+    expect(await screen.findByText("1 of 6 cleared")).toBeInTheDocument();
+    expect(screen.getByText("86%")).toBeInTheDocument();
+    expect(screen.getByText("Rhythm Explorers")).toBeInTheDocument();
+    expect(screen.getByText("Teacher: Ms. Samira")).toBeInTheDocument();
+    expect(screen.getByText("Parent code: PARENT88")).toBeInTheDocument();
+  });
+
+  it("links to quests and leaderboards in the student navigation", () => {
+    renderHome();
+    const nav = screen.getByRole("navigation", { name: "Student" });
     expect(within(nav).getByRole("link", { name: "Quests" })).toHaveAttribute(
       "href",
       "/quests"
     );
-  });
-
-  it("shows progress toward the daily goal", () => {
-    renderHome();
-
-    expect(screen.getByText("7 / 10 min")).toBeInTheDocument();
-    const meter = screen.getByRole("progressbar", { name: "Daily goal" });
-    expect(meter).toHaveAttribute("aria-valuenow", "7");
-    expect(meter).toHaveAttribute("aria-valuemax", "10");
-  });
-
-  it("shows four next-move cards, with locked ones disabled", () => {
-    renderHome();
-
-    const moves = screen.getByRole("region", { name: "Pick your next move" });
-    const cards = within(moves).getAllByRole("button", { name: /min|Locked/ });
-    expect(cards).toHaveLength(4);
-
-    const next = within(moves).getByRole("button", { name: /Beat basics/ });
-    expect(next).toHaveTextContent("Next up");
-    expect(next).toHaveTextContent("Quarter notes & rests");
-    expect(next).toHaveTextContent("8 min");
-    expect(next).toBeEnabled();
-
-    const locked = within(moves).getByRole("button", { name: /Note ninja/ });
-    expect(locked).toHaveTextContent("Locked");
-    expect(locked).toBeDisabled();
-  });
-
-  it("shows the weekly rhythm chart with a label for every day", () => {
-    renderHome();
-
-    const week = screen.getByRole("region", { name: "Weekly rhythm" });
-    expect(week).toHaveTextContent("4 of 5 goals");
-    const days = within(week).getAllByRole("listitem");
-    expect(days).toHaveLength(7);
-    expect(days[0]).toHaveTextContent("Monday: 8 minutes");
-    expect(days[4]).toHaveTextContent("Friday: not played yet");
-  });
-
-  it("lists the latest wins with their rewards", () => {
-    renderHome();
-
-    const wins = screen.getByRole("region", { name: "Latest wins" });
-    const [first, second] = within(wins).getAllByRole("listitem");
-    expect(first).toHaveTextContent("Perfect timing");
-    expect(first).toHaveTextContent("Rhythm Lab · Today");
-    expect(first).toHaveTextContent("+120 XP");
-    expect(second).toHaveTextContent("3 lessons complete");
-    expect(second).toHaveTextContent("Badge");
+    expect(
+      within(nav).getByRole("link", { name: "Leaderboards" })
+    ).toHaveAttribute("href", "/home/leaderboards");
   });
 
   it("logs out from the account menu, which closes on Escape", async () => {
@@ -113,39 +155,13 @@ describe("Student dashboard", () => {
     });
 
     await user.click(avatar);
-    expect(avatar).toHaveAttribute("aria-expanded", "true");
     await user.keyboard("{Escape}");
-    expect(screen.queryByRole("button", { name: "Log out" })).toBeNull();
-
+    expect(avatar).toHaveAttribute("aria-expanded", "false");
+    expect(document.getElementById("sh-account-menu")).toBeNull();
     await user.click(avatar);
-    await user.click(screen.getByRole("button", { name: "Log out" }));
+    const menu = document.getElementById("sh-account-menu");
+    expect(menu).not.toBeNull();
+    await user.click(within(menu!).getByRole("button", { name: "Log out" }));
     expect(onLogout).toHaveBeenCalledOnce();
-  });
-
-  it("leaves the account from the footer's Switch role button", async () => {
-    const { onLogout, user } = renderHome();
-
-    await user.click(screen.getByRole("button", { name: "Switch role" }));
-
-    expect(onLogout).toHaveBeenCalledOnce();
-  });
-
-  it("renders whatever data it is given, ready for the real API", () => {
-    renderHome({
-      ...PREVIEW_DASHBOARD,
-      streakDays: 1,
-      dailyGoal: { doneMinutes: 0, goalMinutes: 15 },
-      wins: []
-    });
-
-    expect(
-      screen.getByText("Monday · Your 1st day in a row")
-    ).toBeInTheDocument();
-    expect(screen.getByText("0 / 15 min")).toBeInTheDocument();
-    expect(
-      within(
-        screen.getByRole("region", { name: "Latest wins" })
-      ).queryAllByRole("listitem")
-    ).toHaveLength(0);
   });
 });
