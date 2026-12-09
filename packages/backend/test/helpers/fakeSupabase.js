@@ -29,7 +29,7 @@ const USERS = [TEACHER, STUDENT, PARENT];
 export const adminSupabase = {
   rpc: vi.fn(),
   from: vi.fn(),
-  auth: { getUser: vi.fn() }
+  auth: { getUser: vi.fn(), admin: { signOut: vi.fn() } }
 };
 export const createUserClient = vi.fn();
 export const newAuthClient = vi.fn();
@@ -85,6 +85,7 @@ export function resetFakeSupabase() {
     adminSupabase.rpc,
     adminSupabase.from,
     adminSupabase.auth.getUser,
+    adminSupabase.auth.admin.signOut,
     createUserClient,
     newAuthClient
   ]) {
@@ -102,6 +103,7 @@ export function resetFakeSupabase() {
     throw new Error(`Unexpected adminSupabase.from("${table}") in test`);
   });
   adminSupabase.rpc.mockRejectedValue(new Error("Unexpected rpc in test"));
+  adminSupabase.auth.admin.signOut.mockResolvedValue({ error: null });
   createUserClient.mockImplementation((token) => ({
     token,
     from: vi.fn(() => {
