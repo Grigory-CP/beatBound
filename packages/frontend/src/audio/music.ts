@@ -7,8 +7,12 @@ import { audioContext } from "./tones";
 // crossfade when the screen or the chosen song changes, and gameplay can
 // "duck" the music: lower it under a reference note, or fade it out while
 // the microphone listens or a rhythm round runs (a song at another tempo
-// would throw off tapping). Browsers only allow audio after the first click
-// or key press, so the music starts then. Mute, volume and song choices are
+// would throw off tapping). Browsers only allow audio after a tap, click or
+// key press, so the music starts then. iPhones (Safari, and Chrome, which
+// uses Safari's engine there) only accept a finished tap (touchend/click),
+// may refuse a new song until the next tap, and suspend audio when the app
+// goes to the background, so every tap checks that the music is really
+// playing and starts it again if not. Mute, volume and song choices are
 // remembered on this device.
 
 export type Track = "lobby" | "student" | "battle" | "calm";
@@ -220,18 +224,52 @@ function startCurrent() {
   }
 }
 
-function unlock() {
-  if (unlocked) return;
-  unlocked = true;
-  window.removeEventListener("pointerdown", unlock);
-  window.removeEventListener("keydown", unlock);
-  void audioContext().resume();
-  startCurrent();
+/** iOS: a silent sound played during a tap is what unlocks Web Audio. */
+function playSilence(context: AudioContext) {
+  try {
+    const source = context.createBufferSource();
+    source.buffer = context.createBuffer(1, 1, 22050);
+    source.connect(context.destination);
+    source.start(0);
+  } catch {
+    // Not needed where audio is already allowed.
+  }
 }
 
+/**
+ * Runs on every tap, click and key press (cheap once the music plays):
+ * wakes the audio context and (re)starts the current song if it is paused
+ * because the browser refused it earlier or the app was in the background.
+ */
+export function onUserGesture() {
+  if (!supported) return;
+  const context = audioContext();
+  if (context.state !== "running") {
+    playSilence(context);
+    void context.resume().catch(() => {
+      // Still not allowed; the next tap tries again.
+    });
+  }
+  unlocked = true;
+  const current = playingSong ? channels.get(playingSong) : undefined;
+  if (!current) {
+    startCurrent();
+  } else if (current.element.paused) {
+    void current.element.play().catch(() => {
+      // Refused again; the next tap tries again.
+    });
+  }
+}
+
+const GESTURES = ["pointerdown", "touchend", "click", "keydown"] as const;
+
 if (supported) {
-  window.addEventListener("pointerdown", unlock);
-  window.addEventListener("keydown", unlock);
+  for (const type of GESTURES) {
+    window.addEventListener(type, onUserGesture, {
+      capture: true,
+      passive: true
+    });
+  }
 }
 
 /** Switch to a scene's music (crossfade). */

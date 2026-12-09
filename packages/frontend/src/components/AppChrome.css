@@ -306,8 +306,17 @@ a.app-menu-logout {
   font-weight: 400;
 }
 
-/* Phones: tabs get their own row under the logo and profile. */
+/* Phones: tabs get their own row under the logo and profile, and the whole
+   bar slides out of the way while scrolling down (back on scrolling up). */
 @media (max-width: 760px) {
+  .app-header {
+    transition: transform 0.2s ease;
+  }
+
+  .app-header[data-hidden="true"]:not(:focus-within) {
+    transform: translateY(-110%);
+  }
+
   .app-header-inner {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
@@ -365,5 +374,9 @@ a.app-menu-logout {
 @media (prefers-reduced-motion: reduce) {
   .app-account-menu {
     animation: none;
+  }
+
+  .app-header {
+    transition: none;
   }
 }

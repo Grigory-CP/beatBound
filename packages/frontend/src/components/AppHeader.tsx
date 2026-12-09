@@ -3,6 +3,7 @@ import { LogOut, Music, Settings } from "lucide-react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { logout, me } from "../auth/api";
 import { avatarFor } from "../game/cosmetics";
+import { useHideOnScroll } from "../hooks/useHideOnScroll";
 import Sprite from "./Sprite";
 import "./AppChrome.css";
 
@@ -51,6 +52,8 @@ export default function AppHeader({
   const { pathname } = useLocation();
   const [loadedName, setLoadedName] = useState<string | null>(null);
   const name = displayName ?? loadedName ?? "";
+  // Phones: the bar slides away while scrolling down, back when scrolling up.
+  const hidden = useHideOnScroll();
 
   useEffect(() => {
     if (displayName !== undefined) return;
@@ -80,7 +83,7 @@ export default function AppHeader({
   }
 
   return (
-    <header className="app-header">
+    <header className="app-header" data-hidden={hidden}>
       <div className="app-header-inner">
         <Link to={homeTo} className="app-brand">
           <span className="app-brand-tile" aria-hidden="true">

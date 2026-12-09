@@ -78,6 +78,7 @@ import {
   type Avatar
 } from "../game/cosmetics";
 import { EFFECTS, monsterFor, type Monster } from "../game/monsters";
+import { PHONE_QUERY, useMediaQuery } from "../hooks/useMediaQuery";
 import "./BattleArena.css";
 
 type Feedback = { message: string; accuracy: number };
@@ -173,6 +174,19 @@ export default function BattleArena() {
   const [scoring, setScoring] = useState(false);
   const [reveal, setReveal] = useState<Feedback | null>(null);
   const [character, setCharacter] = useState<StudentCharacter | null>(null);
+  // Phones: smaller fighters so the stage and the round fit on one screen.
+  const phone = useMediaQuery(PHONE_QUERY);
+  const fit = (height: number) => (phone ? Math.round(height * 0.62) : height);
+  // Phones: when a battle starts or comes back, scroll it to the top of the
+  // screen (the top bar slides away), so the stage and the round fit.
+  const liveBattleId =
+    battle && battle.status !== "COMPLETED" ? battle.battle_id : null;
+  useEffect(() => {
+    if (!phone || liveBattleId === null) return;
+    document
+      .querySelector(".battle-page .battle-header")
+      ?.scrollIntoView?.({ block: "start", behavior: "smooth" });
+  }, [phone, liveBattleId]);
   const [hits, setHits] = useState({ enemy: 0, player: 0 });
   const [ending, setEnding] = useState(false);
 
@@ -785,14 +799,14 @@ export default function BattleArena() {
                 >
                   <Sprite
                     sheet={avatar.sheet}
-                    height={130}
+                    height={fit(130)}
                     label={avatar.name}
                   />
                   {hits.player > 0 && (
                     <Sprite
                       key={`player-hit-${hits.player}`}
                       sheet={EFFECTS.hit}
-                      height={80}
+                      height={fit(80)}
                       once
                       className="battle-hit"
                     />
@@ -818,21 +832,21 @@ export default function BattleArena() {
                   {ending && battle.outcome === "WON" ? (
                     <Sprite
                       sheet={EFFECTS.death}
-                      height={Math.max(150, monster.height)}
+                      height={fit(Math.max(150, monster.height))}
                       once
                       label={`${monster.name} defeated`}
                     />
                   ) : (
                     <Sprite
                       sheet={monster.sheet}
-                      height={monster.height}
+                      height={fit(monster.height)}
                       label={monster.name}
                     />
                   )}
                   {hits.enemy > 0 && !ending && (
                     <Sprite
                       sheet={EFFECTS.hit}
-                      height={90}
+                      height={fit(90)}
                       once
                       className="battle-hit"
                     />
@@ -1142,7 +1156,7 @@ function RhythmTask({
       </ol>
       {tapping ? (
         <>
-          <span className="battle-help">
+          <span className="battle-help is-tap-help">
             Tap the pattern on the beat. The space bar works too.
           </span>
           <button

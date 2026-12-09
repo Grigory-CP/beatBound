@@ -861,3 +861,123 @@ button,
     padding: 8px;
   }
 }
+
+/* ---------- Phones: battles fit one screen, finger-sized targets ---------- */
+
+@media (max-width: 760px) {
+  /* The battle scrolls to the top of the screen when it starts (the top bar
+     slides away), so the round bar, stage and task fit without scrolling. */
+  .battle-page .battle-header {
+    min-height: 0;
+    padding: 6px 12px;
+    scroll-margin-top: 0;
+  }
+
+  .battle-page .battle-main {
+    width: calc(100% - 20px);
+    padding: 4px 0 88px;
+  }
+
+  .battle-page .battle-task {
+    min-height: 0;
+    margin-top: 10px;
+  }
+
+  /* Stage: each health bar over its own fighter, two columns, and no
+     desktop-sized empty room above the (smaller) fighters. */
+  .battle-page .battle-stage {
+    grid-template-areas:
+      "hp-you hp-foe"
+      "you foe";
+    align-content: start;
+    gap: 6px 14px;
+  }
+
+  .battle-page .battle-health p {
+    flex-wrap: wrap;
+    gap: 0 6px;
+  }
+
+  /* While tapping, the pad needs the room (there is no space bar anyway). */
+  .battle-page .battle-help.is-tap-help {
+    display: none;
+  }
+
+  .battle-page .battle-fighter,
+  .battle-page .battle-fighter[data-boss="true"] {
+    min-height: 0;
+  }
+
+  .battle-page .battle-health p {
+    margin-bottom: 4px;
+    font-size: 14px;
+  }
+
+  /* "Hear the rhythm" and "Start round" side by side when they fit. */
+  .battle-page .battle-actions {
+    gap: 8px;
+  }
+
+  .battle-page .battle-actions button {
+    padding-inline: 4px;
+    font-size: 16px;
+  }
+
+  .battle-page .battle-task h1 {
+    margin: 4px 0 10px;
+    font-size: 40px;
+  }
+
+  .battle-page .battle-task .battle-countdown,
+  .battle-page .battle-target-note {
+    width: 72px;
+    height: 72px;
+    margin: 4px 0 8px;
+    font-size: 40px;
+  }
+
+  .battle-page .battle-task .battle-tap {
+    width: 112px;
+    height: 112px;
+    margin-top: 10px;
+  }
+
+  .battle-page .battle-help {
+    margin-top: 8px;
+    font-size: 13px;
+  }
+
+  .battle-page .battle-notes {
+    margin: 6px 0 10px;
+  }
+
+  .battle-page .battle-notes li {
+    min-width: 52px;
+    height: 52px;
+    font-size: 19px;
+  }
+
+  /* Small links get a 44px tap area. */
+  .battle-page .battle-pause,
+  .student-home .sh-classroom-card > a,
+  .sh-link {
+    min-height: 44px;
+  }
+
+  .battle-page .battle-pause {
+    justify-content: center;
+    margin-top: 6px;
+    padding: 0 12px;
+  }
+
+  /* The music button stays small and clear of the home-bar area. */
+  .music-control {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: 12px;
+  }
+
+  .music-toggle {
+    width: 40px;
+    height: 40px;
+  }
+}
