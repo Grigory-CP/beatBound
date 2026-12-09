@@ -29,8 +29,9 @@
 
 ## Fonts
 
-- **Pixelify Sans** (headings in the pixel theme), Google Fonts, SIL Open
-  Font License.
+- **Pixelify Sans** (headings in the pixel theme), bundled with
+  `@fontsource/pixelify-sans` (no Google Fonts request), SIL Open Font
+  License 1.1.
 
 ## Music
 

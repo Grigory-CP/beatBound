@@ -93,6 +93,10 @@
   color: white;
 }
 
+.student-home .sh-hero .sh-goal {
+  color: var(--px-ink);
+}
+
 .student-home .sh-hero .sh-eyebrow-brand {
   color: var(--px-orange-light);
 }
@@ -128,7 +132,7 @@
   transition: transform 0.08s ease;
 }
 
-/* Secondary: cream (sprite: Button01a). */
+/* Secondary: cream (sprite: Button01a, low). */
 .battle-page .battle-task .battle-secondary,
 .battle-page .battle-result button,
 .tutorial-page .tutorial-secondary,
@@ -138,9 +142,9 @@
   font-weight: 700;
   background: none;
   border-style: solid;
-  border-width: var(--px) calc(var(--px) * 2) calc(var(--px) * 8);
-  border-image: url("/ui/card.png") 1 2 8 2 fill / var(--px) calc(var(--px) * 2)
-    calc(var(--px) * 8) / 0 stretch;
+  border-width: var(--px) calc(var(--px) * 2) calc(var(--px) * 5);
+  border-image: url("/ui/card-pressed.png") 1 2 5 2 fill / var(--px)
+    calc(var(--px) * 2) calc(var(--px) * 5) / 0 stretch;
   border-radius: 0;
   box-shadow: none;
   image-rendering: pixelated;
@@ -214,7 +218,9 @@
 }
 
 .battle-page .battle-header > div {
+  display: grid;
   justify-self: center;
+  text-align: center;
 }
 
 /* ---------- Bars ---------- */
@@ -223,8 +229,10 @@
 .student-home .sh-meter,
 .student-home .sh-real-progress > span,
 .quest-page .quest-xp-meter {
-  height: calc(var(--px) * 8);
-  padding: var(--px) var(--px) calc(var(--px) * 2);
+  box-sizing: content-box;
+  height: calc(var(--px) * 4);
+  padding: 0;
+  overflow: hidden;
   background: none;
   border-style: solid;
   border-width: var(--px) var(--px) calc(var(--px) * 2);
@@ -473,4 +481,78 @@
   .quest-page .quest-card:hover::after {
     animation: none;
   }
+}
+
+/* ---------- Round-two fixes ---------- */
+
+.student-home .sh-classroom-card {
+  background: none;
+  border-style: solid;
+  border-width: var(--px) calc(var(--px) * 2) calc(var(--px) * 5);
+  border-image: url("/ui/card-pressed.png") 1 2 5 2 fill / var(--px)
+    calc(var(--px) * 2) calc(var(--px) * 5) / 0 stretch;
+  border-radius: 0;
+  image-rendering: pixelated;
+}
+
+.student-board-page .student-board-card li[data-me="true"] {
+  outline: var(--px) solid var(--px-blue);
+  outline-offset: var(--px);
+}
+
+.tutorial-page {
+  background-color: var(--px-sky);
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.35) var(--px), transparent var(--px)),
+    linear-gradient(
+      90deg,
+      rgb(255 255 255 / 0.35) var(--px),
+      transparent var(--px)
+    );
+  background-size: 48px 48px;
+}
+
+.tutorial-page .steps-segment {
+  height: calc(var(--px) * 3);
+  border-radius: 0;
+  box-shadow: 0 0 0 var(--px) var(--px-ink);
+}
+
+.tutorial-page .steps-segment[data-state="done"] {
+  background: var(--px-blue);
+}
+
+.tutorial-page .steps-segment[data-state="next"],
+.tutorial-page .steps-segment[data-state="todo"] {
+  background: var(--px-cream);
+}
+
+.quest-page .quest-node {
+  border-radius: 0;
+  font-family: var(--font-pixel);
+  color: white;
+  background: none;
+  border-style: solid;
+  border-width: calc(var(--px) * 3);
+  border-image: url("/ui/button-blue.png") 3 fill / calc(var(--px) * 3) / 0
+    stretch;
+  box-shadow: none;
+  image-rendering: pixelated;
+}
+
+.quest-page .quest-path li[data-status="completed"] .quest-node {
+  color: var(--px-ink);
+  border-width: calc(var(--px) * 2);
+  border-image: url("/ui/button-orange.png") 2 fill / calc(var(--px) * 2) / 0
+    stretch;
+}
+
+.quest-page .quest-path li[data-status="locked"] .quest-node {
+  color: #3b4250;
+  border-image: url("/ui/button-gray.png") 3 fill / calc(var(--px) * 3) / 0
+    stretch;
+}
+
+.quest-page .quest-connector {
+  border-radius: 0;
 }
