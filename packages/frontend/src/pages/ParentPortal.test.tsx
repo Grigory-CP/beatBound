@@ -42,7 +42,6 @@ describe("Parent portal", () => {
         body: {
           settings: {
             student_id: CHILD_ID,
-            sound_enabled: true,
             random_rewards_enabled: false,
             daily_time_limit_min: 15,
             updated_at: null
@@ -54,7 +53,6 @@ describe("Parent portal", () => {
         body: {
           settings: {
             student_id: CHILD_ID,
-            sound_enabled: true,
             random_rewards_enabled: false,
             daily_time_limit_min: 20,
             updated_at: "2026-12-08T18:00:00.000Z"
@@ -87,8 +85,10 @@ describe("Parent portal", () => {
     );
     expect(JSON.parse(String(patchCall?.[1]?.body))).toMatchObject({
       student_id: CHILD_ID,
-      daily_time_limit_min: 20,
-      sound_enabled: true
+      daily_time_limit_min: 20
     });
+    expect(
+      screen.queryByRole("checkbox", { name: /sound/i })
+    ).not.toBeInTheDocument();
   });
 });

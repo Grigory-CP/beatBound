@@ -1,11 +1,29 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { capturePitch, openMicrophone } from "../audio/microphone";
+import { playNote } from "../audio/tones";
 import { requestsSent, stubApi } from "../test/fakeApi";
 import BattleArena from "./BattleArena";
 
-const level = {
+// Browsers' audio APIs don't exist in jsdom: sound output and the microphone
+// are replaced; the grading code that runs on their results is real.
+vi.mock("../audio/tones", () => ({
+  // The note "lasts" 10 ms so the test doesn't wait for it.
+  playNote: vi.fn(() => 10),
+  audioContext: vi.fn(),
+  heardAt: vi.fn(() => 0),
+  scheduleClick: vi.fn(),
+  stopClicks: vi.fn()
+}));
+vi.mock("../audio/microphone", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../audio/microphone")>()),
+  openMicrophone: vi.fn(),
+  capturePitch: vi.fn()
+}));
+
+const rhythmLevel = {
   challenge_id: 2,
   type: "RHYTHM",
   title: "Note Forest",
@@ -21,6 +39,17 @@ const level = {
     tempo_bpm: 60,
     timing_window_ms: 200
   }
+};
+
+const pitchLevel = {
+  ...rhythmLevel,
+  challenge_id: 1,
+  type: "PITCH",
+  title: "Warm-Up Meadow",
+  description: "Match C4.",
+  level_number: 1,
+  unlock_level: 1,
+  config: { target_notes: ["C4"], tolerance_cents: 50, hold_time_ms: 800 }
 };
 
 const battle = {
@@ -45,20 +74,36 @@ const battle = {
   turns: 0
 };
 
+const pitchBattle = {
+  ...battle,
+  battle_id: 7,
+  level_number: 1,
+  challenge_type: "PITCH"
+};
+
+function renderBattle(levelNumber: number) {
+  render(
+    <MemoryRouter initialEntries={[`/battle/${levelNumber}`]}>
+      <Routes>
+        <Route path="/battle/:levelNumber" element={<BattleArena />} />
+      </Routes>
+    </MemoryRouter>
+  );
+}
+
+function health(label: string) {
+  return screen.getByRole("progressbar", { name: `${label} health` });
+}
+
 describe("Battle arena", () => {
   it("loads a level and starts its battle", async () => {
     const fetchMock = stubApi({
-      "GET /api/levels/2": { status: 200, body: level },
+      "GET /api/levels/2": { status: 200, body: rhythmLevel },
+      "GET /api/battles/current": { status: 200, body: { battle: null } },
       "POST /api/battles": { status: 201, body: { battle } }
     });
     const user = userEvent.setup();
-    render(
-      <MemoryRouter initialEntries={["/battle/2"]}>
-        <Routes>
-          <Route path="/battle/:levelNumber" element={<BattleArena />} />
-        </Routes>
-      </MemoryRouter>
-    );
+    renderBattle(2);
 
     expect(
       await screen.findByRole("heading", { name: "Note Forest" })
@@ -70,9 +115,136 @@ describe("Battle arena", () => {
       await screen.findByRole("progressbar", { name: "You health" })
     ).toHaveAttribute("aria-valuenow", "100");
     expect(screen.getByRole("heading", { name: "60 BPM" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Hear the rhythm" })
+    ).toBeInTheDocument();
     expect(requestsSent(fetchMock)).toEqual([
       "GET /api/levels/2",
+      "GET /api/battles/current",
       "POST /api/battles"
     ]);
+  });
+
+  it("restores a paused battle with its round and health, then resumes it", async () => {
+    const paused = {
+      ...battle,
+      status: "PAUSED",
+      turns: 3,
+      player_health: 80,
+      enemy_health: 30
+    };
+    const fetchMock = stubApi({
+      "GET /api/levels/2": { status: 200, body: rhythmLevel },
+      "GET /api/battles/current": { status: 200, body: { battle: paused } },
+      "POST /api/battles/42/resume": {
+        status: 200,
+        body: { battle: { ...paused, status: "ACTIVE" } }
+      }
+    });
+    const user = userEvent.setup();
+    renderBattle(2);
+
+    expect(
+      await screen.findByRole("heading", { name: "Battle paused" })
+    ).toBeInTheDocument();
+    expect(screen.getByText("Round 4 of 6 is saved.")).toBeInTheDocument();
+    expect(health("You")).toHaveAttribute("aria-valuenow", "80");
+    expect(health("Off-Key Goblin")).toHaveAttribute("aria-valuenow", "30");
+
+    await user.click(screen.getByRole("button", { name: "Resume" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "60 BPM" })
+    ).toBeInTheDocument();
+    expect(health("You")).toHaveAttribute("aria-valuenow", "80");
+    expect(health("Off-Key Goblin")).toHaveAttribute("aria-valuenow", "30");
+    expect(requestsSent(fetchMock)).not.toContain("POST /api/battles");
+  });
+
+  it("warns before replacing an unfinished battle in another world", async () => {
+    stubApi({
+      "GET /api/levels/2": { status: 200, body: rhythmLevel },
+      "GET /api/battles/current": {
+        status: 200,
+        body: { battle: { ...pitchBattle, status: "PAUSED" } }
+      }
+    });
+    renderBattle(2);
+
+    expect(
+      await screen.findByText(/unfinished battle in World 1/)
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Go back to it" })).toHaveAttribute(
+      "href",
+      "/battle/1"
+    );
+  });
+
+  it("plays the reference note and retries silence without using the round", async () => {
+    const fetchMock = stubApi({
+      "GET /api/levels/1": { status: 200, body: pitchLevel },
+      "GET /api/battles/current": {
+        status: 200,
+        body: { battle: pitchBattle }
+      },
+      "POST /api/battles/7/turns": {
+        status: 200,
+        body: {
+          battle: { ...pitchBattle, turns: 1, enemy_health: 50 },
+          turn: { player_damage: 0, enemy_damage: 10 },
+          outcome: "ONGOING",
+          level_result: null
+        }
+      }
+    });
+    vi.mocked(openMicrophone).mockResolvedValue({
+      read: vi.fn(),
+      close: vi.fn(async () => {})
+    });
+    const user = userEvent.setup();
+    renderBattle(1);
+
+    await user.click(
+      await screen.findByRole("button", { name: "Hear the note" })
+    );
+    expect(playNote).toHaveBeenCalledWith("C4", 1500);
+
+    vi.mocked(capturePitch).mockResolvedValueOnce({
+      verdict: { status: "silent" },
+      noisy: true
+    });
+    const check = screen.getByRole("button", { name: "Check my note" });
+    await waitFor(() => expect(check).toBeEnabled());
+    await user.click(check);
+    expect(
+      await screen.findByText(/didn't hear a clear note.*quieter spot/)
+    ).toBeInTheDocument();
+    expect(requestsSent(fetchMock)).not.toContain("POST /api/battles/7/turns");
+
+    // C5 is the right note one octave up, which counts.
+    vi.mocked(capturePitch).mockResolvedValueOnce({
+      verdict: { status: "heard", frequency: 523.25, voicedMs: 2000 },
+      noisy: false
+    });
+    await user.click(screen.getByRole("button", { name: "Check my note" }));
+    expect(
+      await screen.findByText(
+        /Heard C5 .* on pitch \(another octave counts too\)/
+      )
+    ).toBeInTheDocument();
+    const turnCall = fetchMock.mock.calls.find(
+      ([input]) => String(input) === "/api/battles/7/turns"
+    );
+    expect(JSON.parse(String(turnCall?.[1]?.body)).accuracy).toBeGreaterThan(
+      99
+    );
+    expect(capturePitch).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        countdownSeconds: 3,
+        listenMs: 3000,
+        minVoicedMs: 800
+      })
+    );
   });
 });

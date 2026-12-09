@@ -35,7 +35,6 @@ export interface StudentReportResponse {
 
 export interface GameSettings {
   student_id: string;
-  sound_enabled: boolean;
   random_rewards_enabled: boolean;
   daily_time_limit_min: number | null;
   updated_at: string | null;

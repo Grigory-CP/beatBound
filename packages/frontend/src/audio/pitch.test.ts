@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   centsOff,
+  centsOffAnyOctave,
   frequencyToMidi,
   isOnPitch,
+  midiToFrequency,
   noteName,
   noteToMidi
 } from "./pitch";
@@ -115,5 +117,36 @@ describe("isOnPitch", () => {
 
   it.each(silentReadings)("never matches a silent reading (%s Hz)", (hz) => {
     expect(isOnPitch(hz, A4)).toBe(false);
+  });
+});
+
+describe("midiToFrequency", () => {
+  it("is the inverse of frequencyToMidi", () => {
+    expect(midiToFrequency(69)).toBeCloseTo(440, 6);
+    expect(midiToFrequency(60)).toBeCloseTo(261.63, 2);
+    expect(frequencyToMidi(midiToFrequency(72))).toBeCloseTo(72, 6);
+  });
+});
+
+describe("centsOffAnyOctave", () => {
+  const C4 = 60;
+
+  it("grades the same note an octave up or down as on pitch", () => {
+    expect(centsOffAnyOctave(midiToFrequency(72), C4)).toBeCloseTo(0, 6);
+    expect(centsOffAnyOctave(midiToFrequency(48), C4)).toBeCloseTo(0, 6);
+  });
+
+  it("keeps the sharp or flat direction inside the octave", () => {
+    expect(centsOffAnyOctave(midiToFrequency(72.2), C4)).toBeCloseTo(20, 6);
+    expect(centsOffAnyOctave(midiToFrequency(47.7), C4)).toBeCloseTo(-30, 6);
+  });
+
+  it("folds into -600..600 cents", () => {
+    expect(centsOffAnyOctave(midiToFrequency(67), C4)).toBeCloseTo(-500, 6);
+    expect(centsOffAnyOctave(midiToFrequency(65), C4)).toBeCloseTo(500, 6);
+  });
+
+  it("returns null for silence", () => {
+    expect(centsOffAnyOctave(0, C4)).toBeNull();
   });
 });
