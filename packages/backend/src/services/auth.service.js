@@ -153,6 +153,16 @@ export async function refresh(refreshToken) {
   return data.session;
 }
 
+export async function logout(accessToken) {
+  if (!accessToken) return;
+  const { error } = await adminSupabase.auth.admin.signOut(
+    accessToken,
+    "local"
+  );
+  // Missing, expired, and already-revoked sessions are already logged out.
+  if (error && ![401, 403, 404].includes(error.status)) throw error;
+}
+
 export async function userFromToken(accessToken) {
   const { data, error } = await adminSupabase.auth.getUser(accessToken);
   if (error || !data.user) throw new AppError(401, "session_expired");
