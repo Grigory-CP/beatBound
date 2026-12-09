@@ -597,7 +597,7 @@ function LeaderboardTable({
           <li key={row.user_id}>
             <b>#{row.rank}</b>
             <span>{row.display_name}</span>
-            <strong>{row.total_score} pts</strong>
+            <strong>{row.xp} XP</strong>
           </li>
         ))}
       </ol>
@@ -615,7 +615,7 @@ function GlobalTable({ rows }: { rows: GlobalLeaderboardRow[] }) {
           <li key={row.class_id}>
             <b>#{row.rank}</b>
             <span>{row.name}</span>
-            <strong>{Math.round(row.average_score)} avg</strong>
+            <strong>{row.average_xp} avg XP</strong>
           </li>
         ))}
       </ol>

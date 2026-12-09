@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { openMicrophone } from "../audio/microphone";
 import { playNote } from "../audio/tones";
+import { stubApi } from "../test/fakeApi";
 import Tutorial from "./Tutorial";
 
 vi.mock("../audio/tones", () => ({ playNote: vi.fn(() => 50) }));
@@ -23,6 +24,19 @@ function renderTutorial() {
 
 describe("First-signup tutorial", () => {
   it("walks through the sound check and jumps into the first battle", async () => {
+    stubApi({
+      "GET /api/classrooms/mine": {
+        status: 200,
+        body: {
+          classroom: {
+            class_id: 5,
+            name: "Choir",
+            teacher_name: "Ms. Lee",
+            parent_link_code: "ABCD2345"
+          }
+        }
+      }
+    });
     const close = vi.fn(async () => {});
     vi.mocked(openMicrophone).mockResolvedValue({
       read: () => ({ rms: 0.2, frequency: null, clarity: 0 }),
@@ -50,6 +64,14 @@ describe("First-signup tutorial", () => {
     expect(
       screen.getByRole("heading", { name: "How battles work" })
     ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(
+      screen.getByRole("heading", { name: "Bring a parent along" })
+    ).toBeInTheDocument();
+    expect(await screen.findByLabelText("Parent code")).toHaveTextContent(
+      "ABCD2345"
+    );
     await user.click(screen.getByRole("button", { name: /Jump into battle/ }));
     expect(
       screen.getByRole("heading", { name: "Battle page" })

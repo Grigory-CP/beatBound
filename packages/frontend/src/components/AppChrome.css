@@ -201,6 +201,10 @@
   margin: 0;
 }
 
+.app-account-menu .app-menu-code strong {
+  letter-spacing: 0.1em;
+}
+
 .app-account-menu small {
   font-size: 12px;
   font-weight: 700;
@@ -274,6 +278,12 @@
   margin: 0;
   color: var(--wood-dark, #5d3a2b);
   font-size: 15px;
+}
+
+.app-footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .app-footer strong {

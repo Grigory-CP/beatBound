@@ -55,6 +55,7 @@ import {
 import {
   patternAtTempo,
   pitchRoundNotes,
+  rhythmRoundPattern,
   rhythmRoundTempo
 } from "../game/rounds";
 import type {
@@ -280,7 +281,11 @@ export default function BattleArena() {
       battleId === undefined
         ? config.tempo_bpm
         : rhythmRoundTempo(config, battleId, round);
-    return { tempo, pattern: patternAtTempo(config, tempo) };
+    const base =
+      battleId === undefined
+        ? config.beat_pattern
+        : rhythmRoundPattern(config, battleId, round);
+    return { tempo, pattern: patternAtTempo(config, tempo, base) };
   }, [battleId, round, level]);
 
   const inRound = capture.phase !== "idle" || rhythm.phase !== "idle";

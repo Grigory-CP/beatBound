@@ -47,6 +47,8 @@ export interface RhythmConfig {
   timing_window_ms: number;
   /** Tempos the rounds rotate through; absent or null = tempo_bpm only. */
   tempo_options?: number[] | null;
+  /** Patterns (ms at tempo_bpm) the rounds rotate through; absent = beat_pattern. */
+  pattern_options?: number[][] | null;
 }
 
 export interface LevelDetail extends Omit<

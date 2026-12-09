@@ -14,6 +14,7 @@ import LookPicker, { type Look } from "../components/LookPicker";
 import StudentHeader from "../components/StudentHeader";
 import Sprite from "../components/Sprite";
 import NoteGlyph from "../components/NoteGlyph";
+import ParentCode from "../components/ParentCode";
 import PixelIcon from "../components/PixelIcon";
 import Skeleton from "../components/Skeleton";
 import { avatarFor, titleFor } from "../game/cosmetics";
@@ -102,6 +103,7 @@ export default function StudentHome({
       <StudentHeader
         displayName={displayName}
         onLogout={onLogout}
+        parentCode={classroom?.parent_link_code ?? null}
         character={
           levels
             ? {
@@ -270,6 +272,19 @@ export default function StudentHome({
             </div>
           </section>
         </div>
+
+        <section
+          className="sh-panel sh-parent"
+          aria-labelledby="sh-parent-title"
+        >
+          <div className="sh-panel-head">
+            <h2 id="sh-parent-title">Link a parent</h2>
+          </div>
+          <ParentCode
+            code={classroom?.parent_link_code ?? null}
+            loading={!classroom && !error}
+          />
+        </section>
       </main>
 
       {pickingLook && levels && (

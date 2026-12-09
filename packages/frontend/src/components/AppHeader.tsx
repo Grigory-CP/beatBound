@@ -28,6 +28,8 @@ interface AppHeaderProps {
   extra?: ReactNode;
   /** Leave out to log out and return to the start page. */
   onLogout?: () => void;
+  /** Extra lines in the profile menu (e.g. the parent code). */
+  menuExtra?: ReactNode;
 }
 
 /**
@@ -42,7 +44,8 @@ export default function AppHeader({
   displayName,
   avatar,
   extra,
-  onLogout
+  onLogout,
+  menuExtra
 }: AppHeaderProps) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -112,6 +115,7 @@ export default function AppHeader({
           <AccountMenu
             name={name}
             avatar={avatar}
+            extra={menuExtra}
             onLogout={() => void handleLogout()}
           />
         </div>
@@ -136,10 +140,12 @@ function initialsOf(name: string) {
 function AccountMenu({
   name,
   avatar,
+  extra,
   onLogout
 }: {
   name: string;
   avatar?: string | null;
+  extra?: ReactNode;
   onLogout: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -189,6 +195,7 @@ function AccountMenu({
             <small>Signed in as</small>
             <strong>{name || "…"}</strong>
           </p>
+          {extra}
           <button type="button" className="app-menu-logout" onClick={onLogout}>
             <LogOut size={17} aria-hidden="true" />
             Log out
@@ -217,7 +224,12 @@ export function AppFooter({ onLogout }: { onLogout?: () => void }) {
     <footer className="app-footer">
       <div className="app-footer-inner">
         <p>
-          <strong>beatBound</strong>
+          <span className="app-footer-brand">
+            <span className="app-brand-tile" aria-hidden="true">
+              <Music size={20} strokeWidth={2.5} />
+            </span>
+            <strong>beatBound</strong>
+          </span>
           <span>Music learning that moves with you.</span>
         </p>
         <button

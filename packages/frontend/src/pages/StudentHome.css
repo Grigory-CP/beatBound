@@ -346,6 +346,10 @@
 
 /* Weekly rhythm + latest wins */
 
+.sh-parent {
+  margin-top: 24px;
+}
+
 .sh-panels {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

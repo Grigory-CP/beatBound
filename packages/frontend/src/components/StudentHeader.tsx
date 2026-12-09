@@ -19,13 +19,16 @@ interface StudentHeaderProps {
   /** undefined: load it here; null: the page is still loading it. */
   character?: StudentCharacter | null;
   onLogout?: () => void;
+  /** Shown in the profile menu when the page has it. */
+  parentCode?: string | null;
 }
 
 /** The student top bar: tabs, level and XP, and the avatar menu. */
 export default function StudentHeader({
   displayName,
   character,
-  onLogout
+  onLogout,
+  parentCode
 }: StudentHeaderProps) {
   const [loaded, setLoaded] = useState<StudentCharacter | null>(null);
   const shown = character === undefined ? loaded : character;
@@ -54,6 +57,14 @@ export default function StudentHeader({
       avatar={shown ? (shown.avatar ?? "pip") : null}
       onLogout={onLogout}
       extra={<LevelChip character={shown} />}
+      menuExtra={
+        parentCode ? (
+          <p className="app-menu-code">
+            <small>Parent code</small>
+            <strong>{parentCode}</strong>
+          </p>
+        ) : undefined
+      }
     />
   );
 }

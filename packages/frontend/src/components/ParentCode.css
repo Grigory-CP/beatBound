@@ -1,0 +1,75 @@
+.parent-code {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  text-align: left;
+}
+
+.parent-code-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 46px;
+  color: #fff3d6;
+  border-style: solid;
+  border-width: 10px 8px;
+  border-image: url("/fantasy/plank.png") 5 4 fill / 10px 8px / 0 round;
+  image-rendering: pixelated;
+}
+
+.parent-code-text {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.parent-code-text p {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+.parent-code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.parent-code-value {
+  padding: 4px 12px;
+  color: var(--wood-ink, #37180f);
+  font-family: var(--font-pixel);
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  background: #fffaf0;
+  border: 2px solid #37180f;
+  box-shadow: inset 0 3px 0 rgb(55 24 15 / 0.12);
+}
+
+.parent-code-row button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  color: #37180f;
+  font-family: var(--font-pixel);
+  font-size: 17px;
+  cursor: pointer;
+  background: none;
+  border-style: solid;
+  border-width: 10px 8px;
+  border-image: url("/fantasy/plank-light.png") 5 4 fill / 10px 8px / 0 round;
+  image-rendering: pixelated;
+}
+
+.parent-code-row button:active {
+  transform: translateY(2px);
+}
+
+.parent-code-missing {
+  color: var(--ink-soft);
+  font-weight: 700;
+}

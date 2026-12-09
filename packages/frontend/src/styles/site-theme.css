@@ -618,6 +618,49 @@ button,
   background-color: #ead8b4;
 }
 
+/* Icons on wooden tiles are cream so they stand out from the wood. */
+.battle-page .battle-intro-icon,
+.auth-icon,
+.role-card-icon,
+.dash-row-icon,
+.student-home .sh-move-icon,
+.student-home .sh-classroom-card > span {
+  color: #fff3d6;
+}
+
+.battle-page .battle-intro-icon {
+  transform: none;
+}
+
+.battle-page .battle-intro-icon svg,
+.auth-icon svg,
+.role-card-icon svg,
+.app-brand-tile svg {
+  stroke-width: 2.5;
+  filter: drop-shadow(0 2px 0 #37180f);
+}
+
+/* Tutorial icons: cream on a small wooden tile. */
+.tutorial-page .tutorial-points svg,
+.tutorial-page .tutorial-check > svg,
+.tutorial-page .tutorial-cards svg {
+  flex: none;
+  box-sizing: content-box;
+  padding: 6px;
+  color: #fff3d6;
+  background: #a35d2f;
+  border: 2px solid #37180f;
+  box-shadow: inset 0 -3px 0 rgb(55 24 15 / 0.35);
+}
+
+/* Rhythm: a smaller TAP pad with room above it. */
+.battle-page .battle-task .battle-tap {
+  width: 120px;
+  height: 120px;
+  margin-top: 18px;
+  font-size: 24px;
+}
+
 /* The battle column never grows past the screen. */
 .battle-page .battle-main {
   grid-template-columns: minmax(0, 1fr);

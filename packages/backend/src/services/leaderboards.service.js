@@ -39,6 +39,9 @@ async function assertCanViewClassroom(user, classId) {
   throw new AppError(404, "classroom_not_found");
 }
 
+// Students rank by XP (it only grows: 100 per first clear of a world), then
+// by average best accuracy, then by name. total_score (the sum of each
+// world's best battle score) is still returned for reports.
 export async function getClassroomLeaderboard(user, classId) {
   await assertCanViewClassroom(user, classId);
 
@@ -47,6 +50,7 @@ export async function getClassroomLeaderboard(user, classId) {
       user_id: student.user_id,
       display_name: student.display_name,
       level: student.level ?? 1,
+      xp: student.xp ?? 0,
       avatar: student.avatar,
       title: student.title,
       total_score: student.total_score ?? 0,
@@ -54,45 +58,58 @@ export async function getClassroomLeaderboard(user, classId) {
     }))
     .sort(
       (a, b) =>
-        b.total_score - a.total_score ||
+        b.xp - a.xp ||
         b.average_accuracy - a.average_accuracy ||
         (a.display_name ?? "").localeCompare(b.display_name ?? "")
     );
 
   return rankSorted(
     rows,
-    (a, b) =>
-      a.total_score === b.total_score &&
-      a.average_accuracy === b.average_accuracy
+    (a, b) => a.xp === b.xp && a.average_accuracy === b.average_accuracy
   ).map((row) => ({ ...row, is_me: row.user_id === user.id }));
 }
 
+// Classrooms rank by their students' average XP, then battles won. The
+// numbers are worked out from the students on every read, so they are never
+// stale (the stored classroom_reports.average_score was never updated after
+// battles). Only class-level totals leave this function, no student data.
 export async function getGlobalLeaderboard() {
   const { data, error } = await adminSupabase
-    .from("classroom_reports")
+    .from("classrooms")
     .select(
-      "classroom_id, average_score, average_accuracy, total_battles_won, classroom:classrooms!inner(name, is_active)"
+      "class_id, name, is_active, students!students_classroom_id_fkey(character:characters!characters_student_id_fkey(xp), report:student_reports!student_reports_student_id_fkey(battles_played, battles_won, average_accuracy))"
     )
-    .eq("classroom.is_active", true)
-    .order("average_score", { ascending: false })
-    .order("total_battles_won", { ascending: false })
-    .limit(GLOBAL_LIMIT);
+    .eq("is_active", true);
   if (error) throw error;
 
-  // The query already filters and sorts; doing it again here keeps the result
-  // correct if the embedded filter is ever dropped, and breaks ties by name.
   const rows = data
-    .filter((row) => row.classroom?.is_active === true)
-    .map((row) => ({
-      class_id: row.classroom_id,
-      name: row.classroom.name,
-      average_score: Number(row.average_score),
-      average_accuracy: Number(row.average_accuracy),
-      total_battles_won: row.total_battles_won
-    }))
+    .filter((classroom) => classroom.is_active === true)
+    .map((classroom) => {
+      const students = classroom.students ?? [];
+      const played = students.filter(
+        (student) => (student.report?.battles_played ?? 0) > 0
+      );
+      const sum = (list, pick) =>
+        list.reduce((total, item) => total + Number(pick(item) ?? 0), 0);
+      return {
+        class_id: classroom.class_id,
+        name: classroom.name,
+        student_count: students.length,
+        average_xp: students.length
+          ? Math.round(sum(students, (s) => s.character?.xp) / students.length)
+          : 0,
+        average_accuracy: played.length
+          ? Math.round(
+              (sum(played, (s) => s.report?.average_accuracy) / played.length) *
+                10
+            ) / 10
+          : 0,
+        total_battles_won: sum(students, (s) => s.report?.battles_won)
+      };
+    })
     .sort(
       (a, b) =>
-        b.average_score - a.average_score ||
+        b.average_xp - a.average_xp ||
         b.total_battles_won - a.total_battles_won ||
         a.name.localeCompare(b.name)
     )
@@ -101,7 +118,7 @@ export async function getGlobalLeaderboard() {
   return rankSorted(
     rows,
     (a, b) =>
-      a.average_score === b.average_score &&
+      a.average_xp === b.average_xp &&
       a.total_battles_won === b.total_battles_won
   );
 }
