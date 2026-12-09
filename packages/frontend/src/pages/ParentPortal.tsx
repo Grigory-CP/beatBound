@@ -365,7 +365,7 @@ function ParentProgress({
           <p className="dash-eyebrow is-muted">{child.display_name}</p>
           <h2>All quest attempts</h2>
         </div>
-        <strong>{report.report.total_score} total points</strong>
+        <strong>{child.xp} XP</strong>
       </div>
       <ProgressList levels={report.levels} />
       {report.struggling.length > 0 && (

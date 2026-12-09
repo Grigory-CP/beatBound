@@ -29,6 +29,7 @@ describe("Teacher reports", () => {
           classroom: { class_id: 7, name: "Rhythm Explorers" },
           report: {
             average_score: 700,
+            average_xp: 100,
             average_accuracy: 77,
             total_battles_won: 4,
             updated_at: null
@@ -116,9 +117,17 @@ describe("Teacher reports", () => {
 
     expect(await screen.findByText("0% pass")).toBeInTheDocument();
     expect(screen.getByText("4 total attempts")).toBeInTheDocument();
-    expect(await screen.findByText("700 points")).toBeInTheDocument();
-    expect(screen.getByText("Level 2 · 100 XP")).toBeInTheDocument();
+    expect(await screen.findByText("Level 2 · 100 XP")).toBeInTheDocument();
+    expect(screen.queryByText(/points/)).not.toBeInTheDocument();
     expect(screen.getByText("62%")).toBeInTheDocument();
+    expect(
+      screen.getByText("Average XP").closest(".stat-card")
+    ).toHaveTextContent("100");
+    expect(
+      screen.getByText(
+        "See who is progressing and who may need a little support."
+      )
+    ).toBeInTheDocument();
   });
 });
 
@@ -184,6 +193,9 @@ describe("Teacher archives and restores classes", () => {
     renderClasses();
 
     await user.click(await screen.findByRole("button", { name: "Archive" }));
+    expect(
+      screen.getByText(/Create classes, share their join codes/)
+    ).toBeInTheDocument();
     const confirm = screen.getByRole("group", {
       name: "Archive Rhythm Explorers?"
     });

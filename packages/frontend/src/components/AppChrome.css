@@ -273,7 +273,7 @@
 .app-footer p {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 4px 14px;
   margin: 0;
   color: var(--wood-dark, #5d3a2b);
