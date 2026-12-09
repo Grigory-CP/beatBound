@@ -2,6 +2,8 @@ import type { Role } from "./roles";
 
 export interface AuthForm {
   displayName: string;
+  /** Students only: first letter of the last name, e.g. "K". */
+  lastInitial: string;
   classCode: string;
   schoolName: string;
   linkCode: string;
@@ -15,6 +17,7 @@ export type FieldErrors = Partial<Record<FieldName, string>>;
 
 export const EMPTY_FORM: AuthForm = {
   displayName: "",
+  lastInitial: "",
   classCode: "",
   schoolName: "",
   linkCode: "",
@@ -91,7 +94,23 @@ const username: FieldDef = {
 export const SIGNUP_STEPS: Record<Role, FieldDef[][]> = {
   student: [
     [
-      displayName("Your name", "Nova"),
+      {
+        ...displayName("Your first name", "Nova"),
+        // Room for " K." so the full name stays within 30 characters.
+        maxLength: 27,
+        validate: required("Please enter your first name.")
+      },
+      {
+        name: "lastInitial",
+        label: "First letter of your last name",
+        placeholder: "K",
+        autoComplete: "off",
+        hint: "So classmates with the same first name can tell you apart.",
+        code: true,
+        maxLength: 1,
+        validate: (v) =>
+          /^[A-Z]$/i.test(v.trim()) ? null : "Please enter one letter."
+      },
       {
         name: "classCode",
         label: "Class code",

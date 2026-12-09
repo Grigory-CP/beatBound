@@ -16,6 +16,7 @@ import type {
   GameSettings,
   StudentReportResponse
 } from "../portals/types";
+import { SkeletonRows } from "../components/Skeleton";
 import "./Dashboard.css";
 import "./Portal.css";
 
@@ -143,7 +144,6 @@ export default function ParentPortal({
           method: "PATCH",
           body: JSON.stringify({
             student_id: selectedChild.user_id,
-            sound_enabled: settings.sound_enabled,
             daily_time_limit_min: settings.daily_time_limit_min
           })
         }
@@ -222,7 +222,7 @@ export default function ParentPortal({
           </form>
         </section>
       ) : loading && !report ? (
-        <p className="portal-loading">Loading progress…</p>
+        <SkeletonRows rows={3} label="Loading progress" />
       ) : selectedChild && report && settings ? (
         view === "controls" ? (
           <ParentControls
@@ -402,16 +402,6 @@ function ParentControls({
             <option value="45">45 minutes</option>
             <option value="60">60 minutes</option>
           </select>
-        </label>
-        <label className="portal-toggle">
-          <input
-            type="checkbox"
-            checked={settings.sound_enabled}
-            onChange={(event) =>
-              setSettings({ ...settings, sound_enabled: event.target.checked })
-            }
-          />
-          Game sound enabled
         </label>
         <button type="submit" disabled={saving}>
           {saving ? "Saving…" : "Save controls"}

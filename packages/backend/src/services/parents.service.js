@@ -5,7 +5,7 @@ import { getStudentReport } from "./reports.service.js";
 export const INVALID_CODE_MESSAGE = "That parent link code isn't valid";
 
 const SETTINGS_SELECT =
-  "student_id, random_rewards_enabled, sound_enabled, daily_time_limit_min, updated_at";
+  "student_id, random_rewards_enabled, daily_time_limit_min, updated_at";
 
 export async function linkChild(parentId, code) {
   const { data: studentId, error } = await adminSupabase.rpc(
@@ -92,7 +92,6 @@ export async function getChildSettings(parentId, studentId) {
     data ?? {
       student_id: studentId,
       random_rewards_enabled: false,
-      sound_enabled: true,
       daily_time_limit_min: null,
       updated_at: null
     }

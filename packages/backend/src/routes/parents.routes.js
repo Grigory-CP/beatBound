@@ -15,7 +15,9 @@ router.use(requireAuth, requireRole("PARENT"));
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LINK_CODE = /^[A-Z0-9]{8}$/;
-const BOOLEAN_SETTINGS = ["sound_enabled", "random_rewards_enabled"];
+// Game sound is always on: beatBound depends on reference notes and the
+// metronome, so parents cannot turn it off (decided Dec 8, 2026).
+const BOOLEAN_SETTINGS = ["random_rewards_enabled"];
 
 function parseStudentId(value) {
   if (typeof value !== "string" || !UUID.test(value)) {

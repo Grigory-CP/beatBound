@@ -50,7 +50,11 @@ describe("Student sign-up", () => {
     const fetchMock = stubApi({});
     const user = openApp("/signup/student");
 
-    await user.type(screen.getByLabelText("Your name"), "Nova");
+    await user.type(screen.getByLabelText("Your first name"), "Nova");
+    await user.type(
+      screen.getByLabelText("First letter of your last name"),
+      "k"
+    );
     await user.type(screen.getByLabelText("Class code"), "abc");
     await user.click(screen.getByRole("button", { name: "Continue" }));
 
@@ -71,7 +75,11 @@ describe("Student sign-up", () => {
     const fetchMock = stubApi({});
     const user = openApp("/signup/student");
 
-    await user.type(screen.getByLabelText("Your name"), "Nova");
+    await user.type(screen.getByLabelText("Your first name"), "Nova");
+    await user.type(
+      screen.getByLabelText("First letter of your last name"),
+      "k"
+    );
     await user.type(screen.getByLabelText("Class code"), "k7mp2q");
     await user.click(screen.getByRole("button", { name: "Continue" }));
 

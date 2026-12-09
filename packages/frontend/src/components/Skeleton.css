@@ -1,0 +1,40 @@
+.skeleton {
+  display: block;
+  max-width: 100%;
+  background: linear-gradient(90deg, #e9e5f2 0%, #f6f4fb 40%, #e9e5f2 80%);
+  background-size: 300% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-rows {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+}
+
+.skeleton-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.skeleton-row > span {
+  display: grid;
+  gap: 7px;
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

@@ -1,24 +1,54 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   Clock3,
+  Ear,
   Mic,
   Pause,
   Play,
   RotateCcw,
   Shield,
   Swords,
-  Trophy
+  Trophy,
+  Volume2,
+  VolumeX
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { ApiError, apiFetch } from "../api/client";
-import { listenForPitch } from "../audio/microphone";
+import {
+  CaptureCancelled,
+  capturePitch,
+  openMicrophone,
+  type MicrophoneSession
+} from "../audio/microphone";
 import {
   centsOff,
+  centsOffAnyOctave,
   frequencyToMidi,
   noteName,
   noteToMidi
 } from "../audio/pitch";
+import { duckMusic, releaseMusic } from "../audio/music";
+import {
+  audioContext,
+  heardAt,
+  playClick,
+  playNote,
+  playNotes,
+  scheduleClick,
+  stopClicks
+} from "../audio/tones";
+import {
+  beatMs,
+  COUNT_IN_BEATS,
+  gradeTaps,
+  metronomeBeats
+} from "../game/rhythm";
+import {
+  patternAtTempo,
+  pitchRoundNotes,
+  rhythmRoundTempo
+} from "../game/rounds";
 import type {
   Battle,
   LevelDetail,
@@ -26,29 +56,134 @@ import type {
   RhythmConfig,
   TurnResult
 } from "../game/types";
+import PageLoader from "../components/PageLoader";
 import "./BattleArena.css";
 
 type Feedback = { message: string; accuracy: number };
 
+type CaptureState =
+  | { phase: "idle" }
+  | { phase: "countdown"; seconds: number }
+  | {
+      phase: "listening";
+      segment: number;
+      progress: number;
+      meter: number;
+      note: string | null;
+    };
+
+type RhythmState =
+  | { phase: "idle" }
+  | { phase: "preview" | "countin" | "playing"; count: number | null };
+
+/** Countdown length, room-noise sample and listening window (ms). */
+export const PITCH_COUNTDOWN_SECONDS = 3;
+const ROOM_SAMPLE_MS = 800;
+/** Room noise is measured after the music has faded out. */
+const MUSIC_FADE_MS = 500;
+export const PITCH_LISTEN_MS = 3000;
+const REFERENCE_NOTE_MS = 1500;
+/** In a sequence, each note's window is its hold time plus this much. */
+const SEQUENCE_EXTRA_MS = 1000;
+const SEQUENCE_PREVIEW_NOTE_MS = 700;
+
+/** "Scoring…" stays up at least this long, so the step is visible. */
+export const SCORING_MIN_MS = 600;
+/** How long the round's score is shown before the next round appears. */
+export const REVEAL_MS = 2200;
+
+const wait = (ms: number) =>
+  new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
+/** Resolve with the promise's value, but no sooner than ms. */
+async function atLeast<T>(promise: Promise<T>, ms: number): Promise<T> {
+  const [value] = await Promise.all([promise, wait(ms)]);
+  return value;
+}
+
 function healthPercent(current: number, maximum: number) {
   return Math.max(0, Math.min(100, (current / maximum) * 100));
+}
+
+function microphoneErrorMessage(error: unknown) {
+  if (error instanceof DOMException && error.name === "NotAllowedError") {
+    return "Allow microphone access in your browser to play pitch quests.";
+  }
+  if (error instanceof DOMException && error.name === "NotFoundError") {
+    return "No microphone was found. Plug one in and try again.";
+  }
+  return "The microphone could not start. Check it and try again.";
 }
 
 export default function BattleArena() {
   const { levelNumber } = useParams();
   const [level, setLevel] = useState<LevelDetail | null>(null);
   const [battle, setBattle] = useState<Battle | null>(null);
+  const [otherBattle, setOtherBattle] = useState<Battle | null>(null);
   const [result, setResult] = useState<TurnResult["level_result"]>(null);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [rhythmStart, setRhythmStart] = useState<number | null>(null);
+  const [capture, setCapture] = useState<CaptureState>({ phase: "idle" });
+  const [rhythm, setRhythm] = useState<RhythmState>({ phase: "idle" });
+  const [rhythmErrors, setRhythmErrors] = useState<(number | null)[] | null>(
+    null
+  );
+  const [activeCue, setActiveCue] = useState<number | null>(null);
+  const [playingNote, setPlayingNote] = useState(false);
+  const [scoring, setScoring] = useState(false);
+  const [reveal, setReveal] = useState<Feedback | null>(null);
+
+  const leaving = useRef(false);
+  const timers = useRef<number[]>([]);
+  const clicks = useRef<OscillatorNode[]>([]);
+  const taps = useRef<number[]>([]);
+  const patternStart = useRef(0);
+  const [tapFlash, setTapFlash] = useState(0);
+
+  const clearSchedule = useCallback(() => {
+    timers.current.forEach((timer) => window.clearTimeout(timer));
+    timers.current = [];
+    stopClicks(clicks.current);
+    clicks.current = [];
+    releaseMusic("rhythm");
+    releaseMusic("cue");
+  }, []);
 
   useEffect(() => {
+    leaving.current = false;
+    return () => {
+      leaving.current = true;
+      clearSchedule();
+      releaseMusic("listen");
+    };
+  }, [clearSchedule]);
+
+  // Load the quest and any unfinished battle, so a paused (or interrupted)
+  // battle comes back with the same round, health and score.
+  useEffect(() => {
     let active = true;
-    apiFetch<LevelDetail>(`/api/levels/${levelNumber}`)
-      .then((response) => {
-        if (active) setLevel(response);
+    Promise.all([
+      apiFetch<LevelDetail>(`/api/levels/${levelNumber}`),
+      apiFetch<{ battle: Battle | null }>("/api/battles/current").catch(() => ({
+        battle: null
+      }))
+    ])
+      .then(([levelResponse, current]) => {
+        if (!active) return;
+        setLevel(levelResponse);
+        const saved = current.battle;
+        if (saved && saved.level_number === levelResponse.level_number) {
+          setBattle(saved);
+          setNotice(
+            saved.status === "PAUSED"
+              ? null
+              : `Welcome back! Your battle continues from round ${saved.turns + 1}.`
+          );
+        } else {
+          setOtherBattle(saved);
+        }
       })
       .catch(() => {
         if (active) setError("This quest could not be loaded.");
@@ -58,24 +193,42 @@ export default function BattleArena() {
     };
   }, [levelNumber]);
 
-  const targetNote = useMemo(() => {
-    if (!level || level.type !== "PITCH") return null;
-    const notes = (level.config as PitchConfig).target_notes;
-    return notes[(battle?.turns ?? 0) % notes.length];
-  }, [battle?.turns, level]);
+  // This round's notes or tempo, drawn from the quest's pool (game/rounds.ts).
+  const battleId = battle?.battle_id;
+  const round = battle?.turns ?? 0;
+  const roundNotes = useMemo(() => {
+    if (!level || level.type !== "PITCH" || battleId === undefined) return [];
+    return pitchRoundNotes(level.config as PitchConfig, battleId, round);
+  }, [battleId, round, level]);
+  const rhythmRound = useMemo(() => {
+    if (!level || level.type !== "RHYTHM") return null;
+    const config = level.config as RhythmConfig;
+    const tempo =
+      battleId === undefined
+        ? config.tempo_bpm
+        : rhythmRoundTempo(config, battleId, round);
+    return { tempo, pattern: patternAtTempo(config, tempo) };
+  }, [battleId, round, level]);
+
+  const inRound = capture.phase !== "idle" || rhythm.phase !== "idle";
 
   async function startBattle() {
     if (!level) return;
+    clearSchedule();
     setBusy(true);
     setError(null);
     setFeedback(null);
+    setNotice(null);
     setResult(null);
+    setRhythmErrors(null);
+    setRhythm({ phase: "idle" });
     try {
       const response = await apiFetch<{ battle: Battle }>("/api/battles", {
         method: "POST",
         body: JSON.stringify({ levelNumber: level.level_number })
       });
       setBattle(response.battle);
+      setOtherBattle(null);
     } catch (requestError) {
       setError(
         requestError instanceof ApiError &&
@@ -91,80 +244,314 @@ export default function BattleArena() {
   async function submitRound(accuracy: number, message: string) {
     if (!battle) return;
     setBusy(true);
+    setScoring(true);
     setError(null);
     try {
-      const response = await apiFetch<TurnResult>(
-        `/api/battles/${battle.battle_id}/turns`,
-        {
+      const response = await atLeast(
+        apiFetch<TurnResult>(`/api/battles/${battle.battle_id}/turns`, {
           method: "POST",
           body: JSON.stringify({
             accuracy: Math.round(accuracy * 100) / 100,
             score: Math.round(accuracy * 10)
           })
-        }
+        }),
+        SCORING_MIN_MS
       );
+      if (leaving.current) return;
       setBattle(response.battle);
       setResult(response.level_result);
       setFeedback({ accuracy, message });
-      setRhythmStart(null);
+      // Show the score big for a moment, then fade into the next round.
+      if (response.battle.status !== "COMPLETED") {
+        setReveal({ accuracy, message });
+        timers.current.push(
+          window.setTimeout(() => setReveal(null), REVEAL_MS)
+        );
+      }
     } catch {
       setError("That round could not be saved. Please try it again.");
     } finally {
+      setScoring(false);
       setBusy(false);
     }
   }
 
-  async function checkPitch() {
-    if (!level || !targetNote) return;
-    setBusy(true);
-    setFeedback(null);
-    setError(null);
+  function hearNote() {
+    if (!roundNotes.length || playingNote) return;
     try {
-      const frequency = await listenForPitch(
-        (level.config as PitchConfig).hold_time_ms
-      );
-      const midi = frequency ? frequencyToMidi(frequency) : null;
-      const targetMidi = noteToMidi(targetNote);
-      if (frequency === null || midi === null || targetMidi === null) {
-        await submitRound(0, "No steady note was detected.");
-        return;
-      }
-      const cents = centsOff(frequency, targetMidi) ?? 200;
-      const tolerance = (level.config as PitchConfig).tolerance_cents;
-      const accuracy = Math.max(0, 100 - (Math.abs(cents) / tolerance) * 30);
-      const direction = cents > 5 ? "sharp" : cents < -5 ? "flat" : "on pitch";
-      await submitRound(
-        accuracy,
-        `Heard ${noteName(midi)} · ${Math.abs(Math.round(cents))} cents ${direction}`
+      const duration =
+        roundNotes.length === 1
+          ? playNote(roundNotes[0], REFERENCE_NOTE_MS)
+          : playNotes(roundNotes, SEQUENCE_PREVIEW_NOTE_MS);
+      setPlayingNote(true);
+      // Lower the music under the reference note, then bring it back.
+      duckMusic("cue", 0.25);
+      timers.current.push(
+        window.setTimeout(() => {
+          setPlayingNote(false);
+          releaseMusic("cue");
+        }, duration)
       );
     } catch {
-      setError("Microphone access is required for pitch quests.");
-      setBusy(false);
+      setError("Sound could not play on this device.");
     }
   }
 
-  function startRhythmRound() {
-    setFeedback(null);
-    setRhythmStart(performance.now());
+  // The music fades out while the microphone listens, so the song is never
+  // graded as the student's voice, and comes back afterwards.
+  async function checkPitch() {
+    duckMusic("listen", 0);
+    try {
+      await listenAndGrade();
+    } finally {
+      releaseMusic("listen");
+    }
   }
 
-  async function tapRhythm() {
-    if (!level || rhythmStart === null) return;
-    const config = level.config as RhythmConfig;
-    const beatDuration = 60_000 / config.tempo_bpm;
-    const elapsed = performance.now() - rhythmStart;
-    const remainder = elapsed % beatDuration;
-    const errorMs = Math.min(remainder, beatDuration - remainder);
-    const accuracy = Math.max(
-      0,
-      100 - (errorMs / config.timing_window_ms) * 30
-    );
-    await submitRound(accuracy, `${Math.round(errorMs)} ms from the beat`);
+  async function listenAndGrade() {
+    if (!level || !roundNotes.length || !battle) return;
+    const config = level.config as PitchConfig;
+    const notes = roundNotes;
+    const segmentsMs =
+      notes.length === 1
+        ? [PITCH_LISTEN_MS]
+        : notes.map(() => config.hold_time_ms + SEQUENCE_EXTRA_MS);
+    let segment = 0;
+    setFeedback(null);
+    setNotice(null);
+    setError(null);
+
+    let session: MicrophoneSession;
+    try {
+      session = await openMicrophone();
+    } catch (micError) {
+      setError(microphoneErrorMessage(micError));
+      return;
+    }
+
+    setCapture({ phase: "countdown", seconds: PITCH_COUNTDOWN_SECONDS });
+    let outcome;
+    try {
+      outcome = await capturePitch(session, {
+        countdownSeconds: PITCH_COUNTDOWN_SECONDS,
+        calibrateDelayMs: MUSIC_FADE_MS,
+        calibrateMs: ROOM_SAMPLE_MS,
+        segmentsMs,
+        minVoicedMs: config.hold_time_ms,
+        isCancelled: () => leaving.current,
+        onCountdown: (seconds) => {
+          playClick("beat");
+          setCapture({ phase: "countdown", seconds });
+        },
+        onSegment: (index) => {
+          segment = index;
+          playClick("accent");
+        },
+        onListen: (progress, reading, gate) => {
+          const heard = reading.frequency !== null && reading.rms >= gate;
+          const midi = heard
+            ? frequencyToMidi(reading.frequency as number)
+            : null;
+          setCapture({
+            phase: "listening",
+            segment,
+            progress,
+            meter: Math.min(1, Math.sqrt(reading.rms / 0.25)),
+            note: midi === null ? null : noteName(midi)
+          });
+        }
+      });
+    } catch (captureError) {
+      if (!(captureError instanceof CaptureCancelled)) {
+        setError("The microphone stopped. Please try again.");
+      }
+      return;
+    } finally {
+      void session.close();
+      if (!leaving.current) setCapture({ phase: "idle" });
+    }
+
+    const { verdicts, noisy } = outcome;
+    const noisyHint = noisy
+      ? " It's noisy here, so a quieter spot will help."
+      : "";
+    if (verdicts.every((verdict) => verdict.status !== "heard")) {
+      setNotice(
+        verdicts.some((verdict) => verdict.status === "too_short")
+          ? `Hold ${notes.length === 1 ? "your note" : "each note"} a little longer and try again; this round wasn't used.${noisyHint}`
+          : `We didn't hear a clear note. Sing a little louder and try again; this round wasn't used.${noisyHint}`
+      );
+      return;
+    }
+
+    const graded = verdicts.map((verdict, index) => {
+      const target = notes[index];
+      if (verdict.status !== "heard") {
+        return { accuracy: 0, text: `${target} missed`, heard: null };
+      }
+      const targetMidi = noteToMidi(target) as number;
+      const cents = centsOffAnyOctave(verdict.frequency, targetMidi) ?? 600;
+      const accuracy = Math.max(
+        0,
+        100 - (Math.abs(cents) / config.tolerance_cents) * 30
+      );
+      const direction = cents > 5 ? "sharp" : cents < -5 ? "flat" : "on pitch";
+      const otherOctave =
+        Math.abs(centsOff(verdict.frequency, targetMidi) ?? 0) > 600;
+      const heard = noteName(frequencyToMidi(verdict.frequency) as number);
+      return {
+        accuracy,
+        heard,
+        otherOctave,
+        text:
+          direction === "on pitch"
+            ? `${target} on pitch`
+            : `${target} ${Math.abs(Math.round(cents))} cents ${direction}`,
+        detail: `${Math.abs(Math.round(cents))} cents ${direction}`
+      };
+    });
+    const accuracy =
+      graded.reduce((sum, note) => sum + note.accuracy, 0) / graded.length;
+    const only = graded[0];
+    const message =
+      notes.length === 1 && "detail" in only
+        ? `Heard ${only.heard} · ${only.detail}${only.otherOctave ? " (another octave counts too)" : ""}`
+        : graded.map((note) => note.text).join(" · ");
+    await submitRound(accuracy, message);
   }
+
+  // Rhythm rounds run on the audio clock: a four-click count-in, then the
+  // metronome under the pattern. "preview" also plays the pattern as cues.
+  async function runRhythm(mode: "preview" | "play") {
+    if (!level || !rhythmRound) return;
+    const config = level.config as RhythmConfig;
+    const { pattern, tempo } = rhythmRound;
+    clearSchedule();
+    setFeedback(null);
+    setNotice(null);
+    setError(null);
+    if (mode === "play") setRhythmErrors(null);
+    // A song at another tempo would throw off the count, so it fades out.
+    duckMusic("rhythm", 0);
+
+    let context: AudioContext;
+    try {
+      context = audioContext();
+      // Start the audio clock before scheduling, so the count-in and the
+      // tap timing line up even on the first round.
+      await context.resume();
+    } catch {
+      setError("Sound could not play on this device.");
+      return;
+    }
+    const beat = beatMs(tempo);
+    const firstClick = context.currentTime + 0.2;
+    const audioPatternStart = firstClick + (COUNT_IN_BEATS * beat) / 1000;
+    for (let index = 0; index < COUNT_IN_BEATS; index += 1) {
+      clicks.current.push(
+        scheduleClick(
+          context,
+          firstClick + (index * beat) / 1000,
+          index === 0 ? "accent" : "beat"
+        )
+      );
+    }
+    for (const time of metronomeBeats(pattern, tempo)) {
+      clicks.current.push(
+        scheduleClick(context, audioPatternStart + time / 1000, "beat")
+      );
+    }
+    if (mode === "preview") {
+      for (const time of pattern) {
+        clicks.current.push(
+          scheduleClick(context, audioPatternStart + time / 1000, "cue")
+        );
+      }
+    }
+
+    // Compare taps with when the clicks are actually heard.
+    const firstClickAt = heardAt(context, firstClick);
+    patternStart.current = firstClickAt + COUNT_IN_BEATS * beat;
+    taps.current = [];
+
+    const at = (time: number, action: () => void) => {
+      timers.current.push(
+        window.setTimeout(action, Math.max(0, time - performance.now()))
+      );
+    };
+    const countPhase = mode === "preview" ? "preview" : "countin";
+    for (let index = 0; index < COUNT_IN_BEATS; index += 1) {
+      at(firstClickAt + index * beat, () =>
+        setRhythm({ phase: countPhase, count: index + 1 })
+      );
+    }
+    at(patternStart.current, () =>
+      setRhythm({
+        phase: mode === "preview" ? "preview" : "playing",
+        count: null
+      })
+    );
+    if (mode === "preview") {
+      pattern.forEach((time, index) =>
+        at(patternStart.current + time, () => setActiveCue(index))
+      );
+    }
+    const last = pattern[pattern.length - 1] ?? 0;
+    const end =
+      patternStart.current + last + Math.max(beat, config.timing_window_ms * 3);
+    at(end, () => {
+      releaseMusic("rhythm");
+      setActiveCue(null);
+      setRhythm({ phase: "idle" });
+      if (mode === "play") void finishRhythm(pattern, config.timing_window_ms);
+    });
+    setRhythm({ phase: countPhase, count: null });
+  }
+
+  async function finishRhythm(pattern: number[], windowMs: number) {
+    if (!taps.current.length) {
+      setNotice(
+        "No taps were heard. Tap the button or press the space bar on the beat; this round wasn't used."
+      );
+      return;
+    }
+    const grade = gradeTaps(pattern, taps.current, windowMs);
+    setRhythmErrors(grade.errors);
+    const hits = grade.errors.filter((value) => value !== null) as number[];
+    const average = hits.length
+      ? hits.reduce((sum, value) => sum + value, 0) / hits.length
+      : 0;
+    const timing =
+      Math.abs(average) < 15
+        ? "right on time"
+        : `${Math.abs(Math.round(average))} ms ${average < 0 ? "early" : "late"} on average`;
+    await submitRound(
+      grade.accuracy,
+      `${hits.length} of ${pattern.length} beats · ${timing}`
+    );
+  }
+
+  const recordTap = useCallback(() => {
+    taps.current.push(performance.now() - patternStart.current);
+    setTapFlash((count) => count + 1);
+  }, []);
+
+  const tapping = rhythm.phase === "countin" || rhythm.phase === "playing";
+  useEffect(() => {
+    if (!tapping) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.code !== "Space" || event.repeat) return;
+      event.preventDefault();
+      recordTap();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [tapping, recordTap]);
 
   async function changeStatus(action: "pause" | "resume") {
     if (!battle) return;
     setBusy(true);
+    setNotice(null);
     try {
       const response = await apiFetch<{ battle: Battle }>(
         `/api/battles/${battle.battle_id}/${action}`,
@@ -181,7 +568,10 @@ export default function BattleArena() {
   if (error && !level) {
     return <BattleState message={error} />;
   }
-  if (!level) return <BattleState message="Loading battle…" />;
+  if (!level) return <PageLoader message="Loading battle…" />;
+
+  const rhythmConfig =
+    level.type === "RHYTHM" ? (level.config as RhythmConfig) : null;
 
   return (
     <div className="battle-page">
@@ -220,10 +610,20 @@ export default function BattleArena() {
               <li>70% average accuracy to clear</li>
               <li>{level.xp_reward} XP on first clear</li>
             </ul>
+            {otherBattle && (
+              <p className="battle-notice" role="status">
+                You have an unfinished battle in World{" "}
+                {otherBattle.level_number}. Starting this quest will end it.{" "}
+                <Link to={`/battle/${otherBattle.level_number}`}>
+                  Go back to it
+                </Link>
+              </p>
+            )}
             <button type="button" onClick={startBattle} disabled={busy}>
               <Play size={19} aria-hidden="true" />
               {busy ? "Starting…" : "Start battle"}
             </button>
+            {error && <p className="battle-error">{error}</p>}
           </section>
         ) : battle.status === "COMPLETED" ? (
           <BattleResult
@@ -256,10 +656,38 @@ export default function BattleArena() {
             </section>
 
             <section className="battle-task" aria-live="polite">
-              {battle.status === "PAUSED" ? (
+              {scoring ? (
+                <div className="battle-scoring" role="status">
+                  <span className="battle-spinner" aria-hidden="true" />
+                  <h1>Scoring…</h1>
+                </div>
+              ) : reveal ? (
+                <button
+                  type="button"
+                  className="battle-reveal"
+                  data-passed={reveal.accuracy >= 70}
+                  onClick={() => setReveal(null)}
+                >
+                  <span className="battle-reveal-score">
+                    {Math.round(reveal.accuracy)}%
+                  </span>
+                  <span className="battle-reveal-label">
+                    {reveal.accuracy >= 90
+                      ? "Amazing!"
+                      : reveal.accuracy >= 70
+                        ? "Nice hit!"
+                        : "Keep going!"}
+                  </span>
+                  <span className="battle-reveal-detail">{reveal.message}</span>
+                  <span className="battle-reveal-next">Next round →</span>
+                </button>
+              ) : battle.status === "PAUSED" ? (
                 <>
                   <Pause size={42} aria-hidden="true" />
                   <h1>Battle paused</h1>
+                  <span className="battle-help">
+                    Round {battle.turns + 1} of {level.round_count} is saved.
+                  </span>
                   <button
                     type="button"
                     onClick={() => changeStatus("resume")}
@@ -269,44 +697,39 @@ export default function BattleArena() {
                   </button>
                 </>
               ) : level.type === "PITCH" ? (
-                <>
-                  <p>Sing or play this note</p>
-                  <h1 className="battle-target-note">{targetNote}</h1>
-                  <button type="button" onClick={checkPitch} disabled={busy}>
-                    <Mic size={19} aria-hidden="true" />
-                    {busy ? "Listening…" : "Check my note"}
-                  </button>
-                </>
+                <PitchTask
+                  notes={roundNotes}
+                  capture={capture}
+                  busy={busy}
+                  playingNote={playingNote}
+                  onHear={hearNote}
+                  onCheck={checkPitch}
+                />
               ) : (
-                <>
-                  <p>Find the pulse</p>
-                  <h1>{(level.config as RhythmConfig).tempo_bpm} BPM</h1>
-                  {rhythmStart === null ? (
-                    <button type="button" onClick={startRhythmRound}>
-                      <Play size={19} aria-hidden="true" /> Start pulse
-                    </button>
-                  ) : (
-                    <>
-                      <span className="battle-rhythm-help">
-                        Tap when the circle grows.
-                      </span>
-                      <button
-                        type="button"
-                        className="battle-tap"
-                        style={{
-                          animationDuration: `${60_000 / (level.config as RhythmConfig).tempo_bpm}ms`
-                        }}
-                        onClick={tapRhythm}
-                        disabled={busy}
-                      >
-                        TAP
-                      </button>
-                    </>
-                  )}
-                </>
+                rhythmConfig &&
+                rhythmRound && (
+                  <RhythmTask
+                    config={rhythmConfig}
+                    pattern={rhythmRound.pattern}
+                    tempo={rhythmRound.tempo}
+                    rhythm={rhythm}
+                    busy={busy}
+                    activeCue={activeCue}
+                    errors={rhythmErrors}
+                    tapFlash={tapFlash}
+                    onPreview={() => void runRhythm("preview")}
+                    onPlay={() => void runRhythm("play")}
+                    onTap={recordTap}
+                  />
+                )
               )}
 
-              {feedback && (
+              {notice && (
+                <p className="battle-notice" role="status">
+                  {notice}
+                </p>
+              )}
+              {feedback && !reveal && !scoring && (
                 <p className="battle-feedback">
                   <strong>{Math.round(feedback.accuracy)}% accurate</strong>
                   {feedback.message}
@@ -320,7 +743,7 @@ export default function BattleArena() {
                 type="button"
                 className="battle-pause"
                 onClick={() => changeStatus("pause")}
-                disabled={busy}
+                disabled={busy || inRound}
               >
                 <Pause size={17} aria-hidden="true" /> Pause and save
               </button>
@@ -329,6 +752,239 @@ export default function BattleArena() {
         )}
       </main>
     </div>
+  );
+}
+
+function PitchTask({
+  notes,
+  capture,
+  busy,
+  playingNote,
+  onHear,
+  onCheck
+}: {
+  notes: string[];
+  capture: CaptureState;
+  busy: boolean;
+  playingNote: boolean;
+  onHear: () => void;
+  onCheck: () => void;
+}) {
+  const sequence = notes.length > 1;
+  const noteRow = (current: number | null) => (
+    <ol className="battle-notes" aria-label="Notes to sing">
+      {notes.map((note, index) => (
+        <li key={`${note}-${index}`} data-current={index === current}>
+          {note}
+        </li>
+      ))}
+    </ol>
+  );
+
+  if (capture.phase === "countdown") {
+    return (
+      <>
+        <p>Get ready to sing {notes.join(", ")}</p>
+        <h1
+          className="battle-countdown"
+          aria-label={`Starting in ${capture.seconds}`}
+        >
+          {capture.seconds}
+        </h1>
+        {capture.seconds > 1 ? (
+          <span className="battle-quiet" role="status">
+            <VolumeX size={22} aria-hidden="true" />
+            Shh! Stay quiet, we're checking the room's noise.
+          </span>
+        ) : (
+          <span className="battle-quiet is-ready" role="status">
+            Breathe in… get ready!
+          </span>
+        )}
+      </>
+    );
+  }
+  if (capture.phase === "listening") {
+    return (
+      <>
+        <p>Sing {notes[capture.segment]} now</p>
+        {sequence && noteRow(capture.segment)}
+        <h1 className="battle-target-note battle-listening">
+          {capture.note ?? "…"}
+        </h1>
+        <span
+          className="battle-meter"
+          role="meter"
+          aria-label="Microphone level"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(capture.meter * 100)}
+        >
+          <span style={{ width: `${capture.meter * 100}%` }} />
+        </span>
+        <span
+          className="battle-listen-progress"
+          role="progressbar"
+          aria-label="Listening time"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(capture.progress * 100)}
+        >
+          <span style={{ width: `${capture.progress * 100}%` }} />
+        </span>
+      </>
+    );
+  }
+  return (
+    <>
+      <p>{sequence ? "Sing these notes in order" : "Sing or play this note"}</p>
+      {sequence ? (
+        noteRow(null)
+      ) : (
+        <h1 className="battle-target-note">{notes[0]}</h1>
+      )}
+      <div className="battle-actions">
+        <button
+          type="button"
+          className="battle-secondary"
+          onClick={onHear}
+          disabled={busy || playingNote}
+        >
+          <Volume2 size={19} aria-hidden="true" />
+          {playingNote
+            ? "Playing…"
+            : sequence
+              ? "Hear the notes"
+              : "Hear the note"}
+        </button>
+        <button type="button" onClick={onCheck} disabled={busy || playingNote}>
+          <Mic size={19} aria-hidden="true" />
+          {sequence ? "Sing the notes" : "Check my note"}
+        </button>
+      </div>
+      <span className="battle-help">
+        {sequence
+          ? "After a 3-second countdown, sing one note at each click."
+          : "After a 3-second countdown, hold the note for about 3 seconds."}
+      </span>
+    </>
+  );
+}
+
+function RhythmTask({
+  config,
+  pattern,
+  tempo,
+  rhythm,
+  busy,
+  activeCue,
+  errors,
+  tapFlash,
+  onPreview,
+  onPlay,
+  onTap
+}: {
+  config: RhythmConfig;
+  pattern: number[];
+  tempo: number;
+  rhythm: RhythmState;
+  busy: boolean;
+  activeCue: number | null;
+  errors: (number | null)[] | null;
+  tapFlash: number;
+  onPreview: () => void;
+  onPlay: () => void;
+  onTap: () => void;
+}) {
+  const length = pattern[pattern.length - 1] || 1;
+  const tapping = rhythm.phase === "countin" || rhythm.phase === "playing";
+  return (
+    <>
+      <p>
+        {rhythm.phase === "preview"
+          ? "Listen to the rhythm"
+          : tapping
+            ? "Tap the rhythm"
+            : "Find the pulse"}
+      </p>
+      {rhythm.phase !== "idle" && rhythm.count !== null ? (
+        <h1 className="battle-countdown" aria-label={`Count ${rhythm.count}`}>
+          {rhythm.count}
+        </h1>
+      ) : (
+        <h1>{tempo} BPM</h1>
+      )}
+      <ol className="battle-pattern" aria-label="Rhythm pattern">
+        {pattern.map((time, index) => {
+          const error = errors?.[index];
+          const state =
+            activeCue === index
+              ? "cue"
+              : errors === undefined || errors === null
+                ? "idle"
+                : error === null || error === undefined
+                  ? "miss"
+                  : Math.abs(error) <= config.timing_window_ms
+                    ? "hit"
+                    : "close";
+          return (
+            <li
+              key={index}
+              data-state={state}
+              style={{ left: `${(time / length) * 100}%` }}
+            >
+              <span className="sr-only">
+                Beat {index + 1}
+                {state === "hit"
+                  ? ", on time"
+                  : state === "miss"
+                    ? ", missed"
+                    : ""}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      {tapping ? (
+        <>
+          <span className="battle-help">
+            Tap the pattern on the beat. The space bar works too.
+          </span>
+          <button
+            type="button"
+            className="battle-tap"
+            data-flash={tapFlash % 2}
+            onPointerDown={onTap}
+          >
+            TAP
+          </button>
+        </>
+      ) : (
+        <>
+          <div className="battle-actions">
+            <button
+              type="button"
+              className="battle-secondary"
+              onClick={onPreview}
+              disabled={busy || rhythm.phase !== "idle"}
+            >
+              <Ear size={19} aria-hidden="true" />
+              {rhythm.phase === "preview" ? "Playing…" : "Hear the rhythm"}
+            </button>
+            <button
+              type="button"
+              onClick={onPlay}
+              disabled={busy || rhythm.phase !== "idle"}
+            >
+              <Play size={19} aria-hidden="true" /> Start round
+            </button>
+          </div>
+          <span className="battle-help">
+            You get four clicks to count in, then tap along with the metronome.
+          </span>
+        </>
+      )}
+    </>
   );
 }
 

@@ -1,0 +1,125 @@
+.music-control {
+  position: fixed;
+  bottom: 18px;
+  left: 18px;
+  z-index: 50;
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+.music-toggle {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  color: #4f3a86;
+  background: rgb(255 255 255 / 0.92);
+  border: 1px solid rgb(79 57 128 / 0.18);
+  border-radius: 50%;
+  box-shadow: 0 8px 22px rgb(31 26 46 / 0.16);
+  transition:
+    transform 0.15s ease,
+    color 0.15s ease;
+}
+
+.music-toggle:hover {
+  transform: scale(1.06);
+}
+
+.music-toggle[data-silent="true"] {
+  color: #8a7fa3;
+}
+
+.music-panel {
+  display: grid;
+  gap: 14px;
+  width: 260px;
+  padding: 16px;
+  color: #2b2240;
+  background: white;
+  border: 1px solid rgb(79 57 128 / 0.16);
+  border-radius: 18px;
+  box-shadow: 0 16px 40px rgb(31 26 46 / 0.2);
+  animation: music-panel-in 0.18s ease-out;
+}
+
+.music-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.music-close {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: #6d6384;
+  border-radius: 50%;
+}
+
+.music-close:hover {
+  background: #f2eefb;
+}
+
+.music-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.music-mute {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: #4f3a86;
+  background: #efe8ff;
+  border-radius: 10px;
+}
+
+.music-mute[aria-pressed="true"] {
+  color: #8a7fa3;
+  background: #f2f0f6;
+}
+
+.music-row input[type="range"] {
+  width: 100%;
+  accent-color: #6b4fd8;
+}
+
+.music-value {
+  min-width: 38px;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: right;
+  color: #6d6384;
+}
+
+.music-song {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #6d6384;
+}
+
+.music-song select {
+  padding: 9px 10px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: #2b2240;
+  background: #faf8ff;
+  border: 1px solid #ddd6ef;
+  border-radius: 10px;
+}
+
+@keyframes music-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

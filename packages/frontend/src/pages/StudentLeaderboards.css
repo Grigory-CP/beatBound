@@ -149,3 +149,26 @@
     grid-template-columns: 1fr;
   }
 }
+
+.student-board-list li {
+  animation: student-board-in 0.35s ease-out both;
+}
+
+.student-board-list li:nth-child(2) {
+  animation-delay: 0.04s;
+}
+
+.student-board-list li:nth-child(3) {
+  animation-delay: 0.08s;
+}
+
+.student-board-list li:nth-child(n + 4) {
+  animation-delay: 0.12s;
+}
+
+@keyframes student-board-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

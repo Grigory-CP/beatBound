@@ -29,15 +29,21 @@ export interface LevelsResponse {
 }
 
 export interface PitchConfig {
+  /** The note pool; each round draws from it. */
   target_notes: string[];
   tolerance_cents: number;
   hold_time_ms: number;
+  /** Notes sung per round (1 = one held note); absent before the migration. */
+  sequence_length?: number;
 }
 
 export interface RhythmConfig {
+  /** Tap offsets in ms at tempo_bpm; other tempos scale them. */
   beat_pattern: number[];
   tempo_bpm: number;
   timing_window_ms: number;
+  /** Tempos the rounds rotate through; absent or null = tempo_bpm only. */
+  tempo_options?: number[] | null;
 }
 
 export interface LevelDetail extends Omit<

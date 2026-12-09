@@ -37,7 +37,6 @@ const notLinked = () => fakeQuery({ data: null, error: null });
 const SETTINGS = {
   student_id: KAI_ID,
   random_rewards_enabled: false,
-  sound_enabled: true,
   daily_time_limit_min: 45,
   updated_at: "2026-11-27T18:00:00Z"
 };
@@ -352,7 +351,6 @@ describe("parent accounts", () => {
       expect(res.body.settings).toEqual({
         student_id: KAI_ID,
         random_rewards_enabled: false,
-        sound_enabled: true,
         daily_time_limit_min: null,
         updated_at: null
       });
@@ -375,7 +373,11 @@ describe("parent accounts", () => {
   describe("PATCH /api/parents/settings", () => {
     function settingsTables(link = linked()) {
       const settings = fakeQuery({
-        data: { ...SETTINGS, sound_enabled: false, daily_time_limit_min: null },
+        data: {
+          ...SETTINGS,
+          random_rewards_enabled: true,
+          daily_time_limit_min: null
+        },
         error: null
       });
       useTables({ parent_students: link, game_settings: settings });
@@ -390,21 +392,23 @@ describe("parent accounts", () => {
         .set("Cookie", asUser(PARENT))
         .send({
           student_id: KAI_ID,
-          sound_enabled: false,
+          random_rewards_enabled: true,
           daily_time_limit_min: null,
+          sound_enabled: false,
           favourite_colour: "green"
         });
 
       expect(res.status).toBe(200);
       expect(res.body.settings).toMatchObject({
-        sound_enabled: false,
+        random_rewards_enabled: true,
         daily_time_limit_min: null
       });
-      // Unknown keys are dropped; only the known fields reach the database.
+      // Unknown keys (including the removed sound_enabled) are dropped; only
+      // the known fields reach the database.
       expect(settings.upsert).toHaveBeenCalledWith(
         {
           student_id: KAI_ID,
-          sound_enabled: false,
+          random_rewards_enabled: true,
           daily_time_limit_min: null
         },
         { onConflict: "student_id" }
@@ -429,8 +433,12 @@ describe("parent accounts", () => {
     it.each([
       ["no settings", {}],
       ["only unknown fields", { volume: 5 }],
-      ["sound_enabled as a string", { sound_enabled: "false" }],
-      ["sound_enabled as a number", { sound_enabled: 0 }],
+      ["only the removed sound_enabled", { sound_enabled: false }],
+      [
+        "random_rewards_enabled as a string",
+        { random_rewards_enabled: "false" }
+      ],
+      ["random_rewards_enabled as a number", { random_rewards_enabled: 0 }],
       ["random_rewards_enabled as null", { random_rewards_enabled: null }],
       ["daily_time_limit_min of 0", { daily_time_limit_min: 0 }],
       ["daily_time_limit_min of 1441", { daily_time_limit_min: 1441 }],
@@ -456,7 +464,7 @@ describe("parent accounts", () => {
       const res = await request(app)
         .patch("/api/parents/settings")
         .set("Cookie", asUser(PARENT))
-        .send({ ...body, sound_enabled: true });
+        .send({ ...body, daily_time_limit_min: 30 });
 
       expect(res.status).toBe(400);
       expect(res.body).toMatchObject({ error: "invalid_id" });
@@ -468,7 +476,7 @@ describe("parent accounts", () => {
       const res = await request(app)
         .patch("/api/parents/settings")
         .set("Cookie", asUser(PARENT))
-        .send({ student_id: KAI_ID, sound_enabled: false });
+        .send({ student_id: KAI_ID, daily_time_limit_min: 30 });
 
       expect(res.status).toBe(404);
       expect(res.body).toMatchObject({ error: "student_not_found" });
@@ -482,7 +490,7 @@ describe("parent accounts", () => {
       const res = await request(app)
         .patch("/api/parents/settings")
         .set("Cookie", asUser(user))
-        .send({ student_id: KAI_ID, sound_enabled: false });
+        .send({ student_id: KAI_ID, daily_time_limit_min: 30 });
 
       expect(res.status).toBe(403);
     });
@@ -490,7 +498,7 @@ describe("parent accounts", () => {
     it("returns 401 unauthorized when there is no cookie", async () => {
       const res = await request(app)
         .patch("/api/parents/settings")
-        .send({ student_id: KAI_ID, sound_enabled: false });
+        .send({ student_id: KAI_ID, daily_time_limit_min: 30 });
 
       expect(res.status).toBe(401);
     });

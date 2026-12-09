@@ -76,3 +76,24 @@ export function isOnPitch(
   const cents = centsOff(hz, targetMidi);
   return cents !== null && Math.abs(cents) <= toleranceCents;
 }
+
+/** Frequency in Hz for a MIDI number (69 → 440 Hz). */
+export function midiToFrequency(midi: number): number {
+  return A4_HZ * 2 ** ((midi - A4_MIDI) / SEMITONES_PER_OCTAVE);
+}
+
+/**
+ * Like centsOff, but any octave of the target note counts: the result is
+ * folded into -600..600 cents. Children, teens and adults sing the same note
+ * name in different octaves, so a C5 or C3 is graded as a C4.
+ */
+export function centsOffAnyOctave(
+  hz: number,
+  targetMidi: number
+): number | null {
+  const cents = centsOff(hz, targetMidi);
+  if (cents === null) return null;
+  const octave = SEMITONES_PER_OCTAVE * CENTS_PER_SEMITONE;
+  const folded = ((cents % octave) + octave) % octave;
+  return folded >= octave / 2 ? folded - octave : folded;
+}

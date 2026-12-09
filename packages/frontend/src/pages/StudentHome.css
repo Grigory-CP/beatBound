@@ -823,3 +823,42 @@
     align-items: flex-start;
   }
 }
+
+.sh-move-skeleton {
+  display: grid;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.sh-classroom-card .skeleton + .skeleton {
+  margin-top: 6px;
+}
+
+.sh-real-progress dd .skeleton {
+  margin-top: 4px;
+}
+
+.sh-fade-in {
+  animation: sh-fade-in 0.35s ease-out;
+}
+
+@keyframes sh-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.sh-move.sh-move-skeleton {
+  --card: #ffffff;
+  --edge: #ece9f2;
+}

@@ -19,16 +19,40 @@ Health is feedback for the battle presentation; the result is determined at
 the configured round limit. A passing average reduces enemy health to zero,
 while a failing average reduces player health to zero.
 
+## Round flow
+
+- **Pitch:** "Hear the note" plays the target note. "Check my note" counts down
+  3 seconds (measuring room noise), then listens for 3 seconds. The student
+  must hold the note for the quest's hold time; any octave of the target note
+  counts. Silence or a note that is too short asks for a retry and does not
+  use the round.
+- **Rhythm:** "Hear the rhythm" previews the pattern after a four-click
+  count-in. "Start round" plays the count-in and metronome; the student taps
+  the pattern (button or space bar). Missed beats score 0 and extra taps cost
+  10 points each.
+- **Pause:** a paused or interrupted battle is restored with the same round
+  and health when the student returns to that world.
+- **Sound** is always on; parents can set a daily time limit only.
+- **Music:** each kind of screen has a looping track (see `docs/music.md`).
+- **Tutorial:** new students see a three-step tutorial with a microphone
+  check right after signing up.
+
 ## Quest sequence
 
-| Level | World           | Type       | Rounds | Content                     | First-clear reward |
-| ----- | --------------- | ---------- | -----: | --------------------------- | -----------------: |
-| 1     | Warm-Up Meadow  | Pitch      |      6 | Match C4                    |             100 XP |
-| 2     | Note Forest     | Rhythm     |      6 | Four steady beats at 60 BPM |             100 XP |
-| 3     | Echo Cavern     | Pitch boss |     10 | Match C4, E4, and G4        |             100 XP |
-| 4     | Rhythm Ruins    | Rhythm     |      6 | Off-beat pattern at 80 BPM  |             100 XP |
-| 5     | Tempo Tower     | Rhythm     |      6 | Faster pattern at 100 BPM   |             100 XP |
-| 6     | Moonlight Stage | Pitch boss |     10 | Match C4 through C5         |             100 XP |
+| Level | World           | Type       | Rounds | Content per round                                   | First-clear reward |
+| ----- | --------------- | ---------- | -----: | --------------------------------------------------- | -----------------: |
+| 1     | Warm-Up Meadow  | Pitch      |      6 | One note: C4, D4 or E4                              |             100 XP |
+| 2     | Note Forest     | Rhythm     |      6 | Four steady beats at 60, 70 or 80 BPM               |             100 XP |
+| 3     | Echo Cavern     | Pitch boss |     10 | Two-note run from C4, E4, G4, C5                    |             100 XP |
+| 4     | Rhythm Ruins    | Rhythm     |      6 | Beat-and pairs at 70, 80 or 90 BPM                  |             100 XP |
+| 5     | Tempo Tower     | Rhythm     |      6 | Eighth notes at 90, 100 or 110 BPM                  |             100 XP |
+| 6     | Moonlight Stage | Pitch boss |     10 | Three-note run of the C major scale (C4 through C5) |             100 XP |
+
+Each round's notes or tempo are picked from the pool with a generator seeded
+by the battle id and round number: battles differ, but a round stays the same
+after a refresh or pause. Sequences are stepwise runs of neighbouring notes,
+going up or down, sung one note per click and graded note by note (a missed
+note scores 0).
 
 ## MVP product scope
 
@@ -37,7 +61,7 @@ Included:
 - Student dashboard, quest map, pitch/rhythm battles, XP progression
 - Classroom and global leaderboards
 - Teacher classrooms, rosters, pause/resume support, and progress reports
-- Parent progress view and a daily time-limit control
+- Parent progress view and a daily time-limit control (game sound is always on)
 - Role-based authentication and deployed frontend/backend
 
 Deferred until after the MVP:

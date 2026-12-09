@@ -60,7 +60,8 @@ export default function Signup({ role }: SignupProps) {
     setFormError("");
     try {
       await signup(role, form);
-      navigate("/home");
+      // New students get the one-time tutorial; later logins go to /home.
+      navigate(role === "student" ? "/tutorial" : "/home");
     } catch (error) {
       const { form: formMessage, ...fieldErrors } = mapAuthError(role, error);
       setErrors(fieldErrors);

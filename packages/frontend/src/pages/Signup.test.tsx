@@ -26,7 +26,8 @@ async function fillStudentSignupAndSubmit() {
     </MemoryRouter>
   );
   const user = userEvent.setup();
-  await user.type(screen.getByLabelText("Your name"), "Nova");
+  await user.type(screen.getByLabelText("Your first name"), "Nova");
+  await user.type(screen.getByLabelText("First letter of your last name"), "k");
   await user.type(screen.getByLabelText("Class code"), "K7MP2Q");
   await user.click(screen.getByRole("button", { name: "Continue" }));
   await user.type(screen.getByLabelText("Pick a username"), "nova_sings");
@@ -81,6 +82,20 @@ describe("Student sign-up errors from the server", () => {
     );
     expect(
       screen.getByRole("heading", { name: "Does this look right?" })
+    ).toBeInTheDocument();
+  });
+});
+
+describe("Student sign-up success", () => {
+  it("opens the one-time tutorial", async () => {
+    serverAnswers(201, {
+      user: { id: "u1", role: "STUDENT", displayName: "Nova" }
+    });
+
+    await fillStudentSignupAndSubmit();
+
+    expect(
+      await screen.findByRole("heading", { name: "Welcome to beatBound!" })
     ).toBeInTheDocument();
   });
 });

@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { logout, me } from "../auth/api";
+import { useMusic } from "../audio/music";
+import PageLoader from "../components/PageLoader";
 import ParentPortal, { type ParentView } from "./ParentPortal";
 import StudentHome from "./StudentHome";
 import StudentLeaderboards from "./StudentLeaderboards";
@@ -18,6 +20,9 @@ export default function Home() {
   const location = useLocation();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  useMusic(
+    user ? (user.role.toUpperCase() === "STUDENT" ? "student" : "calm") : null
+  );
 
   useEffect(() => {
     let active = true;
@@ -47,7 +52,7 @@ export default function Home() {
   }
 
   if (loading) {
-    return <main className="portal-loading">Loading your dashboard…</main>;
+    return <PageLoader message="Loading your dashboard…" />;
   }
   if (!user) {
     return <main className="portal-loading">Data unavailable.</main>;
