@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Copy,
   Plus,
+  RotateCcw,
   Target,
   Trophy,
   Users
@@ -204,16 +205,25 @@ export default function TeacherPortal({
     }
   }
 
-  async function archiveClass(classroom: Classroom) {
+  // Archive (after the card's confirm step) or restore a class. Archiving
+  // keeps every student and their progress; only the join code stops working.
+  async function setClassActive(classroom: Classroom, isActive: boolean) {
     setSaving(true);
     try {
       await apiFetch(`/api/classrooms/${classroom.class_id}`, {
         method: "PATCH",
-        body: JSON.stringify({ is_active: false })
+        body: JSON.stringify({ is_active: isActive })
       });
       await loadDashboard();
+      setError(null);
+      return true;
     } catch {
-      setError("The classroom could not be archived.");
+      setError(
+        isActive
+          ? "The classroom could not be restored."
+          : "The classroom could not be archived."
+      );
+      return false;
     } finally {
       setSaving(false);
     }
@@ -251,7 +261,7 @@ export default function TeacherPortal({
           newClassName={newClassName}
           setNewClassName={setNewClassName}
           onCreate={createClass}
-          onArchive={archiveClass}
+          onSetActive={setClassActive}
           saving={saving}
         />
       ) : view === "reports" ? (
@@ -326,16 +336,17 @@ function TeacherClasses({
   newClassName,
   setNewClassName,
   onCreate,
-  onArchive,
+  onSetActive,
   saving
 }: {
   classes: ClassData[];
   newClassName: string;
   setNewClassName: (name: string) => void;
   onCreate: (event: FormEvent<HTMLFormElement>) => void;
-  onArchive: (classroom: Classroom) => void;
+  onSetActive: (classroom: Classroom, isActive: boolean) => Promise<boolean>;
   saving: boolean;
 }) {
+  const [confirmId, setConfirmId] = useState<number | null>(null);
   return (
     <>
       <section className="dash-panel portal-create-class">
@@ -379,15 +390,61 @@ function TeacherClasses({
                 {classroom.is_active ? "Active" : "Archived"}
               </p>
             </div>
-            {classroom.is_active && (
+            {classroom.is_active ? (
+              confirmId !== classroom.class_id && (
+                <button
+                  type="button"
+                  className="portal-archive"
+                  onClick={() => setConfirmId(classroom.class_id)}
+                  disabled={saving}
+                >
+                  <Archive size={16} aria-hidden="true" /> Archive
+                </button>
+              )
+            ) : (
               <button
                 type="button"
                 className="portal-archive"
-                onClick={() => onArchive(classroom)}
+                onClick={() => onSetActive(classroom, true)}
                 disabled={saving}
+                aria-label={`Restore ${classroom.name}`}
               >
-                <Archive size={16} aria-hidden="true" /> Archive
+                <RotateCcw size={16} aria-hidden="true" /> Restore
               </button>
+            )}
+            {classroom.is_active && confirmId === classroom.class_id && (
+              <div
+                className="portal-archive-confirm"
+                role="group"
+                aria-label={`Archive ${classroom.name}?`}
+              >
+                <p>
+                  Students keep their progress and can still play; the class
+                  code stops working. You can restore it later.
+                </p>
+                <div>
+                  <button
+                    type="button"
+                    className="portal-small-button is-danger"
+                    onClick={async () => {
+                      if (await onSetActive(classroom, false)) {
+                        setConfirmId(null);
+                      }
+                    }}
+                    disabled={saving}
+                  >
+                    Archive {classroom.name}
+                  </button>
+                  <button
+                    type="button"
+                    className="portal-small-button"
+                    onClick={() => setConfirmId(null)}
+                    disabled={saving}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
             )}
             {report?.students.length ? (
               <ul className="portal-roster">

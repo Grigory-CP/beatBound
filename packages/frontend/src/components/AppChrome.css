@@ -286,6 +286,15 @@
   gap: 10px;
 }
 
+/* The company slogan: pixel font, in curly quotes (from <q>). */
+.app-footer-slogan {
+  color: var(--wood-dark, #5d3a2b);
+  font-family: var(--font-pixel);
+  font-size: 18px;
+  letter-spacing: 0.02em;
+  quotes: "\201C" "\201D";
+}
+
 .app-footer strong {
   color: var(--wood-ink, #37180f);
   font-family: var(--font-pixel);

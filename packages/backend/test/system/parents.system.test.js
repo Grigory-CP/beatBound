@@ -503,4 +503,141 @@ describe("parent accounts", () => {
       expect(res.status).toBe(401);
     });
   });
+
+  describe("POST /api/parents/link for a second child", () => {
+    it("links Mia after Kai and both are listed", async () => {
+      adminSupabase.rpc
+        .mockResolvedValueOnce({ data: KAI_ID, error: null })
+        .mockResolvedValueOnce({ data: MIA_ID, error: null });
+      const students = fakeQuery(null);
+      students.maybeSingle
+        .mockResolvedValueOnce({
+          data: { user_id: KAI_ID, user: { display_name: "Kai" } },
+          error: null
+        })
+        .mockResolvedValueOnce({
+          data: { user_id: MIA_ID, user: { display_name: "Mia" } },
+          error: null
+        });
+      useTables({ students });
+
+      const first = await request(app)
+        .post("/api/parents/link")
+        .set("Cookie", asUser(PARENT))
+        .send({ code: "K7MP2QXZ" });
+      const second = await request(app)
+        .post("/api/parents/link")
+        .set("Cookie", asUser(PARENT))
+        .send({ code: "M1AB2CD3" });
+
+      expect(first.body.child.user_id).toBe(KAI_ID);
+      expect(second.status).toBe(200);
+      expect(second.body.child).toEqual({
+        user_id: MIA_ID,
+        display_name: "Mia"
+      });
+      expect(adminSupabase.rpc).toHaveBeenLastCalledWith(
+        "link_parent_to_student",
+        { p_parent_id: PARENT.id, p_code: "M1AB2CD3" }
+      );
+    });
+  });
+
+  describe("DELETE /api/parents/children/:id", () => {
+    // parent_students is read twice: the delete (returns the removed rows),
+    // then a head count of the parents still linked to the child.
+    function unlinkTables({ removed, remaining }) {
+      const del = fakeQuery({ data: removed, error: null });
+      const count = fakeQuery({ count: remaining, error: null });
+      const settings = fakeQuery({ data: null, error: null });
+      const queue = [del, count];
+      const fallback = adminSupabase.from.getMockImplementation();
+      adminSupabase.from.mockImplementation((table) => {
+        if (table === "parent_students") return queue.shift();
+        if (table === "game_settings") return settings;
+        return fallback(table);
+      });
+      return { del, count, settings };
+    }
+
+    it("unlinks the parent's own child and keeps the settings when another parent is linked", async () => {
+      const tables = unlinkTables({
+        removed: [{ student_id: KAI_ID }],
+        remaining: 1
+      });
+
+      const res = await request(app)
+        .delete(`/api/parents/children/${KAI_ID.toUpperCase()}`)
+        .set("Cookie", asUser(PARENT));
+
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({ student_id: KAI_ID, settings_reset: false });
+      expect(tables.del.delete).toHaveBeenCalled();
+      expect(tables.del.eq).toHaveBeenCalledWith("parent_id", PARENT.id);
+      expect(tables.del.eq).toHaveBeenCalledWith("student_id", KAI_ID);
+      expect(tables.count.eq).toHaveBeenCalledWith("student_id", KAI_ID);
+      expect(tables.settings.update).not.toHaveBeenCalled();
+    });
+
+    it("resets the time limit and random rewards when the last parent unlinks", async () => {
+      const tables = unlinkTables({
+        removed: [{ student_id: KAI_ID }],
+        remaining: 0
+      });
+
+      const res = await request(app)
+        .delete(`/api/parents/children/${KAI_ID}`)
+        .set("Cookie", asUser(PARENT));
+
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({ student_id: KAI_ID, settings_reset: true });
+      expect(tables.settings.update).toHaveBeenCalledWith({
+        daily_time_limit_min: null,
+        random_rewards_enabled: false
+      });
+      expect(tables.settings.eq).toHaveBeenCalledWith("student_id", KAI_ID);
+    });
+
+    it("returns 404 student_not_found for a child the parent isn't linked to", async () => {
+      const tables = unlinkTables({ removed: [], remaining: 1 });
+
+      const res = await request(app)
+        .delete(`/api/parents/children/${MIA_ID}`)
+        .set("Cookie", asUser(PARENT));
+
+      expect(res.status).toBe(404);
+      expect(res.body).toMatchObject({ error: "student_not_found" });
+      expect(tables.del.eq).toHaveBeenCalledWith("parent_id", PARENT.id);
+      expect(tables.count.select).not.toHaveBeenCalled();
+      expect(tables.settings.update).not.toHaveBeenCalled();
+    });
+
+    it("returns 400 invalid_id for a malformed id without touching the database", async () => {
+      const res = await request(app)
+        .delete("/api/parents/children/not-a-uuid")
+        .set("Cookie", asUser(PARENT));
+
+      expect(res.status).toBe(400);
+      expect(res.body).toMatchObject({ error: "invalid_id" });
+      expect(adminSupabase.from).not.toHaveBeenCalledWith("parent_students");
+    });
+
+    it.each([
+      ["a student", STUDENT],
+      ["a teacher", TEACHER]
+    ])("returns 403 forbidden for %s", async (_label, user) => {
+      const res = await request(app)
+        .delete(`/api/parents/children/${KAI_ID}`)
+        .set("Cookie", asUser(user));
+
+      expect(res.status).toBe(403);
+      expect(adminSupabase.from).not.toHaveBeenCalledWith("parent_students");
+    });
+
+    it("returns 401 unauthorized when there is no cookie", async () => {
+      const res = await request(app).delete(`/api/parents/children/${KAI_ID}`);
+
+      expect(res.status).toBe(401);
+    });
+  });
 });

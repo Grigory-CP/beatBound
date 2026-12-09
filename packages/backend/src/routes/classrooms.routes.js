@@ -2,7 +2,9 @@ import { Router } from "express";
 import {
   createClassroom,
   getRoster,
-  getStudentClassroom
+  getStudentClassroom,
+  INVALID_CLASS_CODE_MESSAGE,
+  joinClassroom
 } from "../services/classrooms.service.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { AppError } from "../errors.js";
@@ -47,6 +49,30 @@ router.get(
   async (req, res, next) => {
     try {
       const classroom = await getStudentClassroom(req.user.id);
+      res.json({ classroom });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+// Declared before PATCH /:id, which is for teachers only.
+router.patch(
+  "/mine",
+  requireAuth,
+  requireRole("STUDENT"),
+  async (req, res, next) => {
+    try {
+      const raw = req.body?.class_code;
+      const code = typeof raw === "string" ? raw.trim().toUpperCase() : "";
+      if (!/^[A-Z0-9]{6}$/.test(code)) {
+        throw new AppError(
+          400,
+          "invalid_class_code",
+          INVALID_CLASS_CODE_MESSAGE
+        );
+      }
+      const classroom = await joinClassroom(req.user.id, code);
       res.json({ classroom });
     } catch (err) {
       next(err);

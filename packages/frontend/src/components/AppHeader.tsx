@@ -230,7 +230,9 @@ export function AppFooter({ onLogout }: { onLogout?: () => void }) {
             </span>
             <strong>beatBound</strong>
           </span>
-          <span>Music learning that moves with you.</span>
+          <q className="app-footer-slogan">
+            Music learning that moves with you.
+          </q>
         </p>
         <button
           type="button"
