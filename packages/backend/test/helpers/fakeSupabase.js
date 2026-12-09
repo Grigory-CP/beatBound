@@ -48,7 +48,8 @@ export function fakeQuery(result, singleResult = result) {
     "limit",
     "update",
     "upsert",
-    "delete"
+    "delete",
+    "gte"
   ]) {
     query[method] = vi.fn(() => query);
   }

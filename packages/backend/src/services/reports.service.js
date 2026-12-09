@@ -1,6 +1,7 @@
 import { adminSupabase } from "../db/supabase.js";
 import { AppError } from "../errors.js";
 import { getRoster } from "./classrooms.service.js";
+import { addStudentStats } from "./studentStats.service.js";
 
 // A level counts as "struggling" once a student has tried it this many times
 // without completing it (US-06).
@@ -98,7 +99,7 @@ export async function getClassroomReport(teacherId, classId) {
 
   // Class totals come from the students themselves on every read (the stored
   // classroom_reports averages were never updated after battles).
-  const students = await getRoster(classId);
+  const students = await addStudentStats(await getRoster(classId));
   const played = students.filter(
     (student) => (student.battles_played ?? 0) > 0
   );

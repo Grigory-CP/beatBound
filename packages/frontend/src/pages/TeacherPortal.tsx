@@ -21,10 +21,12 @@ import type {
   ClassroomLeaderboardRow,
   ClassroomReportResponse,
   GlobalLeaderboardRow,
+  RosterStudent,
   StudentReportResponse
 } from "../portals/types";
 import { SkeletonRows } from "../components/Skeleton";
 import { DAYS_BEFORE_DELETE, deletionInfo } from "../portals/classDeletion";
+import { accuracyLabel, lastPlayedLabel } from "../portals/studentStats";
 import "./Dashboard.css";
 import "./Portal.css";
 
@@ -494,8 +496,19 @@ function TeacherClasses({
               <ul className="portal-roster">
                 {report.students.map((student) => (
                   <li key={student.user_id}>
-                    <span>{student.display_name}</span>
-                    <span>Level {student.level}</span>
+                    <span>
+                      {student.display_name}
+                      {student.needs_help && (
+                        <em className="portal-help-flag">Needs help</em>
+                      )}
+                    </span>
+                    <span>
+                      {student.current_world
+                        ? `World ${student.current_world.level_number}`
+                        : student.current_world === null
+                          ? "All cleared"
+                          : `Level ${student.level}`}
+                    </span>
                     <strong>
                       {Math.round(student.average_accuracy ?? 0)}%
                     </strong>
@@ -580,6 +593,9 @@ function TeacherReports({
             tone="green"
           />
         </section>
+      )}
+      {selected?.report && (
+        <StudentStatsTable students={selected.report.students} />
       )}
       <div className="dash-columns portal-leaderboards">
         <LeaderboardTable title="Class leaderboard" rows={classLeaderboard} />
@@ -793,5 +809,64 @@ function ArchivedClassActions({
         </button>
       )}
     </div>
+  );
+}
+
+// Reports: one row per student with where they are and how they practice.
+function StudentStatsTable({ students }: { students: RosterStudent[] }) {
+  const needHelp = students.filter((student) => student.needs_help).length;
+  return (
+    <section className="dash-panel portal-panel portal-student-stats">
+      <div className="dash-panel-head">
+        <h2>Students at a glance</h2>
+        <p className="portal-muted">
+          {needHelp
+            ? `${needHelp} ${needHelp === 1 ? "student needs" : "students need"} help: 3 or more tries on their current world.`
+            : "Nobody is stuck: no one has 3 or more tries on their current world."}
+        </p>
+      </div>
+      {students.length ? (
+        <div className="portal-table-scroll">
+          <table className="portal-table">
+            <thead>
+              <tr>
+                <th scope="col">Student</th>
+                <th scope="col">Current world</th>
+                <th scope="col">Last played</th>
+                <th scope="col">This week</th>
+                <th scope="col">Pitch</th>
+                <th scope="col">Rhythm</th>
+              </tr>
+            </thead>
+            <tbody>
+              {students.map((student) => (
+                <tr key={student.user_id}>
+                  <th scope="row">
+                    {student.display_name}
+                    {student.needs_help && (
+                      <em className="portal-help-flag">Needs help</em>
+                    )}
+                  </th>
+                  <td>
+                    {student.current_world
+                      ? `${student.current_world.level_number}. ${student.current_world.title}`
+                      : "All worlds cleared"}
+                    {student.needs_help && (
+                      <small> ({student.current_world_attempts} tries)</small>
+                    )}
+                  </td>
+                  <td>{lastPlayedLabel(student.last_played_at)}</td>
+                  <td>{student.minutes_this_week ?? 0} min</td>
+                  <td>{accuracyLabel(student.pitch_accuracy)}</td>
+                  <td>{accuracyLabel(student.rhythm_accuracy)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="portal-muted">No students in this class yet.</p>
+      )}
+    </section>
   );
 }

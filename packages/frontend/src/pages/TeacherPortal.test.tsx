@@ -45,7 +45,15 @@ describe("Teacher reports", () => {
               total_score: 700,
               battles_played: 4,
               battles_won: 2,
-              average_accuracy: 77
+              average_accuracy: 77,
+              current_world: { level_number: 2, title: "Note Forest" },
+              worlds_cleared: 1,
+              last_played_at: new Date().toISOString(),
+              minutes_this_week: 18,
+              pitch_accuracy: 90,
+              rhythm_accuracy: 58,
+              current_world_attempts: 4,
+              needs_help: true
             }
           ]
         }
@@ -126,6 +134,20 @@ describe("Teacher reports", () => {
     expect(
       screen.getByText(
         "See who is progressing and who may need a little support."
+      )
+    ).toBeInTheDocument();
+
+    const stats = screen.getByRole("table");
+    const nova = within(stats).getByRole("row", { name: /Nova/ });
+    expect(nova).toHaveTextContent("Needs help");
+    expect(nova).toHaveTextContent("2. Note Forest (4 tries)");
+    expect(nova).toHaveTextContent("Today");
+    expect(nova).toHaveTextContent("18 min");
+    expect(nova).toHaveTextContent("90%");
+    expect(nova).toHaveTextContent("58%");
+    expect(
+      screen.getByText(
+        "1 student needs help: 3 or more tries on their current world."
       )
     ).toBeInTheDocument();
   });

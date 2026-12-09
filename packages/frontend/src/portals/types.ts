@@ -60,6 +60,15 @@ export interface RosterStudent {
   battles_played: number;
   battles_won: number;
   average_accuracy: number;
+  /** Teacher stats from the classroom report (Dec 9, 2026). */
+  current_world?: { level_number: number; title: string } | null;
+  worlds_cleared?: number;
+  last_played_at?: string | null;
+  minutes_this_week?: number;
+  pitch_accuracy?: number | null;
+  rhythm_accuracy?: number | null;
+  current_world_attempts?: number;
+  needs_help?: boolean;
 }
 
 export interface ClassroomReportResponse {
