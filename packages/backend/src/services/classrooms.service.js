@@ -50,7 +50,7 @@ export async function getStudentClassroom(studentId) {
 
   const { data: classroom, error: classroomError } = await adminSupabase
     .from("classrooms")
-    .select("class_id, name, teacher_id")
+    .select("class_id, name, teacher_id, is_active")
     .eq("class_id", student.classroom_id)
     .maybeSingle();
   if (classroomError) throw classroomError;
@@ -68,6 +68,51 @@ export async function getStudentClassroom(studentId) {
     class_id: classroom.class_id,
     name: classroom.name,
     teacher_name: teacher.display_name,
+    is_active: classroom.is_active,
     parent_link_code: student.parent_link_code
   };
+}
+
+export const INVALID_CLASS_CODE_MESSAGE = "That class code doesn't exist";
+
+// A student whose class was archived joins a new class with its code. Their
+// progress (character, XP, reports) moves with them; the old class's data is
+// left alone. While their class is still active they can't switch, so a
+// teacher's roster only changes when the teacher archives the class.
+export async function joinClassroom(studentId, classCode) {
+  const { data: student, error: studentError } = await adminSupabase
+    .from("students")
+    .select(
+      "classroom_id, classroom:classrooms!students_classroom_id_fkey(is_active)"
+    )
+    .eq("user_id", studentId)
+    .maybeSingle();
+  if (studentError) throw studentError;
+  if (!student) throw new AppError(404, "classroom_not_found");
+  if (student.classroom?.is_active) {
+    throw new AppError(
+      409,
+      "class_still_active",
+      "You can join a new class once your teacher ends this one"
+    );
+  }
+
+  const { data: classroom, error: classroomError } = await adminSupabase
+    .from("classrooms")
+    .select("class_id")
+    .eq("class_code", classCode)
+    .eq("is_active", true)
+    .maybeSingle();
+  if (classroomError) throw classroomError;
+  if (!classroom) {
+    throw new AppError(404, "invalid_class_code", INVALID_CLASS_CODE_MESSAGE);
+  }
+
+  const { error: updateError } = await adminSupabase
+    .from("students")
+    .update({ classroom_id: classroom.class_id })
+    .eq("user_id", studentId);
+  if (updateError) throw updateError;
+
+  return getStudentClassroom(studentId);
 }

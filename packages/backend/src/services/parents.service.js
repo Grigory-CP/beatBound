@@ -51,6 +51,38 @@ export async function listChildren(parentId) {
     .sort((a, b) => (a.display_name ?? "").localeCompare(b.display_name ?? ""));
 }
 
+// Removes this parent's link to the student. 404 student_not_found when the
+// parent isn't linked to them, the same as the other per-child endpoints.
+// When no parent is left, the parent controls go back to their defaults
+// (no daily limit, no random rewards), since nobody could change them any more
+// (decided Dec 9, 2026). The child's progress is never touched.
+export async function unlinkChild(parentId, studentId) {
+  const { data, error } = await adminSupabase
+    .from("parent_students")
+    .delete()
+    .eq("parent_id", parentId)
+    .eq("student_id", studentId)
+    .select("student_id");
+  if (error) throw error;
+  if (!data?.length) throw new AppError(404, "student_not_found");
+
+  const { count, error: countError } = await adminSupabase
+    .from("parent_students")
+    .select("parent_id", { count: "exact", head: true })
+    .eq("student_id", studentId);
+  if (countError) throw countError;
+
+  const settingsReset = count === 0;
+  if (settingsReset) {
+    const { error: resetError } = await adminSupabase
+      .from("game_settings")
+      .update({ daily_time_limit_min: null, random_rewards_enabled: false })
+      .eq("student_id", studentId);
+    if (resetError) throw resetError;
+  }
+  return { student_id: studentId, settings_reset: settingsReset };
+}
+
 // 404 student_not_found unless this parent is linked to the student, so a
 // parent can't tell an unlinked student from one that doesn't exist.
 async function getLinkedChild(parentId, studentId) {

@@ -213,6 +213,19 @@
   place-items: center;
 }
 
+/* Small second-choice buttons in rows and confirm steps. */
+.portal-small-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-soft);
+}
+
+.portal-small-button.is-danger {
+  color: var(--danger, #b3261e);
+}
+
+/* Archive / Restore sit in the class card's top-right corner. */
 .portal-archive {
   position: absolute;
   top: 22px;
@@ -340,4 +353,102 @@
   .portal-class-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Parent: linked children, unlink confirm and "Add another child". */
+.portal-notice {
+  padding: 12px 18px;
+  margin: 0;
+  font-weight: 700;
+  color: #1f5f3a;
+  background: #e3f5e8;
+  border: 2px solid #1f5f3a;
+}
+
+.portal-children {
+  max-width: 680px;
+  margin-top: 22px;
+}
+
+.portal-children .portal-card-list li > svg {
+  color: var(--ink-soft);
+}
+
+.portal-unlink-confirm {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 10px;
+}
+
+.portal-unlink-confirm p {
+  margin: 0;
+}
+
+.portal-card-list .portal-unlink-confirm > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.portal-link-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.portal-link-form label {
+  font-weight: 800;
+}
+
+.portal-link-form > div {
+  display: flex;
+  gap: 10px;
+}
+
+.portal-link-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 13px;
+  color: var(--ink);
+  background: white;
+  border: 1px solid var(--dash-line);
+  border-radius: 10px;
+}
+
+.portal-link-form button {
+  padding: 12px 18px;
+  font-weight: 800;
+  color: white;
+  background: var(--brand);
+  border-radius: 10px;
+}
+
+.portal-link-form small {
+  color: var(--ink-soft);
+}
+
+@media (max-width: 560px) {
+  .portal-link-form > div {
+    flex-direction: column;
+  }
+}
+
+/* Teacher: the ask before archiving a class. */
+.portal-archive-confirm {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-top: 12px;
+  background: var(--dash-bg);
+}
+
+.portal-archive-confirm p {
+  margin: 0;
+}
+
+.portal-archive-confirm > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }

@@ -5,7 +5,9 @@ import {
   Link2,
   Settings,
   Target,
-  Trophy
+  Trophy,
+  UserRound,
+  Users
 } from "lucide-react";
 import { apiFetch } from "../api/client";
 import DashboardLayout from "../components/DashboardLayout";
@@ -39,6 +41,7 @@ export default function ParentPortal({
   const [error, setError] = useState<string | null>(null);
   const [linkCode, setLinkCode] = useState("");
   const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   async function loadChildren(preferredId?: string) {
     const response = await apiFetch<{ children: ChildSummary[] }>(
@@ -116,11 +119,41 @@ export default function ParentPortal({
         "/api/parents/link",
         { method: "POST", body: JSON.stringify({ code }) }
       );
-      await loadChildren(response.child.user_id);
+      const nextId = await loadChildren(response.child.user_id);
+      if (nextId !== selectedId) {
+        setReport(null);
+        setSettings(null);
+      }
       setLinkCode("");
       setError(null);
+      setNotice(`${response.child.display_name} is linked.`);
     } catch {
       setError("That parent code could not be linked.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  // Removes the link only; the child's progress is kept. If the shown child
+  // was unlinked, the next child is shown, or the empty state if none is left.
+  async function unlinkChild(child: ChildSummary) {
+    setSaving(true);
+    try {
+      await apiFetch(`/api/parents/children/${child.user_id}`, {
+        method: "DELETE"
+      });
+      const keepId = child.user_id === selectedId ? undefined : selectedId;
+      const nextId = await loadChildren(keepId);
+      if (nextId !== selectedId) {
+        setReport(null);
+        setSettings(null);
+      }
+      setError(null);
+      setNotice(`${child.display_name} is no longer linked.`);
+      return true;
+    } catch {
+      setError(`${child.display_name} could not be unlinked.`);
+      return false;
     } finally {
       setSaving(false);
     }
@@ -193,6 +226,11 @@ export default function ParentPortal({
       </section>
 
       {error && <p className="portal-alert">{error}</p>}
+      {notice && !error && (
+        <p className="portal-notice" role="status">
+          {notice}
+        </p>
+      )}
 
       {!loading && !selectedChild ? (
         <section className="portal-empty">
@@ -235,6 +273,17 @@ export default function ParentPortal({
           />
         )
       ) : null}
+
+      {!loading && children.length > 0 && view !== "progress" && (
+        <ParentChildren
+          childList={children}
+          linkCode={linkCode}
+          setLinkCode={setLinkCode}
+          onLink={linkChild}
+          onUnlink={unlinkChild}
+          saving={saving}
+        />
+      )}
     </DashboardLayout>
   );
 }
@@ -399,6 +448,110 @@ function ParentControls({
         <button type="submit" disabled={saving}>
           {saving ? "Saving…" : "Save controls"}
         </button>
+      </form>
+    </section>
+  );
+}
+
+// Every linked child, each with an Unlink button that asks first, and a form
+// to link another child with their parent code.
+function ParentChildren({
+  childList,
+  linkCode,
+  setLinkCode,
+  onLink,
+  onUnlink,
+  saving
+}: {
+  childList: ChildSummary[];
+  linkCode: string;
+  setLinkCode: (code: string) => void;
+  onLink: (event: FormEvent<HTMLFormElement>) => void;
+  onUnlink: (child: ChildSummary) => Promise<boolean>;
+  saving: boolean;
+}) {
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+
+  return (
+    <section
+      className="dash-panel portal-panel portal-children"
+      aria-labelledby="parent-children-title"
+    >
+      <Users size={28} aria-hidden="true" />
+      <h2 id="parent-children-title">Your children</h2>
+      <ul className="portal-card-list">
+        {childList.map((child) => (
+          <li key={child.user_id}>
+            <UserRound size={22} aria-hidden="true" />
+            <div>
+              <strong>{child.display_name}</strong>
+              <small>
+                Level {child.level ?? 1} · {child.xp ?? 0} XP
+              </small>
+            </div>
+            {confirmId !== child.user_id && (
+              <button
+                type="button"
+                className="portal-small-button"
+                onClick={() => setConfirmId(child.user_id)}
+                disabled={saving}
+              >
+                Unlink
+              </button>
+            )}
+            {confirmId === child.user_id && (
+              <div
+                className="portal-unlink-confirm"
+                role="group"
+                aria-label={`Unlink ${child.display_name}?`}
+              >
+                <p>
+                  {child.display_name} will no longer be shown here. Their
+                  progress is kept, and you can link again with their code. If
+                  no other parent is linked, their daily limit is removed.
+                </p>
+                <div>
+                  <button
+                    type="button"
+                    className="portal-small-button is-danger"
+                    onClick={async () => {
+                      if (await onUnlink(child)) setConfirmId(null);
+                    }}
+                    disabled={saving}
+                  >
+                    {saving ? "Unlinking…" : `Unlink ${child.display_name}`}
+                  </button>
+                  <button
+                    type="button"
+                    className="portal-small-button"
+                    onClick={() => setConfirmId(null)}
+                    disabled={saving}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      <form className="portal-link-form" onSubmit={onLink}>
+        <label htmlFor="parent-add-child">Add another child</label>
+        <div>
+          <input
+            id="parent-add-child"
+            value={linkCode}
+            onChange={(event) => setLinkCode(event.target.value.toUpperCase())}
+            placeholder="8-character code"
+            maxLength={8}
+          />
+          <button type="submit" disabled={saving}>
+            {saving ? "Linking…" : "Link child"}
+          </button>
+        </div>
+        <small>
+          Ask them for the parent code shown in their student account.
+        </small>
       </form>
     </section>
   );

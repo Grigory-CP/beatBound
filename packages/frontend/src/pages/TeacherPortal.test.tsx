@@ -1,7 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
-import { stubApi } from "../test/fakeApi";
+import { requestsSent, stubApi } from "../test/fakeApi";
 import TeacherPortal from "./TeacherPortal";
 
 const STUDENT_ID = "11111111-1111-4111-8111-111111111111";
@@ -118,5 +119,118 @@ describe("Teacher reports", () => {
     expect(await screen.findByText("700 points")).toBeInTheDocument();
     expect(screen.getByText("Level 2 · 100 XP")).toBeInTheDocument();
     expect(screen.getByText("62%")).toBeInTheDocument();
+  });
+});
+
+describe("Teacher archives and restores classes", () => {
+  function classRoutes(isActive: boolean) {
+    const room = {
+      class_id: 7,
+      name: "Rhythm Explorers",
+      class_code: "K7MP2Q",
+      is_active: isActive
+    };
+    return {
+      "GET /api/classrooms": { status: 200, body: { classrooms: [room] } },
+      "GET /api/reports/classrooms/7": {
+        status: 200,
+        body: {
+          classroom: { class_id: 7, name: "Rhythm Explorers" },
+          report: {
+            average_score: 0,
+            average_accuracy: 0,
+            total_battles_won: 0,
+            updated_at: null
+          },
+          student_count: 0,
+          students: []
+        }
+      },
+      "GET /api/leaderboards/global": {
+        status: 200,
+        body: { leaderboard: [] }
+      },
+      "GET /api/leaderboards/classroom/7": {
+        status: 200,
+        body: { leaderboard: [] }
+      },
+      "GET /api/reports/classrooms/7/challenges": {
+        status: 200,
+        body: { challenges: [] }
+      },
+      "PATCH /api/classrooms/7": {
+        status: 200,
+        body: { classroom: { ...room, is_active: !isActive } }
+      }
+    };
+  }
+
+  function renderClasses() {
+    render(
+      <MemoryRouter initialEntries={["/home/classes"]}>
+        <TeacherPortal
+          displayName="Ms. Samira"
+          view="classes"
+          onLogout={vi.fn()}
+        />
+      </MemoryRouter>
+    );
+  }
+
+  it("asks before archiving and explains what happens", async () => {
+    const routes = classRoutes(true);
+    const fetchMock = stubApi(routes);
+    const user = userEvent.setup();
+    renderClasses();
+
+    await user.click(await screen.findByRole("button", { name: "Archive" }));
+    const confirm = screen.getByRole("group", {
+      name: "Archive Rhythm Explorers?"
+    });
+    expect(confirm).toHaveTextContent(
+      "Students keep their progress and can still play; the class code stops working. You can restore it later."
+    );
+    expect(requestsSent(fetchMock)).not.toContain("PATCH /api/classrooms/7");
+
+    await user.click(within(confirm).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("group")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Archive" }));
+    Object.assign(routes, classRoutes(false));
+    await user.click(
+      screen.getByRole("button", { name: "Archive Rhythm Explorers" })
+    );
+
+    expect(
+      await screen.findByRole("button", { name: "Restore Rhythm Explorers" })
+    ).toBeInTheDocument();
+    const patch = fetchMock.mock.calls.find(
+      ([input, init]) =>
+        String(input) === "/api/classrooms/7" && init?.method === "PATCH"
+    );
+    expect(JSON.parse(String(patch?.[1]?.body))).toEqual({ is_active: false });
+  });
+
+  it("restores an archived class", async () => {
+    const routes = classRoutes(false);
+    const fetchMock = stubApi(routes);
+    const user = userEvent.setup();
+    renderClasses();
+
+    const restore = await screen.findByRole("button", {
+      name: "Restore Rhythm Explorers"
+    });
+    expect(screen.getByText(/Archived/)).toBeInTheDocument();
+    Object.assign(routes, classRoutes(true));
+    await user.click(restore);
+
+    expect(
+      await screen.findByRole("button", { name: "Archive" })
+    ).toBeInTheDocument();
+    const patch = fetchMock.mock.calls.find(
+      ([input, init]) =>
+        String(input) === "/api/classrooms/7" && init?.method === "PATCH"
+    );
+    expect(JSON.parse(String(patch?.[1]?.body))).toEqual({ is_active: true });
   });
 });
