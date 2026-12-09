@@ -7,6 +7,7 @@ import {
   Plus,
   RotateCcw,
   Target,
+  Trash2,
   Trophy,
   Users
 } from "lucide-react";
@@ -23,6 +24,7 @@ import type {
   StudentReportResponse
 } from "../portals/types";
 import { SkeletonRows } from "../components/Skeleton";
+import { DAYS_BEFORE_DELETE, deletionInfo } from "../portals/classDeletion";
 import "./Dashboard.css";
 import "./Portal.css";
 
@@ -213,6 +215,24 @@ export default function TeacherPortal({
     }
   }
 
+  // Delete an archived class for good (after the card's warning step).
+  async function deleteClass(classroom: Classroom) {
+    setSaving(true);
+    try {
+      await apiFetch(`/api/classrooms/${classroom.class_id}`, {
+        method: "DELETE"
+      });
+      await loadDashboard();
+      setError(null);
+      return true;
+    } catch {
+      setError("The classroom could not be deleted.");
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  }
+
   // Archive (after the card's confirm step) or restore a class. Archiving
   // keeps every student and their progress; only the join code stops working.
   async function setClassActive(classroom: Classroom, isActive: boolean) {
@@ -268,6 +288,7 @@ export default function TeacherPortal({
           setNewClassName={setNewClassName}
           onCreate={createClass}
           onSetActive={setClassActive}
+          onDelete={deleteClass}
           saving={saving}
         />
       ) : view === "reports" ? (
@@ -343,6 +364,7 @@ function TeacherClasses({
   setNewClassName,
   onCreate,
   onSetActive,
+  onDelete,
   saving
 }: {
   classes: ClassData[];
@@ -350,9 +372,11 @@ function TeacherClasses({
   setNewClassName: (name: string) => void;
   onCreate: (event: FormEvent<HTMLFormElement>) => void;
   onSetActive: (classroom: Classroom, isActive: boolean) => Promise<boolean>;
+  onDelete: (classroom: Classroom) => Promise<boolean>;
   saving: boolean;
 }) {
   const [confirmId, setConfirmId] = useState<number | null>(null);
+  const [deleteId, setDeleteId] = useState<number | null>(null);
   return (
     <>
       <section className="dash-panel portal-create-class">
@@ -426,7 +450,9 @@ function TeacherClasses({
               >
                 <p>
                   Students keep their progress and can still play; the class
-                  code stops working. You can restore it later.
+                  code stops working. You can restore it within{" "}
+                  {DAYS_BEFORE_DELETE} days; after that it is deleted
+                  automatically.
                 </p>
                 <div>
                   <button
@@ -451,6 +477,18 @@ function TeacherClasses({
                   </button>
                 </div>
               </div>
+            )}
+            {!classroom.is_active && (
+              <ArchivedClassActions
+                classroom={classroom}
+                confirming={deleteId === classroom.class_id}
+                onAsk={() => setDeleteId(classroom.class_id)}
+                onCancel={() => setDeleteId(null)}
+                onDelete={async () => {
+                  if (await onDelete(classroom)) setDeleteId(null);
+                }}
+                saving={saving}
+              />
             )}
             {report?.students.length ? (
               <ul className="portal-roster">
@@ -683,5 +721,77 @@ function GlobalTable({ rows }: { rows: GlobalLeaderboardRow[] }) {
       </ol>
       {!rows.length && <p className="portal-muted">No scores yet.</p>}
     </section>
+  );
+}
+
+// Under an archived class: when it will be deleted automatically, and a
+// Delete button with a warning step (deleting can't be undone).
+function ArchivedClassActions({
+  classroom,
+  confirming,
+  onAsk,
+  onCancel,
+  onDelete,
+  saving
+}: {
+  classroom: Classroom;
+  confirming: boolean;
+  onAsk: () => void;
+  onCancel: () => void;
+  onDelete: () => void;
+  saving: boolean;
+}) {
+  const deletion = deletionInfo(classroom.archived_at);
+  return (
+    <div className="portal-archived-note">
+      <p>
+        {deletion
+          ? `Deleted automatically on ${deletion.date} (${
+              deletion.daysLeft === 1 ? "1 day" : `${deletion.daysLeft} days`
+            } left) unless you restore it.`
+          : `Deleted automatically ${DAYS_BEFORE_DELETE} days after archiving unless you restore it.`}
+      </p>
+      {confirming ? (
+        <div
+          className="portal-archive-confirm is-warning"
+          role="group"
+          aria-label={`Delete ${classroom.name}?`}
+        >
+          <p>
+            <strong>This can't be undone.</strong> Students keep their XP and
+            worlds, but they will no longer see {classroom.name}, its teacher or
+            its class leaderboard, and its class report is deleted. They can
+            join a new class with a code.
+          </p>
+          <div>
+            <button
+              type="button"
+              className="portal-small-button is-danger"
+              onClick={onDelete}
+              disabled={saving}
+            >
+              Delete {classroom.name} for good
+            </button>
+            <button
+              type="button"
+              className="portal-small-button"
+              onClick={onCancel}
+              disabled={saving}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="portal-small-button"
+          onClick={onAsk}
+          disabled={saving}
+        >
+          <Trash2 size={16} aria-hidden="true" /> Delete class
+        </button>
+      )}
+    </div>
   );
 }

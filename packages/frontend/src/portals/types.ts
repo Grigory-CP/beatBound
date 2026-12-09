@@ -45,6 +45,8 @@ export interface Classroom {
   name: string;
   class_code: string;
   is_active: boolean;
+  /** When it was archived (null while active); deleted 30 days later. */
+  archived_at?: string | null;
   created_at?: string;
 }
 

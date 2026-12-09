@@ -1,23 +1,32 @@
 import { useState, type FormEvent } from "react";
 import { ApiError, apiFetch } from "../api/client";
+import { deletionInfo } from "../portals/classDeletion";
 
-/** The student's class as GET/PATCH /api/classrooms/mine return it. */
+/**
+ * The student's class as GET/PATCH /api/classrooms/mine return it. After the
+ * class was deleted, the class fields are null and only the parent code is set.
+ */
 export interface MyClassroom {
-  class_id: number;
-  name: string;
-  teacher_name: string;
+  class_id: number | null;
+  name: string | null;
+  teacher_name: string | null;
   is_active?: boolean;
+  archived_at?: string | null;
   parent_link_code: string;
 }
 
-// Shown on the student dashboard when the teacher archived the class: the
-// student keeps playing, and can join a new class with its code
+// Shown on the student dashboard when the teacher archived or deleted the
+// class: the student keeps playing, and can join a new class with its code
 // (PATCH /api/classrooms/mine). Their XP and progress move with them.
 export default function ClassEnded({
+  classroom,
   onJoined
 }: {
+  classroom: MyClassroom;
   onJoined: (classroom: MyClassroom) => void;
 }) {
+  const deleted = classroom.class_id === null;
+  const deletion = deletionInfo(classroom.archived_at);
   const [code, setCode] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,10 +59,20 @@ export default function ClassEnded({
 
   return (
     <div className="sh-class-ended">
-      <p>
-        <strong>Your class has ended.</strong> Your progress is safe. Ask your
-        new teacher for a class code.
-      </p>
+      {deleted ? (
+        <p>
+          <strong>Your teacher deleted your class.</strong> Your XP and worlds
+          are safe. Ask your new teacher for a class code.
+        </p>
+      ) : (
+        <p>
+          <strong>Your class has ended.</strong> Your progress is safe.
+          {deletion
+            ? ` On ${deletion.date} this class disappears from your dashboard.`
+            : ""}{" "}
+          Ask your new teacher for a class code.
+        </p>
+      )}
       <form onSubmit={join}>
         <label htmlFor="sh-new-class-code">New class code</label>
         <div>

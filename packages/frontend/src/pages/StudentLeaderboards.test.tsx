@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
-import { stubApi } from "../test/fakeApi";
+import { requestsSent, stubApi } from "../test/fakeApi";
 import StudentLeaderboards from "./StudentLeaderboards";
 
 describe("Student leaderboards", () => {
@@ -69,5 +69,46 @@ describe("Student leaderboards", () => {
       "data-me",
       "true"
     );
+  });
+
+  it("explains how to get class ranks after the class was deleted", async () => {
+    const fetchMock = stubApi({
+      "GET /api/classrooms/mine": {
+        status: 200,
+        body: {
+          classroom: {
+            class_id: null,
+            name: null,
+            teacher_name: null,
+            is_active: false,
+            archived_at: null,
+            parent_link_code: "PARENT88"
+          }
+        }
+      },
+      "GET /api/leaderboards/global": {
+        status: 200,
+        body: { leaderboard: [] }
+      }
+    });
+    render(
+      <MemoryRouter>
+        <StudentLeaderboards />
+      </MemoryRouter>
+    );
+
+    expect(
+      await screen.findByText(
+        "Join a class with a code from your teacher to see your class ranks."
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "No class yet" })
+    ).toBeInTheDocument();
+    expect(
+      requestsSent(fetchMock).some((sent) =>
+        sent.includes("/api/leaderboards/classroom")
+      )
+    ).toBe(false);
   });
 });
