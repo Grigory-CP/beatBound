@@ -204,6 +204,7 @@
   color: white;
   background: var(--brand);
   border-radius: 10px;
+  text-decoration: none;
   box-shadow: 0 4px 0 var(--accent-dark);
   transition:
     transform 0.1s ease,

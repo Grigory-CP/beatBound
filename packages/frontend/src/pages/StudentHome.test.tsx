@@ -39,8 +39,8 @@ describe("Student dashboard", () => {
       screen.getByText("day streak", { exact: false }).parentElement
     ).toHaveTextContent("6 day streak");
     expect(
-      screen.getByRole("button", { name: "Start today’s lesson" })
-    ).toBeInTheDocument();
+      screen.getByRole("link", { name: "Open quest map" })
+    ).toHaveAttribute("href", "/quests");
   });
 
   it("marks Dashboard as the current page in the top navigation", () => {
@@ -50,8 +50,10 @@ describe("Student dashboard", () => {
     expect(
       within(nav).getByRole("link", { name: "Dashboard" })
     ).toHaveAttribute("aria-current", "page");
-    expect(within(nav).getByRole("button", { name: "Practice" })).toBeVisible();
-    expect(within(nav).getByRole("button", { name: "Progress" })).toBeVisible();
+    expect(within(nav).getByRole("link", { name: "Quests" })).toHaveAttribute(
+      "href",
+      "/quests"
+    );
   });
 
   it("shows progress toward the daily goal", () => {

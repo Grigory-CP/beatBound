@@ -36,8 +36,6 @@ const MOVE_LOOK: Record<MoveKind, { eyebrow: string; icon: ReactNode }> = {
   review: { eyebrow: "Review", icon: <ChartNoAxesColumn size={24} /> }
 };
 
-const NAV_ITEMS = ["Dashboard", "Practice", "Progress"] as const;
-
 function ordinal(n: number) {
   const suffix =
     n % 100 >= 11 && n % 100 <= 13
@@ -83,10 +81,10 @@ export default function StudentHome({
               Keep your streak alive with today&rsquo;s{" "}
               {data.dailyGoal.goalMinutes}-minute session.
             </p>
-            <button type="button" className="sh-button-primary">
+            <Link to="/quests" className="sh-button-primary">
               <Play size={18} aria-hidden="true" />
-              Start today&rsquo;s lesson
-            </button>
+              Open quest map
+            </Link>
           </div>
           <NoteGlyph className="sh-hero-note" />
           <DailyGoal {...data.dailyGoal} />
@@ -177,17 +175,10 @@ function TopBar({
         </span>
 
         <nav className="sh-nav" aria-label="Student">
-          {NAV_ITEMS.map((item) =>
-            item === "Dashboard" ? (
-              <Link key={item} to="/home" aria-current="page">
-                {item}
-              </Link>
-            ) : (
-              <button key={item} type="button" title="Coming soon">
-                {item}
-              </button>
-            )
-          )}
+          <Link to="/home" aria-current="page">
+            Dashboard
+          </Link>
+          <Link to="/quests">Quests</Link>
         </nav>
 
         <div className="sh-topbar-right">

@@ -24,6 +24,8 @@ const NOTE_NAMES = [
   "B"
 ] as const;
 
+const NOTE_INDEX = new Map(NOTE_NAMES.map((name, index) => [name, index]));
+
 /** The detector reports 0, a negative value or NaN when nobody is singing. */
 function isAudible(hz: number) {
   return Number.isFinite(hz) && hz > 0;
@@ -44,6 +46,15 @@ export function noteName(midi: number): string {
   // MIDI octaves start at C, and MIDI 0 is C-1, so C4 is 60.
   const octave = Math.floor(nearest / SEMITONES_PER_OCTAVE) - 1;
   return `${NOTE_NAMES[pitchClass]}${octave}`;
+}
+
+/** MIDI number for a note name such as C4 or F#3, or null if it is invalid. */
+export function noteToMidi(note: string): number | null {
+  const match = /^([A-G](?:#)?)(-?\d+)$/.exec(note);
+  if (!match) return null;
+  const pitchClass = NOTE_INDEX.get(match[1] as (typeof NOTE_NAMES)[number]);
+  if (pitchClass === undefined) return null;
+  return (Number(match[2]) + 1) * SEMITONES_PER_OCTAVE + pitchClass;
 }
 
 /**

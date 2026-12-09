@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { centsOff, frequencyToMidi, isOnPitch, noteName } from "./pitch";
+import {
+  centsOff,
+  frequencyToMidi,
+  isOnPitch,
+  noteName,
+  noteToMidi
+} from "./pitch";
 
 // Requirement (US-01 pitch challenge): given the frequency the microphone
 // detected, beatBound names the nearest note, says how many cents sharp (+) or
@@ -45,6 +51,21 @@ describe("noteName", () => {
   it("rounds a fractional MIDI number to the nearest note", () => {
     expect(noteName(60.4)).toBe("C4");
     expect(noteName(60.6)).toBe("C#4");
+  });
+});
+
+describe("noteToMidi", () => {
+  it.each([
+    ["C4", 60],
+    ["C#4", 61],
+    ["A4", 69],
+    ["C5", 72]
+  ])("parses %s as MIDI %i", (note, midi) => {
+    expect(noteToMidi(note)).toBe(midi);
+  });
+
+  it.each(["H4", "C", "4", "Cb4", ""])("rejects invalid note %s", (note) => {
+    expect(noteToMidi(note)).toBeNull();
   });
 });
 

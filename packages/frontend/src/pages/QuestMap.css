@@ -1,0 +1,400 @@
+.quest-page {
+  min-height: 100vh;
+  color: #211443;
+  background:
+    radial-gradient(
+      circle at 15% 18%,
+      rgb(124 206 255 / 0.42),
+      transparent 26rem
+    ),
+    radial-gradient(
+      circle at 88% 48%,
+      rgb(155 111 255 / 0.3),
+      transparent 28rem
+    ),
+    linear-gradient(180deg, #eefaff 0%, #f7f1ff 48%, #eef8ff 100%);
+}
+
+.quest-topbar {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 24px;
+  min-height: 84px;
+  padding: 12px max(24px, calc((100% - 1180px) / 2));
+  background: rgb(255 255 255 / 0.9);
+  border-bottom: 1px solid rgb(84 61 137 / 0.13);
+  backdrop-filter: blur(16px);
+}
+
+.quest-brand,
+.quest-topbar nav a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.quest-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  font-size: 24px;
+  font-weight: 900;
+  color: #5929d9;
+}
+
+.quest-brand svg {
+  box-sizing: content-box;
+  padding: 9px;
+  color: white;
+  background: #6e3bed;
+  border-radius: 11px;
+}
+
+.quest-topbar nav {
+  display: flex;
+  align-self: stretch;
+  gap: 24px;
+}
+
+.quest-topbar nav a {
+  display: grid;
+  place-items: center;
+  padding-inline: 8px;
+  font-weight: 800;
+  color: #71668f;
+  border-bottom: 3px solid transparent;
+}
+
+.quest-topbar nav a[aria-current="page"] {
+  color: #6230dd;
+  border-bottom-color: #7f4cff;
+}
+
+.quest-level-chip {
+  display: grid;
+  grid-template-columns: auto minmax(70px, 130px) auto;
+  align-items: center;
+  justify-self: end;
+  gap: 9px;
+  font-weight: 800;
+}
+
+.quest-level-chip small {
+  color: #71668f;
+}
+
+.quest-xp-meter {
+  overflow: hidden;
+  height: 9px;
+  background: #e1ddec;
+  border-radius: 999px;
+}
+
+.quest-xp-meter span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #6a38eb, #a65cff);
+  border-radius: inherit;
+}
+
+.quest-main {
+  width: min(1040px, calc(100% - 40px));
+  margin-inline: auto;
+  padding: 34px 0 72px;
+}
+
+.quest-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 800;
+  color: #65567e;
+  text-decoration: none;
+}
+
+.quest-heading {
+  max-width: 760px;
+  margin: 38px auto 48px;
+  text-align: center;
+}
+
+.quest-heading p {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #703de5;
+}
+
+.quest-heading h1 {
+  margin: 0;
+  font-size: clamp(38px, 6vw, 67px);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+}
+
+.quest-heading > span {
+  display: block;
+  margin-top: 16px;
+  font-size: 20px;
+  color: #6e6386;
+}
+
+.quest-path {
+  display: grid;
+  gap: 20px;
+  max-width: 820px;
+  padding: 0;
+  margin: 0 auto;
+  list-style: none;
+}
+
+.quest-path > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 22px;
+}
+
+.quest-node {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 70px;
+  height: 70px;
+  margin-top: 22px;
+  font-size: 26px;
+  font-weight: 900;
+  color: white;
+  background: linear-gradient(145deg, #8a59ff, #5530d2);
+  border: 7px solid white;
+  border-radius: 50%;
+  box-shadow: 0 12px 26px rgb(65 35 137 / 0.23);
+}
+
+.quest-connector {
+  position: absolute;
+  top: 88px;
+  bottom: -42px;
+  left: 33px;
+  width: 7px;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgb(120 86 202 / 0.45) 0 10px,
+    transparent 10px 19px
+  );
+}
+
+.quest-path > li:last-child .quest-connector {
+  display: none;
+}
+
+.quest-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(210px, 1fr) auto;
+  gap: 18px 28px;
+  align-items: center;
+  padding: 24px 26px;
+  background: rgb(255 255 255 / 0.88);
+  border: 2px solid rgb(108 70 190 / 0.13);
+  border-radius: 24px;
+  box-shadow: 0 18px 45px rgb(58 37 103 / 0.1);
+}
+
+.quest-card-copy p,
+.quest-card-copy h2,
+.quest-card-copy span {
+  margin: 0;
+}
+
+.quest-card-copy p {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #7040da;
+}
+
+.quest-card-copy h2 {
+  margin-block: 4px 7px;
+  font-size: 28px;
+}
+
+.quest-card-copy span,
+.quest-best {
+  color: #736888;
+}
+
+.quest-card dl {
+  display: flex;
+  gap: 22px;
+  grid-column: 1;
+  margin: 0;
+}
+
+.quest-card dl div {
+  display: grid;
+  gap: 3px;
+}
+
+.quest-card dt {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #857b9b;
+}
+
+.quest-card dd {
+  margin: 0;
+  font-weight: 900;
+}
+
+.quest-play,
+.quest-locked-label {
+  display: inline-flex;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 138px;
+  padding: 14px 18px;
+  font-weight: 900;
+  text-decoration: none;
+  border-radius: 13px;
+}
+
+.quest-play {
+  color: white;
+  background: linear-gradient(135deg, #713ee9, #9251fa);
+  box-shadow: 0 5px 0 #4e25b1;
+}
+
+.quest-locked-label {
+  color: #7e748f;
+  background: #eeebf3;
+}
+
+.quest-best {
+  position: absolute;
+  right: 26px;
+  bottom: 10px;
+}
+
+.quest-path li[data-status="completed"] .quest-node {
+  background: linear-gradient(145deg, #53c96e, #279d4e);
+}
+
+.quest-path li[data-status="locked"] .quest-node {
+  color: #787188;
+  background: #cac5d4;
+  box-shadow: none;
+}
+
+.quest-path li[data-status="locked"] .quest-card {
+  opacity: 0.78;
+}
+
+.quest-summary {
+  display: flex;
+  justify-content: space-between;
+  max-width: 760px;
+  padding: 22px 26px;
+  margin: 38px auto 0;
+  color: white;
+  background: linear-gradient(135deg, #312064, #6741c4);
+  border-radius: 20px;
+}
+
+.quest-state {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-height: 100vh;
+  padding: 24px;
+  text-align: center;
+  color: #281a50;
+  background: #f5f0ff;
+}
+
+.quest-state h1,
+.quest-state p {
+  margin-bottom: 8px;
+}
+
+.quest-state a {
+  margin-top: 14px;
+  font-weight: 800;
+  color: #6332dc;
+}
+
+@media (max-width: 760px) {
+  .quest-topbar {
+    grid-template-columns: 1fr auto;
+  }
+
+  .quest-topbar nav {
+    display: none;
+  }
+
+  .quest-level-chip {
+    grid-template-columns: auto 70px;
+  }
+
+  .quest-level-chip small {
+    display: none;
+  }
+
+  .quest-path > li {
+    grid-template-columns: 52px 1fr;
+    gap: 12px;
+  }
+
+  .quest-node {
+    width: 48px;
+    height: 48px;
+    margin-top: 20px;
+    font-size: 20px;
+    border-width: 5px;
+  }
+
+  .quest-connector {
+    top: 65px;
+    left: 23px;
+  }
+
+  .quest-card {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+
+  .quest-card dl {
+    flex-wrap: wrap;
+  }
+
+  .quest-play,
+  .quest-locked-label {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .quest-best {
+    position: static;
+  }
+
+  .quest-summary {
+    gap: 12px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

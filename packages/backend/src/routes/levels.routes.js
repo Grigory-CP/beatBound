@@ -26,7 +26,7 @@ router.get("/", async (req, res, next) => {
     const { data: challenges, error } = await req.supabase
       .from("challenges")
       .select(
-        "challenge_id, type, title, level_number, difficulty, unlock_level, xp_reward"
+        "challenge_id, type, title, description, level_number, difficulty, unlock_level, xp_reward, round_count, is_boss"
       )
       .order("level_number");
     if (error) throw error;
@@ -59,7 +59,7 @@ router.get("/:levelNumber", async (req, res, next) => {
     const { data: challenge, error } = await req.supabase
       .from("challenges")
       .select(
-        "challenge_id, type, title, level_number, difficulty, unlock_level, xp_reward"
+        "challenge_id, type, title, description, level_number, difficulty, unlock_level, xp_reward, round_count, is_boss"
       )
       .eq("level_number", levelNumber)
       .maybeSingle();

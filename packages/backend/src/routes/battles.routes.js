@@ -12,7 +12,7 @@ router.use(requireAuth, requireRole("STUDENT"));
 
 // Same fields as the Battle JSON built by public.battle_json in the database.
 const BATTLE_SELECT =
-  "battle_id, status, score, accuracy, player_health, enemy_health, saved_state, started_at, ended_at, challenge:challenges(level_number, type), enemy:enemies(enemy_id, name, max_health, attack_power, sprite_url), character:characters(max_health)";
+  "battle_id, status, score, accuracy, player_health, enemy_health, saved_state, started_at, ended_at, challenge:challenges(level_number, type, round_count), enemy:enemies(enemy_id, name, max_health, attack_power, sprite_url), character:characters(max_health)";
 
 function toBattleJson(row) {
   let outcome = null;
@@ -26,6 +26,7 @@ function toBattleJson(row) {
     outcome,
     level_number: row.challenge?.level_number,
     challenge_type: row.challenge?.type,
+    round_limit: row.challenge?.round_count,
     enemy: row.enemy,
     player_health: row.player_health,
     player_max_health: row.character?.max_health,

@@ -7,6 +7,8 @@ import Home from "./pages/Home";
 import ParentDashboard from "./pages/ParentDashboard";
 import TeacherDashboard from "./pages/TeacherDashboard";
 import DashboardPlaceholder from "./pages/DashboardPlaceholder";
+import QuestMap from "./pages/QuestMap";
+import BattleArena from "./pages/BattleArena";
 import { PARENT_NAV, TEACHER_NAV } from "./components/dashboardNav";
 import { parentDashboardMock, teacherDashboardMock } from "./mocks/dashboard";
 import { isRole, type Role } from "./auth/roles";
@@ -26,6 +28,8 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Welcome />} />
       <Route path="/home" element={<Home />} />
+      <Route path="/quests" element={<QuestMap />} />
+      <Route path="/battle/:levelNumber" element={<BattleArena />} />
 
       {/* Parent and teacher dashboards: UI skeleton with mock data, not yet
           connected to the backend or to login. */}
