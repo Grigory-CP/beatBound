@@ -28,6 +28,14 @@ import "./Portal.css";
 
 export type TeacherView = "dashboard" | "classes" | "reports";
 
+// One line under each page title, saying what that page is for.
+const TEACHER_SUBTITLES: Record<TeacherView, string> = {
+  dashboard: "Your classes at a glance: students, accuracy and battles won.",
+  classes:
+    "Create classes, share their join codes, and archive the ones you no longer teach.",
+  reports: "See who is progressing and who may need a little support."
+};
+
 interface ClassData {
   classroom: Classroom;
   report: ClassroomReportResponse | null;
@@ -246,9 +254,7 @@ export default function TeacherPortal({
                 ? "Progress and leaderboards"
                 : `Welcome, ${displayName}`}
           </h1>
-          <p className="dash-subtitle">
-            See who is progressing and who may need a little support.
-          </p>
+          <p className="dash-subtitle">{TEACHER_SUBTITLES[view]}</p>
         </div>
       </section>
 
@@ -528,9 +534,9 @@ function TeacherReports({
             tone="pink"
           />
           <StatCard
-            label="Average score"
+            label="Average XP"
             value={String(
-              Math.round(Number(selected.report.report.average_score))
+              Math.round(Number(selected.report.report.average_xp ?? 0))
             )}
             icon={BarChart3}
             tone="green"
@@ -588,7 +594,6 @@ function TeacherReports({
                         {studentReport.student.xp} XP
                       </span>
                     )}
-                    <span>{studentReport.report.total_score} points</span>
                     <span>
                       {Math.round(studentReport.report.average_accuracy)}%
                       accuracy

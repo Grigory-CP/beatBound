@@ -350,6 +350,15 @@
   margin-top: 24px;
 }
 
+.sh-parent .sh-panel-head {
+  margin-bottom: 14px;
+}
+
+/* The icon sits on the same line as the code and the Copy button. */
+.sh-parent .parent-code {
+  align-items: flex-end;
+}
+
 .sh-panels {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
