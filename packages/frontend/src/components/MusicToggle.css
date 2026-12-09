@@ -1,0 +1,26 @@
+.music-toggle {
+  position: fixed;
+  bottom: 18px;
+  left: 18px;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  color: #4f3a86;
+  background: rgb(255 255 255 / 0.92);
+  border: 1px solid rgb(79 57 128 / 0.18);
+  border-radius: 50%;
+  box-shadow: 0 8px 22px rgb(31 26 46 / 0.16);
+  transition:
+    transform 0.15s ease,
+    color 0.15s ease;
+}
+
+.music-toggle:hover {
+  transform: scale(1.06);
+}
+
+.music-toggle[aria-pressed="true"] {
+  color: #8a7fa3;
+}

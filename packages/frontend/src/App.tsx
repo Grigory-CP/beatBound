@@ -1,5 +1,13 @@
 import type { ComponentType } from "react";
-import { Navigate, Route, Routes, useParams } from "react-router-dom";
+import {
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useParams
+} from "react-router-dom";
+import { useMusic, type Track } from "./audio/music";
+import MusicToggle from "./components/MusicToggle";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Welcome from "./pages/Welcome";
@@ -19,20 +27,38 @@ function RolePage({ page: Page }: { page: ComponentType<{ role: Role }> }) {
   );
 }
 
+// Background music per screen. /home picks its own track from the user's
+// role (students get "student", teachers and parents "calm").
+function musicFor(pathname: string): Track | null {
+  if (pathname.startsWith("/battle")) return "battle";
+  if (pathname.startsWith("/quests")) return "student";
+  if (pathname.startsWith("/home")) return null;
+  return "lobby";
+}
+
+function MusicDirector() {
+  const { pathname } = useLocation();
+  useMusic(musicFor(pathname));
+  return <MusicToggle />;
+}
+
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Welcome />} />
-      <Route path="/home/*" element={<Home />} />
-      <Route path="/quests" element={<QuestMap />} />
-      <Route path="/battle/:levelNumber" element={<BattleArena />} />
-      <Route path="/tutorial" element={<Tutorial />} />
+    <>
+      <MusicDirector />
+      <Routes>
+        <Route path="/" element={<Welcome />} />
+        <Route path="/home/*" element={<Home />} />
+        <Route path="/quests" element={<QuestMap />} />
+        <Route path="/battle/:levelNumber" element={<BattleArena />} />
+        <Route path="/tutorial" element={<Tutorial />} />
 
-      <Route path="/parent/*" element={<Navigate to="/home" replace />} />
-      <Route path="/teacher/*" element={<Navigate to="/home" replace />} />
-      <Route path="/signup/:role" element={<RolePage page={Signup} />} />
-      <Route path="/login/:role" element={<RolePage page={Login} />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        <Route path="/parent/*" element={<Navigate to="/home" replace />} />
+        <Route path="/teacher/*" element={<Navigate to="/home" replace />} />
+        <Route path="/signup/:role" element={<RolePage page={Signup} />} />
+        <Route path="/login/:role" element={<RolePage page={Login} />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
   );
 }

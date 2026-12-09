@@ -27,6 +27,7 @@ import {
   noteName,
   noteToMidi
 } from "../audio/pitch";
+import { duckMusic, releaseMusic } from "../audio/music";
 import {
   audioContext,
   heardAt,
@@ -76,6 +77,8 @@ type RhythmState =
 /** Countdown length, room-noise sample and listening window (ms). */
 export const PITCH_COUNTDOWN_SECONDS = 3;
 const ROOM_SAMPLE_MS = 800;
+/** Room noise is measured after the music has faded out. */
+const MUSIC_FADE_MS = 500;
 export const PITCH_LISTEN_MS = 3000;
 const REFERENCE_NOTE_MS = 1500;
 /** In a sequence, each note's window is its hold time plus this much. */
@@ -126,6 +129,8 @@ export default function BattleArena() {
     timers.current = [];
     stopClicks(clicks.current);
     clicks.current = [];
+    releaseMusic("rhythm");
+    releaseMusic("cue");
   }, []);
 
   useEffect(() => {
@@ -133,6 +138,7 @@ export default function BattleArena() {
     return () => {
       leaving.current = true;
       clearSchedule();
+      releaseMusic("listen");
     };
   }, [clearSchedule]);
 
@@ -250,15 +256,31 @@ export default function BattleArena() {
           ? playNote(roundNotes[0], REFERENCE_NOTE_MS)
           : playNotes(roundNotes, SEQUENCE_PREVIEW_NOTE_MS);
       setPlayingNote(true);
+      // Lower the music under the reference note, then bring it back.
+      duckMusic("cue", 0.25);
       timers.current.push(
-        window.setTimeout(() => setPlayingNote(false), duration)
+        window.setTimeout(() => {
+          setPlayingNote(false);
+          releaseMusic("cue");
+        }, duration)
       );
     } catch {
       setError("Sound could not play on this device.");
     }
   }
 
+  // The music fades out while the microphone listens, so the song is never
+  // graded as the student's voice, and comes back afterwards.
   async function checkPitch() {
+    duckMusic("listen", 0);
+    try {
+      await listenAndGrade();
+    } finally {
+      releaseMusic("listen");
+    }
+  }
+
+  async function listenAndGrade() {
     if (!level || !roundNotes.length || !battle) return;
     const config = level.config as PitchConfig;
     const notes = roundNotes;
@@ -284,6 +306,7 @@ export default function BattleArena() {
     try {
       outcome = await capturePitch(session, {
         countdownSeconds: PITCH_COUNTDOWN_SECONDS,
+        calibrateDelayMs: MUSIC_FADE_MS,
         calibrateMs: ROOM_SAMPLE_MS,
         segmentsMs,
         minVoicedMs: config.hold_time_ms,
@@ -380,6 +403,8 @@ export default function BattleArena() {
     setNotice(null);
     setError(null);
     if (mode === "play") setRhythmErrors(null);
+    // A song at another tempo would throw off the count, so it fades out.
+    duckMusic("rhythm", 0);
 
     let context: AudioContext;
     try {
@@ -447,6 +472,7 @@ export default function BattleArena() {
     const end =
       patternStart.current + last + Math.max(beat, config.timing_window_ms * 3);
     at(end, () => {
+      releaseMusic("rhythm");
       setActiveCue(null);
       setRhythm({ phase: "idle" });
       if (mode === "play") void finishRhythm(pattern, config.timing_window_ms);

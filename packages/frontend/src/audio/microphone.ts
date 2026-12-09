@@ -131,7 +131,9 @@ export async function openMicrophone(): Promise<MicrophoneSession> {
 
 export interface CaptureOptions {
   countdownSeconds: number;
-  /** Room noise is sampled during the start of the countdown. */
+  /** Room noise is sampled for calibrateMs, starting calibrateDelayMs into
+   * the countdown (after background music has faded). */
+  calibrateDelayMs?: number;
   calibrateMs: number;
   /**
    * One listening window per note: [3000] for a single held note, or one
@@ -185,7 +187,10 @@ export async function capturePitch(
       lastSecond = secondsLeft;
       options.onCountdown(secondsLeft);
     }
-    if (elapsed < options.calibrateMs) roomLevels.push(session.read().rms);
+    const delay = options.calibrateDelayMs ?? 0;
+    if (elapsed >= delay && elapsed < delay + options.calibrateMs) {
+      roomLevels.push(session.read().rms);
+    }
     await wait(FRAME_MS);
   }
 
