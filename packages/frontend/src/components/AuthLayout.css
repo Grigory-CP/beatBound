@@ -31,7 +31,7 @@
   background: var(--surface);
   border: 1px solid var(--card-border);
   border-radius: 32px;
-  box-shadow: 0 12px 40px -16px rgb(31 26 46 / 0.14);
+  box-shadow: 0 12px 40px -16px rgb(44 30 25 / 0.14);
   text-align: center;
   animation: card-in 0.35s ease-out;
 }

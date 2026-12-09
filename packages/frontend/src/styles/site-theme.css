@@ -1,0 +1,800 @@
+/*
+ * Site-wide Fantasy UI. fantasy-theme.css styles the student game screens;
+ * this file carries the same look to everything else (start page, log in,
+ * sign up, teacher and parent portals, menus, selects) and sets the two
+ * fonts used everywhere:
+ *   - BoldPixels (pixel) for headings, buttons, tabs, numbers and labels;
+ *   - DM Sans (regular) for sentences, descriptions and form text.
+ * Sprites: public/fantasy (ToffeeCraft, see docs/art-credits.md).
+ */
+
+:root {
+  --font-pixel: "BoldPixels", "DM Sans", system-ui, sans-serif;
+  --font-display: var(--font-pixel);
+  --font-body: "DM Sans", system-ui, sans-serif;
+
+  /* Wood and parchment replace the old purple accents. */
+  --ink: #3b2116;
+  --ink-soft: #6b4a35;
+  --ink-muted: #9a7d66;
+  --brand: #a35d2f;
+  --brand-soft: #e2c9a0;
+  --track: #ead8b4;
+  --surface: #fbf1d9;
+  --card-border: #e2c9a0;
+  --field-bg: #fffaf0;
+  --field-border: #5d3a2b;
+  --danger: #b3261e;
+  --page-bg: transparent;
+  --accent: #a35d2f;
+  --accent-dark: #5d3a2b;
+  --accent-soft: #f3e1bd;
+  --tile-bg: #f3e1bd;
+  --tile-ink: #8a4a20;
+  --choice-bg: #fbf1d9;
+  --choice-border: #c08a4f;
+  --dash-bg: #f3e1bd;
+  --bg-lavender: #e6dcff;
+}
+
+.theme-student,
+.theme-teacher,
+.theme-parent {
+  --page-bg: transparent;
+  --accent: #a35d2f;
+  --accent-dark: #5d3a2b;
+  --tile-bg: #f3e1bd;
+  --tile-ink: #8a4a20;
+  --choice-bg: #fbf1d9;
+  --choice-border: #c08a4f;
+}
+
+/* ---------- Page background: the purple grid everywhere ---------- */
+
+body,
+.welcome,
+.auth-page,
+.dash,
+.home-page,
+.portal-loading,
+.quest-state,
+.student-home,
+.quest-page,
+.battle-page,
+.student-board-page,
+.tutorial-page,
+.page-loader {
+  background-color: var(--bg-lavender);
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.35) 3px, transparent 3px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.35) 3px, transparent 3px);
+  background-size: 48px 48px;
+}
+
+.welcome-blob {
+  display: none;
+}
+
+/* ---------- Type ---------- */
+
+h1,
+h2,
+h3,
+.dash-title,
+.dash-section-title,
+.dash-badge-name,
+.stat-value,
+.dash-panel-head h2,
+.welcome-title,
+.role-card-title,
+.auth-heading,
+.home-greeting,
+.sh-move-title,
+.sh-panel-head h2,
+.sh-real-progress dd,
+.quest-card h2,
+.portal-class h2,
+.portal-code,
+.portal-ranking li > b:first-child,
+.portal-challenge-stats li > span,
+.portal-progress-list li > span,
+.look-picker h3 {
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+button,
+.submit,
+.dash-primary-button,
+.dash-soft-button,
+.sh-link,
+.sh-button-primary,
+.quest-play,
+.auth-back,
+.tutorial-skip,
+.review-edit {
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
+
+.welcome-eyebrow,
+.dash-eyebrow,
+.sh-eyebrow,
+.quest-heading > p,
+.student-board-heading > p,
+.battle-intro > p {
+  color: #8a4a20;
+}
+
+/* ---------- Frames ---------- */
+
+/* Large panels: wooden frame around parchment. */
+.auth-card,
+.dash-panel,
+.portal-empty,
+.dash-hero {
+  color: var(--ink);
+  background: none;
+  border-style: solid;
+  border-width: 20px;
+  border-image: url("/fantasy/frame.png") 10 fill / 20px / 0 stretch;
+  border-radius: 0;
+  box-shadow: none;
+  image-rendering: pixelated;
+}
+
+.auth-card {
+  padding: 28px 36px 24px;
+}
+
+.dash-panel {
+  padding: 16px 20px;
+}
+
+/* Small cards: parchment with a wooden base. */
+.role-card,
+.stat-card,
+.dash-badge,
+.dash-cheer,
+.portal-support-note,
+.review {
+  color: var(--ink);
+  background: none;
+  border-style: solid;
+  border-width: 4px 2px 10px;
+  border-image: url("/fantasy/card.png") 2 1 5 1 fill / 4px 2px 10px / 0 stretch;
+  border-radius: 0;
+  box-shadow: none;
+  image-rendering: pixelated;
+}
+
+.role-card {
+  transition: transform 0.1s ease;
+}
+
+.role-card:hover {
+  transform: translateY(-2px);
+  box-shadow: none;
+}
+
+.role-card:active {
+  transform: translateY(3px);
+  border-width: 4px 2px 6px;
+  border-image: url("/fantasy/card-pressed.png") 2 1 3 1 fill / 4px 2px 6px / 0
+    stretch;
+}
+
+.review-row + .review-row {
+  border-top: 2px dashed var(--card-border);
+}
+
+/* Rows inside panels: pressed parchment. */
+.dash-row,
+.portal-progress-list li,
+.portal-card-list li,
+.portal-ranking li,
+.portal-challenge-stats li,
+.classroom-item,
+.level-item {
+  background: none;
+  border-style: solid;
+  border-width: 4px 2px 6px;
+  border-image: url("/fantasy/card-pressed.png") 2 1 3 1 fill / 4px 2px 6px / 0
+    stretch;
+  border-radius: 0;
+  image-rendering: pixelated;
+}
+
+.portal-roster li {
+  border-image: none;
+  border-width: 0 0 2px;
+  border-style: dashed;
+  border-color: var(--card-border);
+}
+
+.dash-row:hover {
+  background: none;
+  filter: brightness(1.03);
+}
+
+/* Stat cards keep a coloured icon tile so the four numbers stay apart. */
+.stat-card.tone-yellow,
+.stat-card.tone-blue,
+.stat-card.tone-pink,
+.stat-card.tone-green {
+  background: none;
+}
+
+.stat-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--wood-ink, #37180f);
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.15);
+}
+
+.tone-yellow .stat-icon {
+  background: #f7d774;
+}
+
+.tone-blue .stat-icon {
+  background: #9fd6e8;
+}
+
+.tone-pink .stat-icon {
+  background: #f2a7bd;
+}
+
+.tone-green .stat-icon {
+  background: #a6e08a;
+}
+
+.stat-label,
+.dash-eyebrow.is-muted {
+  color: var(--ink-soft);
+}
+
+/* Icon tiles (log in, rows, start page roles). */
+.auth-icon,
+.role-card-icon,
+.dash-row-icon,
+.battle-intro-icon {
+  color: var(--plank-text, #fff3d6);
+  background: none;
+  border-style: solid;
+  border-width: 10px 8px;
+  border-image: url("/fantasy/plank.png") 5 4 fill / 10px 8px / 0 round;
+  border-radius: 0;
+  box-shadow: none;
+  image-rendering: pixelated;
+}
+
+.dash-row-icon.tone-yellow svg,
+.dash-row-icon.tone-green svg,
+.dash-row-icon.tone-blue svg,
+.dash-row-icon.tone-pink svg {
+  color: var(--plank-text, #fff3d6);
+}
+
+/* ---------- Buttons ---------- */
+
+/* Wooden plank: the main action. */
+.submit,
+.dash-primary-button,
+.inline-button,
+.portal-empty button,
+.portal-create-class button,
+.portal-controls form > button,
+.tutorial-page .tutorial-primary {
+  color: var(--plank-text, #fff3d6);
+  font-size: 20px;
+  text-shadow: 0 2px 0 var(--wood-ink, #37180f);
+  background: none;
+  border-style: solid;
+  border-width: 10px 8px;
+  border-image: url("/fantasy/plank.png") 5 4 fill / 10px 8px / 0 round;
+  border-radius: 0;
+  box-shadow: 0 2px 0 rgb(55 24 15 / 0.45);
+  image-rendering: pixelated;
+  transition: transform 0.08s ease;
+}
+
+.submit {
+  min-height: 60px;
+  font-size: 22px;
+}
+
+.submit:hover,
+.dash-primary-button:hover {
+  background: none;
+  filter: brightness(1.06);
+}
+
+.submit:active:not(:disabled),
+.dash-primary-button:active,
+.portal-empty button:active,
+.portal-create-class button:active,
+.portal-controls form > button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.submit:disabled,
+.portal-create-class button:disabled,
+.portal-controls form > button:disabled {
+  filter: grayscale(0.6) brightness(0.9);
+}
+
+/* Light plank: second choices and small links that act like buttons. */
+.dash-soft-button,
+.dash-icon-button,
+.auth-back,
+.sh-link,
+.tutorial-skip,
+.review-edit,
+.home-logout,
+.portal-archive,
+.portal-code button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--wood-ink, #37180f);
+  text-decoration: none;
+  background: none;
+  border-style: solid;
+  border-width: 10px 8px;
+  border-image: url("/fantasy/plank-light.png") 5 4 fill / 10px 8px / 0 round;
+  border-radius: 0;
+  box-shadow: none;
+  image-rendering: pixelated;
+  transition: transform 0.08s ease;
+}
+
+.dash-soft-button,
+.auth-back,
+.sh-link,
+.tutorial-skip,
+.home-logout {
+  padding: 0 6px;
+  font-size: 17px;
+}
+
+.review-edit,
+.portal-archive,
+.portal-code button,
+.dash-icon-button {
+  padding: 0 4px;
+  font-size: 15px;
+}
+
+.dash-soft-button:hover,
+.auth-back:hover,
+.sh-link:hover,
+.tutorial-skip:hover,
+.review-edit:hover,
+.portal-archive:hover,
+.dash-icon-button:hover {
+  color: var(--wood-ink, #37180f);
+  background: none;
+  filter: brightness(1.05);
+}
+
+.dash-soft-button:active,
+.auth-back:active,
+.sh-link:active,
+.tutorial-skip:active,
+.portal-archive:active {
+  transform: translateY(2px);
+}
+
+/* Plain text links. */
+.auth-switch a,
+.dash-text-link,
+.battle-notice a,
+.quest-state a {
+  color: #8a4a20;
+  font-weight: 700;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.auth-switch a:hover,
+.dash-text-link:hover {
+  color: var(--wood-ink, #37180f);
+}
+
+/* ---------- Form fields and selects ---------- */
+
+.field-input,
+.portal-select select,
+.portal-controls select,
+.portal-create-class input,
+.portal-empty input,
+.add-classroom input,
+.music-control .music-song select {
+  color: var(--ink);
+  background-color: var(--field-bg);
+  border: 2px solid var(--wood-ink, #37180f);
+  border-radius: 0;
+  box-shadow: inset 0 3px 0 rgb(55 24 15 / 0.12);
+}
+
+.field-input:focus,
+.portal-select select:focus,
+.portal-controls select:focus,
+.portal-create-class input:focus,
+.portal-empty input:focus,
+.music-control .music-song select:focus {
+  background-color: #fff;
+  border-color: var(--wood-ink, #37180f);
+  outline: 3px solid var(--gold, #f0b840);
+  outline-offset: 1px;
+  box-shadow: inset 0 3px 0 rgb(55 24 15 / 0.12);
+}
+
+.field-input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+/* Selects draw their own arrow, inside the box. */
+.portal-select select,
+.portal-controls select,
+.music-control .music-song select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 6 4' shape-rendering='crispEdges'%3E%3Cpath fill='%2337180f' d='M0 0h6v1H0zM1 1h4v1H1zM2 2h2v1H2z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 12px 8px;
+  text-overflow: ellipsis;
+}
+
+.music-control .music-song select {
+  width: 100%;
+  min-width: 0;
+}
+
+.field-label {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.field-reveal:hover {
+  background: var(--track);
+}
+
+/* Sign-up step bar. */
+.steps-segment {
+  height: 8px;
+  border-radius: 0;
+  box-shadow: 0 0 0 2px var(--wood-ink, #37180f);
+}
+
+.steps-segment[data-state="done"] {
+  background: var(--wood, #a35d2f);
+}
+
+.steps-segment[data-state="next"] {
+  background: var(--gold, #f0b840);
+}
+
+.steps-segment[data-state="todo"] {
+  background: var(--parchment, #f6e7c4);
+}
+
+/* ---------- Teacher and parent extras ---------- */
+
+.portal-alert {
+  color: #8c1d18;
+  background: #fde3df;
+  border: 2px solid #8c1d18;
+  border-radius: 0;
+}
+
+.portal-code {
+  color: var(--wood-ink, #37180f);
+  background: var(--accent-soft);
+  border: 2px solid var(--wood-ink, #37180f);
+  border-radius: 0;
+}
+
+.portal-progress-list li > span,
+.portal-challenge-stats li > span {
+  color: var(--plank-text, #fff3d6);
+  background: var(--wood, #a35d2f);
+  border: 2px solid var(--wood-ink, #37180f);
+  border-radius: 0;
+}
+
+.portal-progress-list li > span.is-complete {
+  color: #fff;
+  background: #3f9a3a;
+}
+
+.portal-student-totals span,
+.dash-placeholder .dash-placeholder-tag {
+  color: var(--wood-ink, #37180f);
+  background: var(--accent-soft);
+  border: 2px solid var(--card-border);
+  border-radius: 0;
+}
+
+.week-bar {
+  border-radius: 0;
+  background: var(--gold, #f0b840);
+  box-shadow: inset 0 0 0 2px var(--wood-ink, #37180f);
+}
+
+.week-bar.is-empty {
+  background: var(--parchment, #f6e7c4);
+}
+
+/* ---------- Student page details ---------- */
+
+/* Battle: the world and round bar sits under the top bar, not like a
+   second navigation bar. */
+.battle-page .battle-header {
+  position: static;
+  max-width: 1180px;
+  margin: 0 auto;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.battle-page .battle-header > a {
+  padding: 0 6px;
+  color: var(--wood-ink, #37180f);
+  font-family: var(--font-pixel);
+  font-size: 17px;
+  text-decoration: none;
+  border-style: solid;
+  border-width: 10px 8px;
+  border-image: url("/fantasy/plank-light.png") 5 4 fill / 10px 8px / 0 round;
+  image-rendering: pixelated;
+}
+
+.battle-page .battle-rounds {
+  padding: 4px 10px;
+  border-style: solid;
+  border-width: 4px 2px 10px;
+  border-image: url("/fantasy/card.png") 2 1 5 1 fill / 4px 2px 10px / 0 stretch;
+  image-rendering: pixelated;
+}
+
+.battle-page .battle-intro ul li,
+.quest-page .quest-locked-label {
+  color: var(--wood-ink, #37180f);
+  background: none;
+  border-style: solid;
+  border-width: 4px 2px 6px;
+  border-image: url("/fantasy/card-pressed.png") 2 1 3 1 fill / 4px 2px 6px / 0
+    stretch;
+  border-radius: 0;
+  image-rendering: pixelated;
+}
+
+.quest-page .quest-card-copy > p,
+.student-home .sh-move-eyebrow,
+.student-board-page .student-board-card > p {
+  color: #8a4a20;
+}
+
+.quest-page .quest-connector {
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--wood, #a35d2f) 0 10px,
+    transparent 10px 19px
+  );
+}
+
+/* Dashboard icon tiles match the wooden tiles everywhere else. */
+.student-home .sh-move-icon,
+.student-home .sh-classroom-card > span {
+  color: var(--plank-text, #fff3d6);
+  background: none;
+  border-style: solid;
+  border-width: 10px 8px;
+  border-image: url("/fantasy/plank.png") 5 4 fill / 10px 8px / 0 round;
+  border-radius: 0;
+  box-shadow: none;
+  image-rendering: pixelated;
+}
+
+.student-home .sh-move.is-locked .sh-move-icon {
+  filter: grayscale(1) brightness(0.85);
+}
+
+.page-loader-notes,
+.page-loader .page-loader-notes {
+  color: var(--wood, #a35d2f);
+}
+
+.skeleton {
+  background-color: #ead8b4;
+}
+
+/* The battle column never grows past the screen. */
+.battle-page .battle-main {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.battle-page .battle-main > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Level-up pop-up: room for both buttons on one line. */
+.level-up-backdrop .level-up {
+  width: min(520px, 100%);
+}
+
+.level-up-backdrop .level-up-actions {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.level-up-backdrop .level-up-actions a,
+.level-up-backdrop .level-up-actions button {
+  white-space: nowrap;
+}
+
+/* Leaderboard rows: name and title wrap under each other, never squeezed. */
+.student-board-card .student-board-list > li {
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+}
+
+.student-board-card li > span:nth-child(2) strong,
+.student-board-card li > span:nth-child(2) small {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Tablets and phones ---------- */
+
+@media (max-width: 900px) {
+  .dash-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (max-width: 560px) {
+  .auth-card {
+    padding: 18px 12px 16px;
+  }
+
+  .dash-panel {
+    padding: 8px 6px;
+  }
+
+  .dash-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stat-card {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .stat-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .stat-value {
+    font-size: 26px;
+  }
+
+  .submit {
+    font-size: 20px;
+  }
+
+  /* Dashboard hero: a smaller board, the avatar card full width. */
+  .student-home .sh-hero {
+    padding: 8px;
+    gap: 16px;
+  }
+
+  .student-home .sh-goal {
+    padding: 2px;
+    gap: 10px;
+  }
+
+  .student-home .sh-goal-mascot {
+    width: 72px;
+    height: 90px;
+  }
+
+  .student-home .sh-goal-value {
+    font-size: 20px;
+  }
+
+  .student-home .sh-panel {
+    padding: 8px;
+  }
+
+  .battle-page .battle-task,
+  .battle-page .battle-intro,
+  .battle-page .battle-result {
+    padding: 12px 6px;
+  }
+
+  /* Stage: both health bars full width, the two fighters side by side. */
+  .battle-page .battle-stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "hp-you hp-you"
+      "hp-foe hp-foe"
+      "you foe";
+    gap: 10px 12px;
+    padding: 8px;
+  }
+
+  .battle-page .battle-stage > .battle-side {
+    display: contents;
+  }
+
+  .battle-page .battle-stage .battle-versus {
+    display: none;
+  }
+
+  .battle-page .battle-health:not([data-enemy="true"]) {
+    grid-area: hp-you;
+  }
+
+  .battle-page .battle-health[data-enemy="true"] {
+    grid-area: hp-foe;
+  }
+
+  .battle-page .battle-fighter {
+    justify-self: center;
+  }
+
+  .battle-page .battle-fighter.is-player {
+    grid-area: you;
+  }
+
+  .battle-page .battle-fighter:not(.is-player) {
+    grid-area: foe;
+  }
+
+  .level-up-backdrop .level-up {
+    padding: 8px 4px;
+  }
+
+  .level-up-backdrop .level-up-actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .level-up-backdrop .level-up-actions a,
+  .level-up-backdrop .level-up-actions button {
+    justify-content: center;
+  }
+
+  /* Battle: back button and round counter; the world name is on the card. */
+  .battle-page .battle-header {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .battle-page .battle-header > div {
+    display: none;
+  }
+
+  .student-board-page .student-board-card {
+    padding: 6px;
+  }
+
+  .student-board-card .student-board-list > li {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 8px;
+  }
+}

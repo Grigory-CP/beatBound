@@ -1,36 +1,36 @@
 :root {
-  --ink: #1f1a2e;
-  --ink-soft: #5b566d;
-  --ink-muted: #9a96a8;
-  --brand: #6b4fd8;
-  --brand-soft: #bcaef2;
-  --track: #e8e5ee;
+  --ink: #2c1e19;
+  --ink-soft: #725e51;
+  --ink-muted: #ac9c92;
+  --brand: #d18756;
+  --brand-soft: #edcab3;
+  --track: #f7eacf;
   --surface: #ffffff;
-  --card-border: #ece9f2;
-  --field-bg: #fafafc;
-  --field-border: #d9d6e1;
+  --card-border: #f8ecd3;
+  --field-bg: #faf1e0;
+  --field-border: #f5e4c2;
   --danger: #c0304a;
   --mascot: #8fd4e1;
 
-  --font-display: "Outfit", system-ui, sans-serif;
+  --font-display: "BoldPixels", "DM Sans", system-ui, sans-serif;
   --font-body: "DM Sans", system-ui, sans-serif;
 
   /* Role defaults, overridden by .theme-* below. */
-  --page-bg: #f2effb;
+  --page-bg: #f9efda;
   --accent: var(--brand);
-  --accent-dark: #4e36a6;
-  --tile-bg: #eeeafd;
+  --accent-dark: #a0643c;
+  --tile-bg: #f9eed9;
   --tile-ink: var(--brand);
 
   color-scheme: light;
 }
 
 .theme-student {
-  --page-bg: #f2effb;
-  --accent: #6e50d4;
-  --accent-dark: #4e36a6;
-  --tile-bg: #eeeafd;
-  --tile-ink: #6b4fd8;
+  --page-bg: #f9efda;
+  --accent: #cd8657;
+  --accent-dark: #a0643c;
+  --tile-bg: #f9eed9;
+  --tile-ink: #d18756;
   --choice-bg: #fff4d2;
   --choice-border: #f1d985;
 }
@@ -65,7 +65,7 @@ body {
   margin: 0;
   font-family: var(--font-body);
   color: var(--ink);
-  background: #fbf8fd;
+  background: #faf1e0;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -349,7 +349,7 @@ button {
 .home-page {
   min-height: 100vh;
   padding: 40px 18px 60px;
-  background: linear-gradient(180deg, #fffaf1 0%, #f5f2ff 100%);
+  background: linear-gradient(180deg, #fffaf1 0%, #faf0de 100%);
 }
 
 .home-shell {
@@ -396,7 +396,7 @@ button {
   background: var(--surface);
   border: 1px solid var(--card-border);
   border-radius: 22px;
-  box-shadow: 0 10px 30px -20px rgb(31 26 46 / 0.18);
+  box-shadow: 0 10px 30px -20px rgb(44 30 25 / 0.18);
 }
 
 .dashboard-panel h2 {

@@ -20,7 +20,7 @@ import {
   VolumeX
 } from "lucide-react";
 import { createPortal } from "react-dom";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ApiError, apiFetch } from "../api/client";
 import {
   CaptureCancelled,
@@ -67,6 +67,9 @@ import type {
 import PageLoader from "../components/PageLoader";
 import PixelIcon from "../components/PixelIcon";
 import Sprite from "../components/Sprite";
+import StudentHeader, {
+  type StudentCharacter
+} from "../components/StudentHeader";
 import {
   avatarFor,
   levelForXp,
@@ -120,6 +123,16 @@ async function atLeast<T>(promise: Promise<T>, ms: number): Promise<T> {
   return value;
 }
 
+function startErrorMessage(error: unknown) {
+  if (error instanceof ApiError && error.code === "time_limit_reached") {
+    return "Your daily practice time is complete. Come back tomorrow!";
+  }
+  if (error instanceof ApiError && error.status === 403) {
+    return "That world is still locked. Clear more quests to reach it.";
+  }
+  return "The battle could not start. Check your connection and try again.";
+}
+
 function healthPercent(current: number, maximum: number) {
   return Math.max(0, Math.min(100, (current / maximum) * 100));
 }
@@ -136,6 +149,11 @@ function microphoneErrorMessage(error: unknown) {
 
 export default function BattleArena() {
   const { levelNumber } = useParams();
+  const navigate = useNavigate();
+  // "Next world" starts the battle before coming here; no "welcome back".
+  const freshStart =
+    (useLocation().state as { freshStart?: boolean } | null)?.freshStart ===
+    true;
   const [level, setLevel] = useState<LevelDetail | null>(null);
   const [battle, setBattle] = useState<Battle | null>(null);
   const [otherBattle, setOtherBattle] = useState<Battle | null>(null);
@@ -153,7 +171,7 @@ export default function BattleArena() {
   const [playingNote, setPlayingNote] = useState(false);
   const [scoring, setScoring] = useState(false);
   const [reveal, setReveal] = useState<Feedback | null>(null);
-  const [avatarId, setAvatarId] = useState<string | null>(null);
+  const [character, setCharacter] = useState<StudentCharacter | null>(null);
   const [hits, setHits] = useState({ enemy: 0, player: 0 });
   const [ending, setEnding] = useState(false);
 
@@ -203,9 +221,9 @@ export default function BattleArena() {
   // The student's chosen avatar fights for them (XP unlocks).
   useEffect(() => {
     let active = true;
-    apiFetch<{ character: { avatar?: string } }>("/api/characters/me")
+    apiFetch<{ character: StudentCharacter }>("/api/characters/me")
       .then((response) => {
-        if (active) setAvatarId(response.character.avatar ?? null);
+        if (active) setCharacter(response.character);
       })
       .catch(() => {
         // Keep the starter avatar.
@@ -232,7 +250,7 @@ export default function BattleArena() {
         if (saved && saved.level_number === levelResponse.level_number) {
           setBattle(saved);
           setNotice(
-            saved.status === "PAUSED"
+            saved.status === "PAUSED" || (freshStart && saved.turns === 0)
               ? null
               : `Welcome back! Your battle continues from round ${saved.turns + 1}.`
           );
@@ -246,7 +264,7 @@ export default function BattleArena() {
     return () => {
       active = false;
     };
-  }, [levelNumber]);
+  }, [levelNumber, freshStart]);
 
   // This round's notes or tempo, drawn from the quest's pool (game/rounds.ts).
   const battleId = battle?.battle_id;
@@ -287,13 +305,28 @@ export default function BattleArena() {
       playSfx("encounter");
     } catch (requestError) {
       playSfx("denied");
-      setError(
-        requestError instanceof ApiError &&
-          requestError.code === "time_limit_reached"
-          ? "Your daily practice time is complete. Come back tomorrow!"
-          : "The battle could not start. Check your connection and try again."
-      );
+      setError(startErrorMessage(requestError));
     } finally {
+      setBusy(false);
+    }
+  }
+
+  // "Next world" starts the next battle right away, then opens it.
+  async function startNextWorld() {
+    if (!level) return;
+    const next = level.level_number + 1;
+    setBusy(true);
+    setError(null);
+    try {
+      await apiFetch<{ battle: Battle }>("/api/battles", {
+        method: "POST",
+        body: JSON.stringify({ levelNumber: next })
+      });
+      playSfx("encounter");
+      navigate(`/battle/${next}`, { state: { freshStart: true } });
+    } catch (requestError) {
+      playSfx("denied");
+      setError(startErrorMessage(requestError));
       setBusy(false);
     }
   }
@@ -317,6 +350,13 @@ export default function BattleArena() {
       if (leaving.current) return;
       setBattle(response.battle);
       setResult(response.level_result);
+      // Keep the top bar's level and XP in step with the reward.
+      const reward = response.level_result;
+      if (reward) {
+        setCharacter((current) =>
+          current ? { ...current, xp: reward.xp, level: reward.level } : current
+        );
+      }
       setFeedback({ accuracy, message });
       // A swing at the monster (or a miss), then its counter-attack.
       playSfx(response.turn.player_damage > 0 ? "slash" : "miss");
@@ -446,6 +486,8 @@ export default function BattleArena() {
       return;
     } finally {
       void session.close();
+      // The microphone is off: effects (the hit, the score) may play again.
+      releaseSfx("listen");
       if (!leaving.current) setCapture({ phase: "idle" });
     }
 
@@ -656,11 +698,12 @@ export default function BattleArena() {
   const rhythmConfig =
     level.type === "RHYTHM" ? (level.config as RhythmConfig) : null;
   const monster = monsterFor(level.level_number);
-  const avatar = avatarFor(avatarId);
+  const avatar = avatarFor(character?.avatar);
 
   return (
     <div className="battle-page">
-      <header className="battle-header">
+      <StudentHeader character={character} />
+      <div className="battle-header">
         <Link to="/quests">
           <ArrowLeft size={19} aria-hidden="true" /> Quest map
         </Link>
@@ -675,7 +718,7 @@ export default function BattleArena() {
             : level.round_count}{" "}
           / {level.round_count}
         </span>
-      </header>
+      </div>
 
       <main className="battle-main">
         {!battle ? (
@@ -718,6 +761,8 @@ export default function BattleArena() {
             monster={monster}
             avatar={avatar}
             onReplay={startBattle}
+            onNext={startNextWorld}
+            error={error}
             busy={busy}
           />
         ) : (
@@ -1171,6 +1216,8 @@ function BattleResult({
   monster,
   avatar,
   onReplay,
+  onNext,
+  error,
   busy
 }: {
   battle: Battle;
@@ -1179,6 +1226,8 @@ function BattleResult({
   monster: Monster;
   avatar: Avatar;
   onReplay: () => void;
+  onNext: () => void;
+  error: string | null;
   busy: boolean;
 }) {
   const won = battle.outcome === "WON";
@@ -1293,14 +1342,21 @@ function BattleResult({
         </span>
       )}
 
+      {error && (
+        <p className="battle-error" role="alert">
+          {error}
+        </p>
+      )}
       <div className="battle-result-actions">
         {won && levelNumber < 6 && (
-          <Link
-            to={`/battle/${levelNumber + 1}`}
+          <button
+            type="button"
             className="battle-result-next"
+            onClick={onNext}
+            disabled={busy}
           >
             Next world <PixelIcon name="arrow" />
-          </Link>
+          </button>
         )}
         <button type="button" onClick={onReplay} disabled={busy}>
           <RotateCcw size={17} aria-hidden="true" /> Replay

@@ -23,7 +23,7 @@
   --px-red: #ee0004;
   --px-red-dark: #a40003;
   --px-sky: #e6dcff;
-  --font-pixel: "Pixelify Sans", "Outfit", system-ui, sans-serif;
+  --font-pixel: "BoldPixels", "DM Sans", system-ui, sans-serif;
 }
 
 /* ---------- 9-slice frames ---------- */
@@ -33,7 +33,6 @@
 .student-home .sh-goal,
 .quest-page .quest-card,
 .quest-page .quest-summary,
-.quest-page .quest-level-chip,
 .battle-page .battle-stage,
 .battle-page .battle-task,
 .battle-page .battle-intro,
@@ -190,9 +189,6 @@
 .tutorial-page .auth-heading,
 .tutorial-page h2,
 .page-loader h1,
-.student-home .sh-brand,
-.quest-page .quest-brand,
-.student-board-page .student-board-brand,
 .battle-page .battle-header strong,
 .student-home .sh-goal-value,
 .battle-page .battle-reveal-score,
@@ -228,8 +224,7 @@
 
 .battle-page .battle-health-track,
 .student-home .sh-meter,
-.student-home .sh-real-progress > span,
-.quest-page .quest-xp-meter {
+.student-home .sh-real-progress > span {
   box-sizing: content-box;
   height: calc(var(--px) * 4);
   padding: 0;
@@ -245,8 +240,7 @@
 
 .battle-page .battle-health-track > span,
 .student-home .sh-meter > span,
-.student-home .sh-real-progress > span > span,
-.quest-page .quest-xp-meter > span {
+.student-home .sh-real-progress > span > span {
   border-radius: 0;
   background: linear-gradient(
     var(--px-orange-light) 0 34%,
@@ -289,35 +283,13 @@
   background-size: 48px 48px;
 }
 
-.student-home .sh-topbar,
-.quest-page .quest-topbar,
-.battle-page .battle-header,
-.student-board-page > header {
+.battle-page .battle-header {
   background: var(--px-cream);
   border-bottom: var(--px) solid var(--px-ink);
   box-shadow: 0 calc(var(--px) * 2) 0 var(--px-peach);
 }
 
-.student-home .sh-nav a[aria-current="page"],
-.quest-page .quest-topbar nav a[aria-current="page"] {
-  color: white;
-  background: none;
-  border-style: solid;
-  border-width: calc(var(--px) * 3);
-  border-image: url("/ui/button-purple.png") 3 fill / calc(var(--px) * 3) / 0
-    stretch;
-  border-radius: 0;
-  image-rendering: pixelated;
-}
-
-.student-home .sh-nav a[aria-current="page"]::after,
-.quest-page .quest-topbar nav a[aria-current="page"]::after {
-  display: none;
-}
-
-.student-home .sh-brand-tile,
 .student-home .sh-move-icon,
-.student-home .sh-avatar,
 .student-home .sh-classroom-card > span {
   border-radius: 0;
   box-shadow: 0 0 0 var(--px) var(--px-ink);

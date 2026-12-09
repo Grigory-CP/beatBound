@@ -6,7 +6,7 @@
   place-items: center;
   padding: 20px;
   overflow-y: auto;
-  background: rgb(31 20 60 / 0.55);
+  background: rgb(57 30 19 / 0.55);
 }
 
 .look-picker {
@@ -14,7 +14,7 @@
   gap: 10px;
   width: min(640px, 100%);
   padding: 24px;
-  color: #2b2240;
+  color: #3d2920;
   background: white;
   border-radius: 24px;
 }
@@ -40,7 +40,7 @@
 
 .look-hint {
   margin: 0;
-  color: #6d6384;
+  color: #8b6f5c;
 }
 
 .look-picker h3 {
@@ -48,7 +48,7 @@
   font-size: 15px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #6d6384;
+  color: #8b6f5c;
 }
 
 .look-grid {
@@ -68,13 +68,13 @@
   min-height: 130px;
   padding: 10px 6px;
   font-weight: 800;
-  background: #f6f2ff;
+  background: #faf0de;
   border: 2px solid transparent;
   border-radius: 14px;
 }
 
 .look-option[aria-pressed="true"] {
-  outline: 3px solid #6b4fd8;
+  outline: 3px solid #d18756;
   outline-offset: 2px;
 }
 
@@ -91,7 +91,7 @@
   align-items: center;
   gap: 4px;
   font-size: 12px;
-  color: #8a7fa3;
+  color: #aa8c78;
 }
 
 .look-titles {
@@ -109,12 +109,12 @@
   gap: 6px;
   padding: 8px 12px;
   font-weight: 700;
-  background: #f6f2ff;
+  background: #faf0de;
   border-radius: 999px;
 }
 
 .look-titles label[data-locked="true"] {
-  color: #9a93ad;
+  color: #b29c8e;
 }
 
 .look-titles small {
@@ -138,11 +138,11 @@
   padding: 12px 18px;
   font-weight: 800;
   color: white;
-  background: #6b4fd8;
+  background: #d18756;
   border-radius: 12px;
 }
 
 .look-actions .look-cancel {
-  color: #4f3a86;
-  background: #efe8ff;
+  color: #82593e;
+  background: #f9eed9;
 }

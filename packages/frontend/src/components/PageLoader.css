@@ -6,14 +6,14 @@
   min-height: 100vh;
   padding: 24px;
   text-align: center;
-  color: #281a50;
+  color: #4c2819;
   background:
     radial-gradient(
       circle at 50% 40%,
-      rgb(135 92 255 / 0.16),
+      rgb(224 163 123 / 0.16),
       transparent 26rem
     ),
-    #f5f0ff;
+    #f9f0dd;
 }
 
 .page-loader h1 {
@@ -25,7 +25,7 @@
 .page-loader-notes {
   display: flex;
   gap: 14px;
-  color: #6b4fd8;
+  color: #d18756;
 }
 
 .page-loader-note {

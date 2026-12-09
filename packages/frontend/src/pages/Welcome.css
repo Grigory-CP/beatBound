@@ -4,7 +4,7 @@
   overflow: hidden;
   background:
     radial-gradient(ellipse 80% 60% at 50% 30%, #fff8ea 0%, transparent 70%),
-    linear-gradient(180deg, #fffaf1 0%, #fbf6fb 60%, #f6f1fb 100%);
+    linear-gradient(180deg, #fffaf1 0%, #faf0de 60%, #f9efdb 100%);
 }
 
 .welcome-deco {
@@ -37,7 +37,7 @@
 
 .welcome-note {
   position: absolute;
-  fill: #e5dcf5;
+  fill: #f7eacf;
 }
 
 .welcome-note.is-left {

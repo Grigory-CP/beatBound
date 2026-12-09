@@ -1,6 +1,6 @@
 .quest-page {
   min-height: 100vh;
-  color: #211443;
+  color: #402013;
   background:
     radial-gradient(
       circle at 15% 18%,
@@ -9,111 +9,16 @@
     ),
     radial-gradient(
       circle at 88% 48%,
-      rgb(155 111 255 / 0.3),
+      rgb(228 174 138 / 0.3),
       transparent 28rem
     ),
-    linear-gradient(180deg, #eefaff 0%, #f7f1ff 48%, #eef8ff 100%);
-}
-
-.quest-topbar {
-  position: sticky;
-  z-index: 2;
-  top: 0;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 24px;
-  min-height: 84px;
-  padding: 12px max(24px, calc((100% - 1180px) / 2));
-  background: rgb(255 255 255 / 0.9);
-  border-bottom: 1px solid rgb(84 61 137 / 0.13);
-  backdrop-filter: blur(16px);
-}
-
-.quest-brand,
-.quest-topbar nav a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.quest-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  width: fit-content;
-  font-size: 24px;
-  font-weight: 900;
-  color: #5929d9;
-}
-
-.quest-brand svg {
-  box-sizing: content-box;
-  padding: 9px;
-  color: white;
-  background: #6e3bed;
-  border-radius: 11px;
-}
-
-.quest-topbar nav {
-  display: flex;
-  align-self: stretch;
-  gap: 24px;
-}
-
-.quest-topbar nav a {
-  display: grid;
-  place-items: center;
-  padding-inline: 8px;
-  font-weight: 800;
-  color: #71668f;
-  border-bottom: 3px solid transparent;
-}
-
-.quest-topbar nav a[aria-current="page"] {
-  color: #6230dd;
-  border-bottom-color: #7f4cff;
-}
-
-.quest-level-chip {
-  display: grid;
-  grid-template-columns: auto minmax(70px, 130px) auto;
-  align-items: center;
-  justify-self: end;
-  gap: 9px;
-  font-weight: 800;
-}
-
-.quest-level-chip small {
-  color: #71668f;
-}
-
-.quest-xp-meter {
-  overflow: hidden;
-  height: 9px;
-  background: #e1ddec;
-  border-radius: 999px;
-}
-
-.quest-xp-meter span {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, #6a38eb, #a65cff);
-  border-radius: inherit;
+    linear-gradient(180deg, #eefaff 0%, #f9f0dd 48%, #eef8ff 100%);
 }
 
 .quest-main {
   width: min(1040px, calc(100% - 40px));
   margin-inline: auto;
   padding: 34px 0 72px;
-}
-
-.quest-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-weight: 800;
-  color: #65567e;
-  text-decoration: none;
 }
 
 .quest-heading {
@@ -130,7 +35,7 @@
   font-weight: 900;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #703de5;
+  color: #d5834d;
 }
 
 .quest-heading h1 {
@@ -144,7 +49,7 @@
   display: block;
   margin-top: 16px;
   font-size: 20px;
-  color: #6e6386;
+  color: #8d705c;
 }
 
 .quest-path {
@@ -174,10 +79,10 @@
   font-size: 26px;
   font-weight: 900;
   color: white;
-  background: linear-gradient(145deg, #8a59ff, #5530d2);
+  background: linear-gradient(145deg, #dfa279, #ca7238);
   border: 7px solid white;
   border-radius: 50%;
-  box-shadow: 0 12px 26px rgb(65 35 137 / 0.23);
+  box-shadow: 0 12px 26px rgb(132 77 40 / 0.23);
 }
 
 .quest-connector {
@@ -188,7 +93,7 @@
   width: 7px;
   background: repeating-linear-gradient(
     to bottom,
-    rgb(120 86 202 / 0.45) 0 10px,
+    rgb(196 134 92 / 0.45) 0 10px,
     transparent 10px 19px
   );
 }
@@ -205,9 +110,9 @@
   align-items: center;
   padding: 24px 26px;
   background: rgb(255 255 255 / 0.88);
-  border: 2px solid rgb(108 70 190 / 0.13);
+  border: 2px solid rgb(184 119 76 / 0.13);
   border-radius: 24px;
-  box-shadow: 0 18px 45px rgb(58 37 103 / 0.1);
+  box-shadow: 0 18px 45px rgb(100 64 40 / 0.1);
 }
 
 .quest-card-copy p,
@@ -221,7 +126,7 @@
   font-weight: 900;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: #7040da;
+  color: #d27f48;
 }
 
 .quest-card-copy h2 {
@@ -231,7 +136,7 @@
 
 .quest-card-copy span,
 .quest-best {
-  color: #736888;
+  color: #8e7462;
 }
 
 .quest-card dl {
@@ -251,7 +156,7 @@
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #857b9b;
+  color: #a18775;
 }
 
 .quest-card dd {
@@ -276,13 +181,13 @@
 
 .quest-play {
   color: white;
-  background: linear-gradient(135deg, #713ee9, #9251fa);
-  box-shadow: 0 5px 0 #4e25b1;
+  background: linear-gradient(135deg, #d68651, #dd9a6e);
+  box-shadow: 0 5px 0 #aa5e2c;
 }
 
 .quest-locked-label {
-  color: #7e748f;
-  background: #eeebf3;
+  color: #947e6f;
+  background: #f8ecd5;
 }
 
 .quest-best {
@@ -296,8 +201,8 @@
 }
 
 .quest-path li[data-status="locked"] .quest-node {
-  color: #787188;
-  background: #cac5d4;
+  color: #8d796c;
+  background: #d7cac2;
   box-shadow: none;
 }
 
@@ -312,7 +217,7 @@
   padding: 22px 26px;
   margin: 38px auto 0;
   color: white;
-  background: linear-gradient(135deg, #312064, #6741c4);
+  background: linear-gradient(135deg, #613c23, #bd7748);
   border-radius: 20px;
 }
 
@@ -323,8 +228,8 @@
   min-height: 100vh;
   padding: 24px;
   text-align: center;
-  color: #281a50;
-  background: #f5f0ff;
+  color: #4c2819;
+  background: #f9f0dd;
 }
 
 .quest-state h1,
@@ -335,26 +240,10 @@
 .quest-state a {
   margin-top: 14px;
   font-weight: 800;
-  color: #6332dc;
+  color: #d1783d;
 }
 
 @media (max-width: 760px) {
-  .quest-topbar {
-    grid-template-columns: 1fr auto;
-  }
-
-  .quest-topbar nav {
-    display: none;
-  }
-
-  .quest-level-chip {
-    grid-template-columns: auto 70px;
-  }
-
-  .quest-level-chip small {
-    display: none;
-  }
-
   .quest-path > li {
     grid-template-columns: 52px 1fr;
     gap: 12px;

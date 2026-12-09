@@ -63,7 +63,10 @@ export default function Home() {
 
   if (role === "STUDENT") {
     return segment === "leaderboards" ? (
-      <StudentLeaderboards />
+      <StudentLeaderboards
+        displayName={user.displayName}
+        onLogout={handleLogout}
+      />
     ) : (
       <StudentHome displayName={user.displayName} onLogout={handleLogout} />
     );

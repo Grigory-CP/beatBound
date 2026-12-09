@@ -5,6 +5,7 @@ import App from "./App";
 import "./styles/global.css";
 import "./styles/pixel-theme.css";
 import "./styles/fantasy-theme.css";
+import "./styles/site-theme.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

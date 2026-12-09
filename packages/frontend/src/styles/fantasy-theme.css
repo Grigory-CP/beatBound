@@ -10,7 +10,7 @@
  * Remove its import in main.tsx to go back to the purple Crusenho pack.
  *
  * Headings, buttons and numbers use the BoldPixels font by YukiPixels
- * (CC BY-SA 4.0), self-hosted in src/assets/fonts. Body text stays Outfit.
+ * (CC BY-SA 4.0), self-hosted in src/assets/fonts. Body text is DM Sans.
  */
 
 @font-face {
@@ -25,7 +25,7 @@
 
 :root {
   --fx: 2px;
-  --font-pixel: "BoldPixels", "Outfit", system-ui, sans-serif;
+  --font-pixel: "BoldPixels", "DM Sans", system-ui, sans-serif;
   --wood-ink: #37180f;
   --wood-dark: #5d3a2b;
   --wood: #a35d2f;
@@ -66,7 +66,6 @@
 .tutorial-page .tutorial-check,
 .tutorial-page .tutorial-cards article,
 .student-board-page .student-board-card li,
-.quest-page .quest-level-chip,
 .battle-page .battle-notes li,
 .music-control .music-toggle {
   border-width: calc(var(--fx) * 2) var(--fx) calc(var(--fx) * 5);
@@ -74,11 +73,6 @@
     var(--fx) calc(var(--fx) * 5) / 0 stretch;
   border-radius: 0;
   image-rendering: pixelated;
-}
-
-.quest-page .quest-level-chip {
-  background: none;
-  border-style: solid;
 }
 
 .student-home .sh-move:not(.is-locked):active,
@@ -131,8 +125,6 @@
 .battle-page .battle-result-actions a,
 .level-up-backdrop .level-up-actions a,
 .look-picker .look-actions button,
-.student-home .sh-nav a[aria-current="page"],
-.quest-page .quest-topbar nav a[aria-current="page"],
 .battle-page .battle-target-note,
 .battle-page .battle-notes li[data-current="true"],
 .quest-page .quest-node {
@@ -211,7 +203,6 @@
 .battle-page .battle-health-track,
 .student-home .sh-meter,
 .student-home .sh-real-progress > span,
-.quest-page .quest-xp-meter,
 .battle-page .battle-result-xpbar {
   box-sizing: content-box;
   height: calc(var(--fx) * 6);
@@ -224,7 +215,6 @@
 .battle-page .battle-health-track > span,
 .student-home .sh-meter > span,
 .student-home .sh-real-progress > span > span,
-.quest-page .quest-xp-meter > span,
 .battle-page .battle-result-xpbar > span {
   display: block;
   height: 100%;
@@ -261,10 +251,7 @@
 
 /* ---------- Page chrome ---------- */
 
-.student-home .sh-topbar,
-.quest-page .quest-topbar,
-.battle-page .battle-header,
-.student-board-page > header {
+.battle-page .battle-header {
   background: var(--parchment);
   border-bottom: calc(var(--fx) * 2) solid var(--wood-ink);
   box-shadow: 0 calc(var(--fx) * 3) 0 var(--wood);

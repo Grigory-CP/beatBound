@@ -60,13 +60,6 @@ export default function TeacherPortal({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const initials = displayName
-    .split(/\s+/)
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-
   async function loadDashboard() {
     const response = await apiFetch<{ classrooms: Classroom[] }>(
       "/api/classrooms"
@@ -230,7 +223,7 @@ export default function TeacherPortal({
     <DashboardLayout
       theme="teacher"
       nav={TEACHER_NAV}
-      initials={initials || "T"}
+      displayName={displayName}
       onLogout={onLogout}
     >
       <section className="portal-heading">

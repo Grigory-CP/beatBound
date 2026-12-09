@@ -1,16 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  Check,
-  ChevronLeft,
-  Lock,
-  Music,
-  Sparkles,
-  Swords
-} from "lucide-react";
+import { Check, Lock, Music, Sparkles, Swords } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ApiError, apiFetch } from "../api/client";
 import type { LevelsResponse } from "../game/types";
+import { AppFooter } from "../components/AppHeader";
 import PageLoader from "../components/PageLoader";
+import StudentHeader from "../components/StudentHeader";
 import "./QuestMap.css";
 
 export default function QuestMap() {
@@ -56,43 +51,17 @@ export default function QuestMap() {
     return <PageLoader message="Loading your quest map…" />;
   }
 
-  const xpIntoLevel = data.character.xp % 100;
-
   return (
     <div className="quest-page">
-      <header className="quest-topbar">
-        <Link to="/home" className="quest-brand">
-          <Music size={23} aria-hidden="true" />
-          beatBound
-        </Link>
-        <nav aria-label="Student">
-          <Link to="/home">Dashboard</Link>
-          <Link to="/quests" aria-current="page">
-            Quests
-          </Link>
-          <Link to="/home/leaderboards">Leaderboards</Link>
-        </nav>
-        <div className="quest-level-chip">
-          <span>Level {data.character.level}</span>
-          <span
-            className="quest-xp-meter"
-            role="progressbar"
-            aria-label="XP toward next level"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={xpIntoLevel}
-          >
-            <span style={{ width: `${xpIntoLevel}%` }} />
-          </span>
-          <small>{data.character.xp} XP</small>
-        </div>
-      </header>
+      <StudentHeader
+        character={{
+          level: data.character.level,
+          xp: data.character.xp,
+          avatar: data.character.avatar
+        }}
+      />
 
       <main className="quest-main">
-        <Link to="/home" className="quest-back">
-          <ChevronLeft size={18} aria-hidden="true" />
-          Dashboard
-        </Link>
         <section className="quest-heading" aria-labelledby="quest-title">
           <p>
             <Sparkles size={18} aria-hidden="true" /> Your musical journey
@@ -175,6 +144,7 @@ export default function QuestMap() {
           <span>{data.character.xp} total XP</span>
         </section>
       </main>
+      <AppFooter />
     </div>
   );
 }

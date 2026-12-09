@@ -108,6 +108,10 @@ describe("Battle arena", () => {
         body: {
           character: { level: 1, xp: 0, avatar: "coral", title: "newcomer" }
         }
+      },
+      "GET /api/auth/me": {
+        status: 200,
+        body: { user: { id: "u1", role: "STUDENT", displayName: "Nova K." } }
       }
     });
     const user = userEvent.setup();
@@ -130,8 +134,16 @@ describe("Battle arena", () => {
       "GET /api/characters/me",
       "GET /api/levels/2",
       "GET /api/battles/current",
+      "GET /api/auth/me",
       "POST /api/battles"
     ]);
+    // The shared top bar shows the student's tabs and level.
+    expect(
+      screen.getByRole("navigation", { name: "Student" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Account menu for Nova K." })
+    ).toBeInTheDocument();
   });
 
   it("restores a paused battle with its round and health, then resumes it", async () => {
@@ -342,9 +354,13 @@ describe("Battle arena", () => {
 
   it("plays the finishing blow, then shows the summary, XP and level-up", async () => {
     const lastRound = { ...pitchBattle, turns: 5, enemy_health: 8 };
-    stubApi({
+    const fetchMock = stubApi({
       "GET /api/levels/1": { status: 200, body: pitchLevel },
       "GET /api/battles/current": { status: 200, body: { battle: lastRound } },
+      "POST /api/battles": {
+        status: 201,
+        body: { battle: { ...pitchBattle, battle_id: 8, level_number: 2 } }
+      },
       "POST /api/battles/7/turns": {
         status: 200,
         body: {
@@ -399,15 +415,22 @@ describe("Battle arena", () => {
       )
     ).toBeInTheDocument();
     expect(screen.getByText("+100 XP")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Next world/ })).toHaveAttribute(
-      "href",
-      "/battle/2"
-    );
+    expect(
+      screen.getByRole("button", { name: /Next world/ })
+    ).toBeInTheDocument();
 
     const levelUp = screen.getByRole("dialog", { name: "You reached level 2" });
     expect(levelUp).toHaveTextContent("Frog Knight");
     expect(levelUp).toHaveTextContent("Note Finder");
     await user.click(screen.getByRole("button", { name: "Keep playing" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    // "Next world" starts the World 2 battle right away.
+    await user.click(screen.getByRole("button", { name: /Next world/ }));
+    const start = fetchMock.mock.calls.find(
+      ([input, init]) =>
+        String(input) === "/api/battles" && init?.method === "POST"
+    );
+    expect(JSON.parse(String(start?.[1]?.body))).toEqual({ levelNumber: 2 });
   });
 });

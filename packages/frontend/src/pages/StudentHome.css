@@ -1,8 +1,8 @@
 /* Student dashboard, matching the student Figma design. */
 
 .student-home {
-  --sh-page: #f8f7fb;
-  --sh-line: #ebe8f1;
+  --sh-page: #faf0de;
+  --sh-line: #f8ebd2;
   --sh-yellow: #fcf2c6;
   --sh-yellow-edge: #f0dc8a;
   --sh-cyan: #e1f4f6;
@@ -20,9 +20,7 @@
   background: var(--sh-page);
 }
 
-.sh-topbar-inner,
-.sh-main,
-.sh-footer-inner {
+.sh-main {
   width: 100%;
   max-width: 1720px;
   margin: 0 auto;
@@ -30,78 +28,6 @@
 }
 
 /* Top bar */
-
-.sh-topbar {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  background: rgba(255 255 255 / 0.92);
-  border-bottom: 1px solid var(--sh-line);
-  backdrop-filter: blur(8px);
-}
-
-.sh-topbar-inner {
-  display: flex;
-  align-items: center;
-  gap: clamp(16px, 4vw, 64px);
-  min-height: 76px;
-}
-
-.sh-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-
-.sh-brand-tile {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  color: white;
-  background: var(--brand);
-  border-radius: 12px;
-}
-
-.sh-nav {
-  display: flex;
-  align-self: stretch;
-  gap: 8px;
-}
-
-.sh-nav a,
-.sh-nav button {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 14px;
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--ink-soft);
-  text-decoration: none;
-  border-bottom: 3px solid transparent;
-  margin-bottom: -1px;
-}
-
-.sh-nav a[aria-current="page"] {
-  color: var(--ink);
-  border-bottom-color: var(--brand);
-}
-
-.sh-nav button:hover {
-  color: var(--ink);
-}
-
-.sh-topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-left: auto;
-}
 
 .sh-streak {
   display: inline-flex;
@@ -117,58 +43,6 @@
 
 .sh-streak svg {
   color: #e39b13;
-}
-
-.sh-account {
-  position: relative;
-}
-
-.sh-avatar {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  font-weight: 700;
-  color: var(--brand);
-  background: var(--tile-bg);
-  border: 2px solid white;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px var(--sh-line);
-}
-
-.sh-account-menu {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 10px);
-  min-width: 200px;
-  padding: 8px;
-  background: white;
-  border: 1px solid var(--sh-line);
-  border-radius: 14px;
-  box-shadow: 0 16px 40px -20px rgb(31 26 46 / 0.35);
-}
-
-.sh-account-menu p {
-  margin: 0;
-  padding: 8px 10px 10px;
-  font-weight: 700;
-  border-bottom: 1px solid var(--sh-line);
-}
-
-.sh-account-menu button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  margin-top: 6px;
-  padding: 10px;
-  font-weight: 700;
-  color: var(--accent);
-  border-radius: 10px;
-}
-
-.sh-account-menu button:hover {
-  background: var(--tile-bg);
 }
 
 /* Shared bits */
@@ -246,7 +120,7 @@
   gap: 32px;
   overflow: hidden;
   padding: clamp(28px, 4vw, 52px);
-  background: linear-gradient(100deg, #fbefbb 0%, #fbf2cd 55%, #efe5fb 100%);
+  background: linear-gradient(100deg, #fbefbb 0%, #fbf2cd 55%, #f8edd6 100%);
   border: 1px solid var(--sh-yellow-edge);
   border-radius: 28px;
 }
@@ -520,7 +394,7 @@
 .sh-real-progress > span > span {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--brand), #a85cff);
+  background: linear-gradient(90deg, var(--brand), #e0a37b);
   border-radius: inherit;
 }
 
@@ -624,7 +498,7 @@
 }
 
 .sh-week li[data-played="false"] .sh-week-bar {
-  background: #efedf3;
+  background: #f8edd6;
 }
 
 .sh-week-label {
@@ -691,37 +565,6 @@
 
 /* Footer */
 
-.sh-footer {
-  background: white;
-  border-top: 1px solid var(--sh-line);
-}
-
-.sh-footer-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding-block: 28px;
-}
-
-.sh-footer p {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 16px;
-  margin: 0;
-}
-
-.sh-footer strong {
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 800;
-}
-
-.sh-footer span {
-  color: var(--ink-soft);
-}
-
 /* Smaller screens */
 
 /* The decorative note only fits beside the headline on wide screens. */
@@ -750,24 +593,11 @@
   .sh-panels {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .sh-nav {
-    display: none;
-  }
 }
 
 @media (max-width: 560px) {
   .sh-moves {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .sh-brand {
-    font-size: 22px;
-  }
-
-  .sh-brand-tile {
-    width: 38px;
-    height: 38px;
   }
 
   .sh-streak {
@@ -784,11 +614,6 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-  }
-
-  .sh-avatar {
-    width: 40px;
-    height: 40px;
   }
 
   .sh-goal-value {
@@ -814,11 +639,6 @@
   }
 
   .sh-section-head {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .sh-footer-inner {
     flex-direction: column;
     align-items: flex-start;
   }
@@ -860,7 +680,7 @@
 
 .sh-move.sh-move-skeleton {
   --card: #ffffff;
-  --edge: #ece9f2;
+  --edge: #f8ecd3;
 }
 
 .sh-change-look {
@@ -869,8 +689,8 @@
   padding: 6px 12px;
   font-size: 14px;
   font-weight: 800;
-  color: #4f3a86;
-  background: #efe8ff;
+  color: #82593e;
+  background: #f9eed9;
   border-radius: 10px;
 }
 
