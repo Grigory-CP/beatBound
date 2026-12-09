@@ -520,3 +520,35 @@
     flex-direction: column;
   }
 }
+
+.battle-notes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 0;
+  margin: 10px 0 20px;
+  list-style: none;
+}
+
+.battle-notes li {
+  display: grid;
+  place-items: center;
+  min-width: 64px;
+  height: 64px;
+  padding: 0 8px;
+  font-size: 22px;
+  font-weight: 900;
+  color: #4f3a86;
+  background: #efe8ff;
+  border-radius: 18px;
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease;
+}
+
+.battle-notes li[data-current="true"] {
+  color: white;
+  background: linear-gradient(145deg, #8253f1, #542cc4);
+  transform: scale(1.12);
+}

@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { capturePitch, openMicrophone } from "../audio/microphone";
-import { playNote } from "../audio/tones";
+import { playNote, playNotes } from "../audio/tones";
 import { requestsSent, stubApi } from "../test/fakeApi";
 import BattleArena from "./BattleArena";
 
@@ -14,6 +14,8 @@ vi.mock("../audio/tones", () => ({
   playNote: vi.fn(() => 10),
   audioContext: vi.fn(),
   heardAt: vi.fn(() => 0),
+  playClick: vi.fn(),
+  playNotes: vi.fn(() => 10),
   scheduleClick: vi.fn(),
   stopClicks: vi.fn()
 }));
@@ -210,7 +212,7 @@ describe("Battle arena", () => {
     expect(playNote).toHaveBeenCalledWith("C4", 1500);
 
     vi.mocked(capturePitch).mockResolvedValueOnce({
-      verdict: { status: "silent" },
+      verdicts: [{ status: "silent" }],
       noisy: true
     });
     const check = screen.getByRole("button", { name: "Check my note" });
@@ -223,7 +225,7 @@ describe("Battle arena", () => {
 
     // C5 is the right note one octave up, which counts.
     vi.mocked(capturePitch).mockResolvedValueOnce({
-      verdict: { status: "heard", frequency: 523.25, voicedMs: 2000 },
+      verdicts: [{ status: "heard", frequency: 523.25, voicedMs: 2000 }],
       noisy: false
     });
     await user.click(screen.getByRole("button", { name: "Check my note" }));
@@ -242,9 +244,83 @@ describe("Battle arena", () => {
       expect.anything(),
       expect.objectContaining({
         countdownSeconds: 3,
-        listenMs: 3000,
+        segmentsMs: [3000],
         minVoicedMs: 800
       })
+    );
+  });
+
+  it("plays a note sequence and grades each note in order", async () => {
+    const sequenceLevel = {
+      ...pitchLevel,
+      level_number: 3,
+      is_boss: true,
+      round_count: 10,
+      config: {
+        target_notes: ["C4", "E4"],
+        tolerance_cents: 40,
+        hold_time_ms: 500,
+        sequence_length: 2
+      }
+    };
+    const sequenceBattle = { ...pitchBattle, level_number: 3, round_limit: 10 };
+    const fetchMock = stubApi({
+      "GET /api/levels/3": { status: 200, body: sequenceLevel },
+      "GET /api/battles/current": {
+        status: 200,
+        body: { battle: sequenceBattle }
+      },
+      "POST /api/battles/7/turns": {
+        status: 200,
+        body: {
+          battle: { ...sequenceBattle, turns: 1 },
+          turn: { player_damage: 0, enemy_damage: 5 },
+          outcome: "ONGOING",
+          level_result: null
+        }
+      }
+    });
+    vi.mocked(openMicrophone).mockResolvedValue({
+      read: vi.fn(),
+      close: vi.fn(async () => {})
+    });
+    const user = userEvent.setup();
+    renderBattle(3);
+
+    const notes = await screen.findByRole("list", { name: "Notes to sing" });
+    const shown = Array.from(notes.querySelectorAll("li")).map(
+      (item) => item.textContent
+    );
+    expect([...shown].sort()).toEqual(["C4", "E4"]);
+
+    await user.click(screen.getByRole("button", { name: "Hear the notes" }));
+    expect(playNotes).toHaveBeenCalledWith(shown, 700);
+
+    // First note sung on pitch (any octave), second note missed.
+    const first = shown[0] === "C4" ? 261.63 : 329.63;
+    vi.mocked(capturePitch).mockResolvedValueOnce({
+      verdicts: [
+        { status: "heard", frequency: first * 2, voicedMs: 900 },
+        { status: "silent" }
+      ],
+      noisy: false
+    });
+    const sing = screen.getByRole("button", { name: "Sing the notes" });
+    await waitFor(() => expect(sing).toBeEnabled());
+    await user.click(sing);
+
+    expect(
+      await screen.findByText(`${shown[0]} on pitch · ${shown[1]} missed`)
+    ).toBeInTheDocument();
+    const turnCall = fetchMock.mock.calls.find(
+      ([input]) => String(input) === "/api/battles/7/turns"
+    );
+    const sent = JSON.parse(String(turnCall?.[1]?.body)).accuracy;
+    expect(sent).toBeGreaterThan(49);
+    expect(sent).toBeLessThan(51);
+    expect(capturePitch).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ segmentsMs: [1500, 1500], minVoicedMs: 500 })
     );
   });
 });

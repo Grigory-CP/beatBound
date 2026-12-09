@@ -16,10 +16,31 @@ export function audioContext(): AudioContext {
 
 /** Play a reference note such as "C4". Returns how long it lasts, in ms. */
 export function playNote(note: string, durationMs = 1500): number {
-  const midi = noteToMidi(note);
-  if (midi === null) return 0;
+  return playNotes([note], durationMs, 0);
+}
+
+/**
+ * Play notes one after another (a sequence for the student to sing back).
+ * Returns the total time in ms.
+ */
+export function playNotes(notes: string[], noteMs = 700, gapMs = 120): number {
   const context = audioContext();
-  const start = context.currentTime + 0.03;
+  let time = context.currentTime + 0.03;
+  for (const note of notes) {
+    scheduleNote(context, note, time, noteMs);
+    time += (noteMs + gapMs) / 1000;
+  }
+  return notes.length * (noteMs + gapMs) - gapMs + 30;
+}
+
+function scheduleNote(
+  context: AudioContext,
+  note: string,
+  start: number,
+  durationMs: number
+) {
+  const midi = noteToMidi(note);
+  if (midi === null) return;
   const end = start + durationMs / 1000;
 
   const oscillator = context.createOscillator();
@@ -28,12 +49,11 @@ export function playNote(note: string, durationMs = 1500): number {
   const gain = context.createGain();
   gain.gain.setValueAtTime(0, start);
   gain.gain.linearRampToValueAtTime(0.4, start + 0.04);
-  gain.gain.setValueAtTime(0.4, end - 0.3);
+  gain.gain.setValueAtTime(0.4, Math.max(start + 0.05, end - 0.3));
   gain.gain.exponentialRampToValueAtTime(0.001, end);
   oscillator.connect(gain).connect(context.destination);
   oscillator.start(start);
   oscillator.stop(end + 0.05);
-  return durationMs + 30;
 }
 
 export type ClickKind = "accent" | "beat" | "cue";
@@ -79,6 +99,12 @@ export function heardAt(context: AudioContext, audioTime: number): number {
   return (
     performance.now() + (audioTime - context.currentTime) * 1000 + latencyMs
   );
+}
+
+/** Play one click now (countdown ticks and "sing now" cues). */
+export function playClick(kind: ClickKind = "beat") {
+  const context = audioContext();
+  scheduleClick(context, context.currentTime + 0.01, kind);
 }
 
 /** Stop scheduled clicks early (pause, leaving the page). */

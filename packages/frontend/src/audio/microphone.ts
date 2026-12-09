@@ -133,16 +133,23 @@ export interface CaptureOptions {
   countdownSeconds: number;
   /** Room noise is sampled during the start of the countdown. */
   calibrateMs: number;
-  listenMs: number;
-  /** The note must be held this long (the quest's hold_time_ms). */
+  /**
+   * One listening window per note: [3000] for a single held note, or one
+   * window per note of a sequence, sung back to back.
+   */
+  segmentsMs: number[];
+  /** Each note must be held this long (the quest's hold_time_ms). */
   minVoicedMs: number;
   onCountdown(secondsLeft: number): void;
+  /** Called when each note's window starts (cue the singer here). */
+  onSegment(index: number): void;
   onListen(progress: number, reading: FrameReading, gate: number): void;
   isCancelled(): boolean;
 }
 
 export interface CaptureResult {
-  verdict: PitchVerdict;
+  /** One verdict per segment, in order. */
+  verdicts: PitchVerdict[];
   noisy: boolean;
 }
 
@@ -156,7 +163,10 @@ export class CaptureCancelled extends Error {
 const wait = (ms: number) =>
   new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
-/** Countdown (measuring the room), then listen and grade one sung note. */
+/**
+ * Countdown (measuring the room), then listen to each note window in turn
+ * and grade every window on its own.
+ */
 export async function capturePitch(
   session: MicrophoneSession,
   options: CaptureOptions
@@ -181,21 +191,35 @@ export async function capturePitch(
 
   const roomRms = roomLevels.length ? median(roomLevels) : 0;
   const gate = noiseGate(roomRms);
-  const readings: FrameReading[] = [];
+  const totalMs = options.segmentsMs.reduce((sum, ms) => sum + ms, 0);
+  const segments: FrameReading[][] = options.segmentsMs.map(() => []);
+  let segment = -1;
   start = performance.now();
 
   for (;;) {
     if (options.isCancelled()) throw new CaptureCancelled();
     const elapsed = performance.now() - start;
-    if (elapsed >= options.listenMs) break;
+    if (elapsed >= totalMs) break;
+    let index = 0;
+    let boundary = options.segmentsMs[0];
+    while (elapsed >= boundary && index < segments.length - 1) {
+      index += 1;
+      boundary += options.segmentsMs[index];
+    }
+    if (index !== segment) {
+      segment = index;
+      options.onSegment(index);
+    }
     const reading = session.read();
-    readings.push(reading);
-    options.onListen(elapsed / options.listenMs, reading, gate);
+    segments[index].push(reading);
+    options.onListen(elapsed / totalMs, reading, gate);
     await wait(FRAME_MS);
   }
 
   return {
-    verdict: summarizePitch(readings, gate, options.minVoicedMs),
+    verdicts: segments.map((readings) =>
+      summarizePitch(readings, gate, options.minVoicedMs)
+    ),
     noisy: roomRms >= NOISY_ROOM_RMS
   };
 }
