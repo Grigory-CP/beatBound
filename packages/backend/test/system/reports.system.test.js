@@ -175,6 +175,7 @@ describe("progress reports", () => {
       return {
         user_id: KAI_ID,
         user: { display_name: "Kai" },
+        character: { level: 3, xp: 250 },
         classroom: { teacher_id: teacherId }
       };
     }
@@ -195,7 +196,9 @@ describe("progress reports", () => {
       expect(res.status).toBe(200);
       expect(res.body.student).toEqual({
         user_id: KAI_ID,
-        display_name: "Kai"
+        display_name: "Kai",
+        level: 3,
+        xp: 250
       });
       expect(res.body.report).toEqual(REPORT);
       expect(res.body.levels).toHaveLength(4);

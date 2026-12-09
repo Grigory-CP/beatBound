@@ -1,72 +1,81 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
-  ChartNoAxesColumn,
+  CheckCircle2,
   ChevronRight,
-  Flame,
   Lock,
   LogOut,
   Music,
   Play,
-  Star,
   Target,
   Trophy
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { apiFetch } from "../api/client";
 import Mascot from "../components/Mascot";
 import NoteGlyph from "../components/NoteGlyph";
-import {
-  PREVIEW_DASHBOARD,
-  type DashboardData,
-  type DashboardDay,
-  type DashboardMove,
-  type DashboardWin,
-  type MoveKind
-} from "../student/dashboardPreview";
+import type { LevelsResponse, QuestLevel } from "../game/types";
+import type { StudentReportResponse } from "../portals/types";
 import "./StudentHome.css";
-
-// Student dashboard, matching the student Figma design. Only the student's
-// name and logging out are connected so far; everything else comes from
-// `data` (sample data by default; see student/dashboardPreview.ts).
-
-const MOVE_LOOK: Record<MoveKind, { eyebrow: string; icon: ReactNode }> = {
-  next: { eyebrow: "Next up", icon: <Music size={24} /> },
-  practice: { eyebrow: "Practice", icon: <Target size={24} /> },
-  challenge: { eyebrow: "Challenge", icon: <Star size={24} /> },
-  review: { eyebrow: "Review", icon: <ChartNoAxesColumn size={24} /> }
-};
-
-function ordinal(n: number) {
-  const suffix =
-    n % 100 >= 11 && n % 100 <= 13
-      ? "th"
-      : (({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ??
-        "th");
-  return `${n}${suffix}`;
-}
 
 interface StudentHomeProps {
   displayName: string;
   onLogout: () => void;
-  data?: DashboardData;
-  today?: Date;
+}
+
+interface ClassroomMine {
+  classroom: {
+    class_id: number;
+    name: string;
+    teacher_name: string;
+    parent_link_code: string;
+  };
 }
 
 export default function StudentHome({
   displayName,
-  onLogout,
-  data = PREVIEW_DASHBOARD,
-  today = new Date()
+  onLogout
 }: StudentHomeProps) {
   const firstName = displayName.trim().split(/\s+/)[0] || displayName;
-  const weekday = today.toLocaleDateString("en-US", { weekday: "long" });
+  const [levels, setLevels] = useState<LevelsResponse | null>(null);
+  const [report, setReport] = useState<StudentReportResponse | null>(null);
+  const [classroom, setClassroom] = useState<ClassroomMine["classroom"] | null>(
+    null
+  );
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      apiFetch<LevelsResponse>("/api/levels"),
+      apiFetch<StudentReportResponse>("/api/reports/me"),
+      apiFetch<ClassroomMine>("/api/classrooms/mine")
+    ])
+      .then(([levelResponse, reportResponse, classroomResponse]) => {
+        if (!active) return;
+        setLevels(levelResponse);
+        setReport(reportResponse);
+        setClassroom(classroomResponse.classroom);
+      })
+      .catch(() => {
+        if (active) setError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const completed =
+    levels?.levels.filter((level) => level.completed).length ?? 0;
+  const nextQuest = levels?.levels.find(
+    (level) => level.unlocked && !level.completed
+  );
 
   return (
     <div className="student-home theme-student">
       <TopBar
         displayName={displayName}
         initial={firstName.charAt(0).toUpperCase()}
-        streakDays={data.streakDays}
         onLogout={onLogout}
       />
 
@@ -74,43 +83,104 @@ export default function StudentHome({
         <section className="sh-hero" aria-labelledby="sh-hero-title">
           <div className="sh-hero-text">
             <p className="sh-eyebrow sh-eyebrow-brand">
-              {weekday} · Your {ordinal(data.streakDays)} day in a row
+              {levels
+                ? `Level ${levels.character.level} · ${levels.character.xp} XP`
+                : "Your musical adventure"}
             </p>
             <h1 id="sh-hero-title">Let&rsquo;s make music, {firstName}!</h1>
             <p className="sh-hero-sub">
-              Keep your streak alive with today&rsquo;s{" "}
-              {data.dailyGoal.goalMinutes}-minute session.
+              Clear quests with 70% accuracy to earn XP and unlock the next
+              world.
             </p>
             <Link to="/quests" className="sh-button-primary">
               <Play size={18} aria-hidden="true" />
-              Open quest map
+              {nextQuest ? `Play ${nextQuest.title}` : "Open quest map"}
             </Link>
           </div>
           <NoteGlyph className="sh-hero-note" />
-          <DailyGoal {...data.dailyGoal} />
+          <CharacterProgress levels={levels} />
         </section>
+
+        {error && (
+          <p className="sh-data-error">
+            Your latest progress could not be loaded. Try refreshing the page.
+          </p>
+        )}
 
         <section className="sh-adventure" aria-labelledby="sh-moves-title">
           <div className="sh-section-head">
             <div>
               <p className="sh-eyebrow">Your adventure</p>
-              <h2 id="sh-moves-title">Pick your next move</h2>
+              <h2 id="sh-moves-title">Quest worlds</h2>
             </div>
-            <button type="button" className="sh-link">
-              View progress
+            <Link to="/quests" className="sh-link">
+              View quest map
               <ArrowRight size={18} aria-hidden="true" />
-            </button>
+            </Link>
           </div>
-          <ul className="sh-moves">
-            {data.moves.map((move) => (
-              <MoveCard key={move.id} move={move} />
-            ))}
-          </ul>
+          {levels ? (
+            <ul className="sh-moves">
+              {levels.levels.slice(0, 4).map((level) => (
+                <QuestCard key={level.challenge_id} level={level} />
+              ))}
+            </ul>
+          ) : (
+            <p className="sh-loading">Loading quests…</p>
+          )}
         </section>
 
         <div className="sh-panels">
-          <WeeklyRhythm week={data.week} goals={data.weeklyGoals} />
-          <LatestWins wins={data.wins} />
+          <section className="sh-panel" aria-labelledby="sh-progress-title">
+            <div className="sh-panel-head">
+              <h2 id="sh-progress-title">Quest progress</h2>
+              <span className="sh-panel-meta">{completed} of 6 cleared</span>
+            </div>
+            <div className="sh-real-progress">
+              <span
+                role="progressbar"
+                aria-label="Worlds cleared"
+                aria-valuemin={0}
+                aria-valuemax={6}
+                aria-valuenow={completed}
+              >
+                <span style={{ width: `${(completed / 6) * 100}%` }} />
+              </span>
+              <dl>
+                <div>
+                  <dt>Average accuracy</dt>
+                  <dd>{Math.round(report?.report.average_accuracy ?? 0)}%</dd>
+                </div>
+                <div>
+                  <dt>Battles won</dt>
+                  <dd>{report?.report.battles_won ?? 0}</dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+
+          <section className="sh-panel" aria-labelledby="sh-class-title">
+            <div className="sh-panel-head">
+              <h2 id="sh-class-title">Your classroom</h2>
+              <Link to="/home/leaderboards" className="sh-link">
+                Leaderboard
+              </Link>
+            </div>
+            <div className="sh-classroom-card">
+              <span aria-hidden="true">
+                <Trophy size={28} />
+              </span>
+              <div>
+                <strong>{classroom?.name ?? "Loading classroom…"}</strong>
+                {classroom && <small>Teacher: {classroom.teacher_name}</small>}
+                {classroom && (
+                  <small>Parent code: {classroom.parent_link_code}</small>
+                )}
+              </div>
+              <Link to="/home/leaderboards">
+                View ranks <ChevronRight size={18} aria-hidden="true" />
+              </Link>
+            </div>
+          </section>
         </div>
       </main>
 
@@ -125,7 +195,7 @@ export default function StudentHome({
             className="sh-button-outline"
             onClick={onLogout}
           >
-            Switch role
+            Log out
           </button>
         </div>
       </footer>
@@ -136,18 +206,15 @@ export default function StudentHome({
 function TopBar({
   displayName,
   initial,
-  streakDays,
   onLogout
 }: {
   displayName: string;
   initial: string;
-  streakDays: number;
   onLogout: () => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // Close the account menu on Escape or a click outside it.
   useEffect(() => {
     if (!menuOpen) return;
     function onKey(event: KeyboardEvent) {
@@ -173,20 +240,14 @@ function TopBar({
           </span>
           beatBound
         </span>
-
         <nav className="sh-nav" aria-label="Student">
           <Link to="/home" aria-current="page">
             Dashboard
           </Link>
           <Link to="/quests">Quests</Link>
+          <Link to="/home/leaderboards">Leaderboards</Link>
         </nav>
-
         <div className="sh-topbar-right">
-          <span className="sh-streak">
-            <Flame size={18} aria-hidden="true" />
-            {streakDays}
-            <span className="sh-streak-text"> day streak</span>
-          </span>
           <div className="sh-account" ref={menuRef}>
             <button
               type="button"
@@ -214,146 +275,92 @@ function TopBar({
   );
 }
 
-function DailyGoal({
-  doneMinutes,
-  goalMinutes
-}: {
-  doneMinutes: number;
-  goalMinutes: number;
-}) {
-  const share = Math.min(1, doneMinutes / goalMinutes);
+function CharacterProgress({ levels }: { levels: LevelsResponse | null }) {
+  const xp = levels?.character.xp ?? 0;
+  const xpIntoLevel = xp % 100;
   return (
     <div className="sh-goal">
       <div className="sh-goal-mascot">
         <Mascot />
       </div>
       <div className="sh-goal-text">
-        <p className="sh-goal-label">Your daily goal</p>
+        <p className="sh-goal-label">Character progress</p>
         <p className="sh-goal-value">
-          {doneMinutes} / {goalMinutes} min
+          Level {levels?.character.level ?? 1} · {xp} XP
         </p>
         <span
           className="sh-meter"
           role="progressbar"
-          aria-label="Daily goal"
+          aria-label="XP toward next level"
           aria-valuemin={0}
-          aria-valuemax={goalMinutes}
-          aria-valuenow={doneMinutes}
+          aria-valuemax={100}
+          aria-valuenow={xpIntoLevel}
         >
-          <span style={{ width: `${share * 100}%` }} />
+          <span style={{ width: `${xpIntoLevel}%` }} />
         </span>
       </div>
     </div>
   );
 }
 
-function MoveCard({ move }: { move: DashboardMove }) {
-  const look = MOVE_LOOK[move.kind];
+function QuestCard({ level }: { level: QuestLevel }) {
+  const icon = level.completed ? (
+    <CheckCircle2 size={24} />
+  ) : level.unlocked ? (
+    level.type === "PITCH" ? (
+      <Music size={24} />
+    ) : (
+      <Target size={24} />
+    )
+  ) : (
+    <Lock size={22} />
+  );
+
+  const content = (
+    <>
+      <span className="sh-move-icon" aria-hidden="true">
+        {icon}
+      </span>
+      <span className="sh-move-eyebrow">
+        {level.completed
+          ? "Cleared"
+          : level.is_boss
+            ? "Boss"
+            : `World ${level.level_number}`}
+      </span>
+      <span className="sh-move-title">{level.title}</span>
+      <span className="sh-move-sub">{level.description}</span>
+      <span className="sh-move-foot">
+        {level.unlocked ? (
+          <>
+            {level.round_count} rounds
+            <ChevronRight size={20} aria-hidden="true" />
+          </>
+        ) : (
+          <>
+            Reach level {level.unlock_level}
+            <Lock size={18} aria-hidden="true" />
+          </>
+        )}
+      </span>
+    </>
+  );
+
   return (
     <li>
-      <button
-        type="button"
-        className="sh-move"
-        data-kind={move.kind}
-        disabled={move.locked}
-      >
-        <span className="sh-move-icon" aria-hidden="true">
-          {look.icon}
-        </span>
-        <span className="sh-move-eyebrow">{look.eyebrow}</span>
-        <span className="sh-move-title">{move.title}</span>
-        <span className="sh-move-sub">{move.subtitle}</span>
-        <span className="sh-move-foot">
-          {move.locked ? (
-            <>
-              Locked
-              <Lock size={18} aria-hidden="true" />
-            </>
-          ) : (
-            <>
-              {move.minutes} min
-              <ChevronRight size={20} aria-hidden="true" />
-            </>
-          )}
-        </span>
-      </button>
+      {level.unlocked ? (
+        <Link
+          to={`/battle/${level.level_number}`}
+          className="sh-move"
+          data-kind={level.type === "PITCH" ? "next" : "practice"}
+        >
+          {content}
+        </Link>
+      ) : (
+        <div className="sh-move is-locked" data-kind="review">
+          {content}
+        </div>
+      )}
     </li>
-  );
-}
-
-function WeeklyRhythm({
-  week,
-  goals
-}: {
-  week: DashboardDay[];
-  goals: { done: number; total: number };
-}) {
-  const most = Math.max(1, ...week.map((day) => day.minutes));
-  return (
-    <section className="sh-panel" aria-labelledby="sh-week-title">
-      <div className="sh-panel-head">
-        <h2 id="sh-week-title">Weekly rhythm</h2>
-        <span className="sh-panel-meta">
-          {goals.done} of {goals.total} goals
-        </span>
-      </div>
-      <ol className="sh-week">
-        {week.map((day) => (
-          <li key={day.name} data-played={day.played}>
-            <span
-              className="sh-week-bar"
-              style={{
-                height: day.played
-                  ? `${20 + (day.minutes / most) * 60}%`
-                  : "45%"
-              }}
-              aria-hidden="true"
-            />
-            <span className="sh-week-label" aria-hidden="true">
-              {day.label}
-            </span>
-            <span className="visually-hidden">
-              {day.name}:{" "}
-              {day.played ? `${day.minutes} minutes` : "not played yet"}
-            </span>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
-function LatestWins({ wins }: { wins: DashboardWin[] }) {
-  return (
-    <section className="sh-panel" aria-labelledby="sh-wins-title">
-      <div className="sh-panel-head">
-        <h2 id="sh-wins-title">Latest wins</h2>
-        <button type="button" className="sh-link">
-          See all
-        </button>
-      </div>
-      <ul className="sh-wins">
-        {wins.map((win) => (
-          <li key={win.id}>
-            <span
-              className="sh-win-icon"
-              data-kind={win.kind}
-              aria-hidden="true"
-            >
-              {win.kind === "trophy" ? (
-                <Trophy size={22} />
-              ) : (
-                <Star size={22} />
-              )}
-            </span>
-            <span className="sh-win-text">
-              <strong>{win.title}</strong>
-              <span>{win.detail}</span>
-            </span>
-            <span className="sh-win-reward">{win.reward}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

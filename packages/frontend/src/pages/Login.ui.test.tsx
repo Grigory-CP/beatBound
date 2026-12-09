@@ -44,6 +44,38 @@ describe("Logging in", () => {
             }
           ]
         }
+      },
+      "GET /api/reports/classrooms/1": {
+        status: 200,
+        body: {
+          classroom: { class_id: 1, name: "Room 101" },
+          report: {
+            average_score: 800,
+            average_accuracy: 84,
+            total_battles_won: 12,
+            updated_at: null
+          },
+          student_count: 10,
+          students: []
+        }
+      },
+      "GET /api/reports/classrooms/2": {
+        status: 200,
+        body: {
+          classroom: { class_id: 2, name: "Choir" },
+          report: {
+            average_score: 600,
+            average_accuracy: 76,
+            total_battles_won: 8,
+            updated_at: null
+          },
+          student_count: 8,
+          students: []
+        }
+      },
+      "GET /api/leaderboards/global": {
+        status: 200,
+        body: { leaderboard: [] }
       }
     });
     const user = openApp("/login/teacher");
@@ -52,14 +84,14 @@ describe("Logging in", () => {
     await user.type(screen.getByLabelText("Password"), "SchoolTest123!");
     await user.click(screen.getByRole("button", { name: "Log in" }));
 
-    expect(await screen.findByText("Hi, Ms. Samira")).toBeInTheDocument();
+    expect(await screen.findByText("Welcome, Ms. Samira")).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Your classrooms" })
+      await screen.findByRole("heading", { name: "Your classrooms" })
     ).toBeInTheDocument();
     expect(await screen.findByText("Room 101")).toBeInTheDocument();
-    expect(screen.getByText("Code: K7MP2Q · Active")).toBeInTheDocument();
+    expect(screen.getByText("K7MP2Q")).toBeInTheDocument();
     expect(screen.getByText("Choir")).toBeInTheDocument();
-    expect(screen.getByText("Code: R4TWX9 · Inactive")).toBeInTheDocument();
+    expect(screen.getByText("R4TWX9")).toBeInTheDocument();
     // A teacher sees no student content.
     expect(
       screen.queryByRole("heading", { name: "Level progress" })
@@ -68,7 +100,10 @@ describe("Logging in", () => {
     expect(requestsSent(fetchMock)).toEqual([
       "POST /api/auth/login",
       "GET /api/auth/me",
-      "GET /api/classrooms"
+      "GET /api/classrooms",
+      "GET /api/leaderboards/global",
+      "GET /api/reports/classrooms/1",
+      "GET /api/reports/classrooms/2"
     ]);
     const [, loginInit] = fetchMock.mock.calls[0];
     expect(JSON.parse(String(loginInit?.body))).toEqual({
@@ -84,7 +119,35 @@ describe("Logging in", () => {
   it("takes a student to their dashboard", async () => {
     const fetchMock = stubApi({
       "POST /api/auth/login": { status: 200, body: { user: STUDENT } },
-      "GET /api/auth/me": { status: 200, body: { user: STUDENT } }
+      "GET /api/auth/me": { status: 200, body: { user: STUDENT } },
+      "GET /api/levels": {
+        status: 200,
+        body: { levels: [], character: { level: 1, xp: 0 } }
+      },
+      "GET /api/reports/me": {
+        status: 200,
+        body: {
+          report: {
+            total_score: 0,
+            battles_played: 0,
+            battles_won: 0,
+            average_accuracy: 0
+          },
+          levels: [],
+          struggling: []
+        }
+      },
+      "GET /api/classrooms/mine": {
+        status: 200,
+        body: {
+          classroom: {
+            class_id: 1,
+            name: "Room 101",
+            teacher_name: "Ms. Samira",
+            parent_link_code: "PARENT88"
+          }
+        }
+      }
     });
     const user = openApp("/login/student");
 
@@ -98,14 +161,17 @@ describe("Logging in", () => {
       })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("region", { name: "Pick your next move" })
+      screen.getByRole("region", { name: "Quest worlds" })
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("heading", { name: "Your classrooms" })
     ).not.toBeInTheDocument();
     expect(requestsSent(fetchMock)).toEqual([
       "POST /api/auth/login",
-      "GET /api/auth/me"
+      "GET /api/auth/me",
+      "GET /api/levels",
+      "GET /api/reports/me",
+      "GET /api/classrooms/mine"
     ]);
   });
 

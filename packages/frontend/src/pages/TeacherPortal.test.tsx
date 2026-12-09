@@ -1,0 +1,122 @@
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { describe, expect, it, vi } from "vitest";
+import { stubApi } from "../test/fakeApi";
+import TeacherPortal from "./TeacherPortal";
+
+const STUDENT_ID = "11111111-1111-4111-8111-111111111111";
+
+describe("Teacher reports", () => {
+  it("shows struggling challenges and opens a student's level report", async () => {
+    stubApi({
+      "GET /api/classrooms": {
+        status: 200,
+        body: {
+          classrooms: [
+            {
+              class_id: 7,
+              name: "Rhythm Explorers",
+              class_code: "K7MP2Q",
+              is_active: true
+            }
+          ]
+        }
+      },
+      "GET /api/reports/classrooms/7": {
+        status: 200,
+        body: {
+          classroom: { class_id: 7, name: "Rhythm Explorers" },
+          report: {
+            average_score: 700,
+            average_accuracy: 77,
+            total_battles_won: 4,
+            updated_at: null
+          },
+          student_count: 1,
+          students: [
+            {
+              user_id: STUDENT_ID,
+              username: "nova",
+              display_name: "Nova",
+              level: 2,
+              xp: 100,
+              total_score: 700,
+              battles_played: 4,
+              battles_won: 2,
+              average_accuracy: 77
+            }
+          ]
+        }
+      },
+      "GET /api/leaderboards/global": {
+        status: 200,
+        body: { leaderboard: [] }
+      },
+      "GET /api/leaderboards/classroom/7": {
+        status: 200,
+        body: { leaderboard: [] }
+      },
+      "GET /api/reports/classrooms/7/challenges": {
+        status: 200,
+        body: {
+          challenges: [
+            {
+              level_number: 2,
+              title: "Note Forest",
+              type: "RHYTHM",
+              attempts: 4,
+              students_attempted: 1,
+              pass_rate: 0,
+              average_best_accuracy: 62
+            }
+          ]
+        }
+      },
+      [`GET /api/reports/students/${STUDENT_ID}`]: {
+        status: 200,
+        body: {
+          student: {
+            user_id: STUDENT_ID,
+            display_name: "Nova",
+            level: 2,
+            xp: 100
+          },
+          report: {
+            total_score: 700,
+            battles_played: 4,
+            battles_won: 2,
+            average_accuracy: 77
+          },
+          levels: [
+            {
+              level_number: 2,
+              title: "Note Forest",
+              type: "RHYTHM",
+              best_score: 700,
+              best_accuracy: 62,
+              attempts: 4,
+              completed: false,
+              last_played_at: null
+            }
+          ],
+          struggling: []
+        }
+      }
+    });
+    render(
+      <MemoryRouter initialEntries={["/home/reports"]}>
+        <TeacherPortal
+          displayName="Ms. Samira"
+          view="reports"
+          onLogout={vi.fn()}
+        />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText("0% pass")).toBeInTheDocument();
+    expect(screen.getByText("4 total attempts")).toBeInTheDocument();
+    expect(await screen.findByText("700 points")).toBeInTheDocument();
+    expect(screen.getByText("Level 2 · 100 XP")).toBeInTheDocument();
+    expect(screen.getByText("62%")).toBeInTheDocument();
+  });
+});

@@ -75,6 +75,7 @@ export default function QuestMap() {
           <Link to="/quests" aria-current="page">
             Quests
           </Link>
+          <Link to="/home/leaderboards">Leaderboards</Link>
         </nav>
         <div className="quest-level-chip">
           <span>Level {data.character.level}</span>

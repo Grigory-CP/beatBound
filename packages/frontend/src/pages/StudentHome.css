@@ -389,6 +389,8 @@
   height: 100%;
   padding: 24px;
   text-align: left;
+  color: var(--ink);
+  text-decoration: none;
   background: var(--card);
   border: 1px solid var(--edge);
   border-radius: 20px;
@@ -413,13 +415,14 @@
   --edge: var(--sh-green-edge);
 }
 
-.sh-move:not(:disabled):hover {
+.sh-move:not(.is-locked):hover {
   transform: translateY(-4px);
   box-shadow: 0 9px 0 color-mix(in srgb, var(--edge) 55%, transparent);
 }
 
-.sh-move:disabled {
+.sh-move.is-locked {
   cursor: not-allowed;
+  opacity: 0.72;
 }
 
 .sh-move-icon {
@@ -497,6 +500,100 @@
 }
 
 .sh-panel-meta {
+  color: var(--ink-soft);
+}
+
+.sh-real-progress {
+  display: grid;
+  gap: 24px;
+  margin-top: 30px;
+}
+
+.sh-real-progress > span {
+  display: block;
+  overflow: hidden;
+  height: 18px;
+  background: var(--track);
+  border-radius: 999px;
+}
+
+.sh-real-progress > span > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--brand), #a85cff);
+  border-radius: inherit;
+}
+
+.sh-real-progress dl {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin: 0;
+}
+
+.sh-real-progress dl div {
+  display: grid;
+  gap: 4px;
+}
+
+.sh-real-progress dt {
+  color: var(--ink-soft);
+}
+
+.sh-real-progress dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.sh-classroom-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 20px;
+  background: var(--tile-bg);
+  border-radius: 16px;
+}
+
+.sh-classroom-card > span {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  color: #9a6c00;
+  background: var(--sh-yellow);
+  border-radius: 14px;
+}
+
+.sh-classroom-card > div {
+  display: grid;
+  gap: 4px;
+}
+
+.sh-classroom-card small {
+  color: var(--ink-soft);
+}
+
+.sh-classroom-card > a {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 800;
+  color: var(--brand);
+  text-decoration: none;
+}
+
+.sh-data-error {
+  padding: 14px 18px;
+  margin: 0;
+  color: #9c2445;
+  background: #ffe8ee;
+  border-radius: 12px;
+}
+
+.sh-loading {
   color: var(--ink-soft);
 }
 
