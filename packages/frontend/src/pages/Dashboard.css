@@ -279,7 +279,7 @@
 
 .week-bar.is-empty {
   height: 36px;
-  background: #ecebf1;
+  background: #f8ecd4;
 }
 
 .week-day {
@@ -356,7 +356,7 @@
 }
 
 .dash-row:hover {
-  background: #faf9fc;
+  background: #faf1e0;
 }
 
 .dash-row-icon {

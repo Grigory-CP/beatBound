@@ -60,13 +60,6 @@ export default function TeacherPortal({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const initials = displayName
-    .split(/\s+/)
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-
   async function loadDashboard() {
     const response = await apiFetch<{ classrooms: Classroom[] }>(
       "/api/classrooms"
@@ -230,7 +223,7 @@ export default function TeacherPortal({
     <DashboardLayout
       theme="teacher"
       nav={TEACHER_NAV}
-      initials={initials || "T"}
+      displayName={displayName}
       onLogout={onLogout}
     >
       <section className="portal-heading">
@@ -604,7 +597,7 @@ function LeaderboardTable({
           <li key={row.user_id}>
             <b>#{row.rank}</b>
             <span>{row.display_name}</span>
-            <strong>{row.total_score} pts</strong>
+            <strong>{row.xp} XP</strong>
           </li>
         ))}
       </ol>
@@ -622,7 +615,7 @@ function GlobalTable({ rows }: { rows: GlobalLeaderboardRow[] }) {
           <li key={row.class_id}>
             <b>#{row.rank}</b>
             <span>{row.name}</span>
-            <strong>{Math.round(row.average_score)} avg</strong>
+            <strong>{row.average_xp} avg XP</strong>
           </li>
         ))}
       </ol>

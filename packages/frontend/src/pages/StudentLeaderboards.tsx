@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, Medal, Music, Trophy } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Medal, Trophy } from "lucide-react";
 import { apiFetch } from "../api/client";
+import { AppFooter } from "../components/AppHeader";
 import Skeleton, { SkeletonRows } from "../components/Skeleton";
+import StudentHeader from "../components/StudentHeader";
 import Sprite from "../components/Sprite";
 import { avatarFor, titleFor } from "../game/cosmetics";
 import type {
@@ -11,7 +12,15 @@ import type {
 } from "../portals/types";
 import "./StudentLeaderboards.css";
 
-export default function StudentLeaderboards() {
+interface StudentLeaderboardsProps {
+  displayName?: string;
+  onLogout?: () => void;
+}
+
+export default function StudentLeaderboards({
+  displayName,
+  onLogout
+}: StudentLeaderboardsProps = {}) {
   const [classroomName, setClassroomName] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [classRows, setClassRows] = useState<ClassroomLeaderboardRow[]>([]);
@@ -52,20 +61,15 @@ export default function StudentLeaderboards() {
 
   return (
     <div className="student-board-page">
-      <header>
-        <Link to="/home" className="student-board-brand">
-          <Music size={22} aria-hidden="true" /> beatBound
-        </Link>
-        <Link to="/home" className="student-board-back">
-          <ArrowLeft size={18} aria-hidden="true" /> Dashboard
-        </Link>
-      </header>
+      <StudentHeader displayName={displayName} onLogout={onLogout} />
       <main>
         <section className="student-board-heading">
           <Trophy size={46} aria-hidden="true" />
           <p>Friendly competition</p>
           <h1>Leaderboards</h1>
-          <span>Scores come from quest performance—not random rewards.</span>
+          <span>
+            Ranked by XP: 100 XP for each world you clear for the first time.
+          </span>
         </section>
         {error && <p className="student-board-error">{error}</p>}
         <div className="student-board-grid">
@@ -77,6 +81,7 @@ export default function StudentLeaderboards() {
           />
         </div>
       </main>
+      <AppFooter onLogout={onLogout} />
     </div>
   );
 }
@@ -117,7 +122,7 @@ function Ranking({
                 </small>
               </span>
             </span>
-            <b>{row.total_score} pts</b>
+            <b>{row.xp} XP</b>
           </li>
         ))}
       </ol>
@@ -148,7 +153,7 @@ function GlobalRanking({
               <strong>{row.name}</strong>
               <small>{Math.round(row.average_accuracy)}% accuracy</small>
             </span>
-            <b>{Math.round(row.average_score)} avg</b>
+            <b>{row.average_xp} avg XP</b>
           </li>
         ))}
       </ol>

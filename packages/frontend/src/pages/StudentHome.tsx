@@ -1,18 +1,20 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   ChevronRight,
   Lock,
-  LogOut,
   Music,
   Target,
   Trophy
 } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { apiFetch } from "../api/client";
+import { AppFooter } from "../components/AppHeader";
 import LookPicker, { type Look } from "../components/LookPicker";
+import StudentHeader from "../components/StudentHeader";
 import Sprite from "../components/Sprite";
 import NoteGlyph from "../components/NoteGlyph";
+import ParentCode from "../components/ParentCode";
 import PixelIcon from "../components/PixelIcon";
 import Skeleton from "../components/Skeleton";
 import { avatarFor, titleFor } from "../game/cosmetics";
@@ -98,10 +100,19 @@ export default function StudentHome({
 
   return (
     <div className="student-home theme-student">
-      <TopBar
+      <StudentHeader
         displayName={displayName}
-        initial={firstName.charAt(0).toUpperCase()}
         onLogout={onLogout}
+        parentCode={classroom?.parent_link_code ?? null}
+        character={
+          levels
+            ? {
+                level: levels.character.level,
+                xp: levels.character.xp,
+                avatar: levels.character.avatar
+              }
+            : null
+        }
       />
 
       <main className="sh-main">
@@ -153,10 +164,7 @@ export default function StudentHome({
 
         <section className="sh-adventure" aria-labelledby="sh-moves-title">
           <div className="sh-section-head">
-            <div>
-              <p className="sh-eyebrow">Your adventure</p>
-              <h2 id="sh-moves-title">Quest worlds</h2>
-            </div>
+            <h2 id="sh-moves-title">Quest worlds</h2>
             <Link to="/quests" className="sh-link">
               View quest map
               <ArrowRight size={18} aria-hidden="true" />
@@ -264,6 +272,19 @@ export default function StudentHome({
             </div>
           </section>
         </div>
+
+        <section
+          className="sh-panel sh-parent"
+          aria-labelledby="sh-parent-title"
+        >
+          <div className="sh-panel-head">
+            <h2 id="sh-parent-title">Link a parent</h2>
+          </div>
+          <ParentCode
+            code={classroom?.parent_link_code ?? null}
+            loading={!classroom && !error}
+          />
+        </section>
       </main>
 
       {pickingLook && levels && (
@@ -278,94 +299,8 @@ export default function StudentHome({
         />
       )}
 
-      <footer className="sh-footer">
-        <div className="sh-footer-inner">
-          <p>
-            <strong>beatBound</strong>
-            <span>Music learning that moves with you.</span>
-          </p>
-          <button
-            type="button"
-            className="sh-button-outline"
-            onClick={onLogout}
-          >
-            Log out
-          </button>
-        </div>
-      </footer>
+      <AppFooter onLogout={onLogout} />
     </div>
-  );
-}
-
-function TopBar({
-  displayName,
-  initial,
-  onLogout
-}: {
-  displayName: string;
-  initial: string;
-  onLogout: () => void;
-}) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setMenuOpen(false);
-    }
-    function onClick(event: MouseEvent) {
-      if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false);
-    }
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("mousedown", onClick);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("mousedown", onClick);
-    };
-  }, [menuOpen]);
-
-  return (
-    <header className="sh-topbar">
-      <div className="sh-topbar-inner">
-        <span className="sh-brand">
-          <span className="sh-brand-tile" aria-hidden="true">
-            <Music size={22} />
-          </span>
-          beatBound
-        </span>
-        <nav className="sh-nav" aria-label="Student">
-          <Link to="/home" aria-current="page">
-            Dashboard
-          </Link>
-          <Link to="/quests">Quests</Link>
-          <Link to="/home/leaderboards">Leaderboards</Link>
-        </nav>
-        <div className="sh-topbar-right">
-          <div className="sh-account" ref={menuRef}>
-            <button
-              type="button"
-              className="sh-avatar"
-              aria-label={`Account menu for ${displayName}`}
-              aria-expanded={menuOpen}
-              aria-controls="sh-account-menu"
-              onClick={() => setMenuOpen((open) => !open)}
-            >
-              {initial}
-            </button>
-            {menuOpen && (
-              <div id="sh-account-menu" className="sh-account-menu">
-                <p>{displayName}</p>
-                <button type="button" onClick={onLogout}>
-                  <LogOut size={18} aria-hidden="true" />
-                  Log out
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    </header>
   );
 }
 

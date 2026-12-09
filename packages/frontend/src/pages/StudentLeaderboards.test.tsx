@@ -25,7 +25,8 @@ describe("Student leaderboards", () => {
               rank: 1,
               class_id: 7,
               name: "Rhythm Explorers",
-              average_score: 900,
+              student_count: 12,
+              average_xp: 350,
               average_accuracy: 88,
               total_battles_won: 30
             }
@@ -41,6 +42,7 @@ describe("Student leaderboards", () => {
               user_id: "s-1",
               display_name: "Nova",
               level: 3,
+              xp: 240,
               total_score: 1200,
               average_accuracy: 91,
               is_me: true
@@ -61,9 +63,9 @@ describe("Student leaderboards", () => {
     const classCard = classBoard.closest("section");
     expect(classCard).not.toBeNull();
     expect(within(classCard!).getByText("Nova")).toBeInTheDocument();
-    expect(within(classCard!).getByText("1200 pts")).toBeInTheDocument();
-    expect(screen.getByText("900 avg")).toBeInTheDocument();
-    expect(screen.getByText("900 avg").closest("li")).toHaveAttribute(
+    expect(within(classCard!).getByText("240 XP")).toBeInTheDocument();
+    expect(screen.getByText("350 avg XP")).toBeInTheDocument();
+    expect(screen.getByText("350 avg XP").closest("li")).toHaveAttribute(
       "data-me",
       "true"
     );

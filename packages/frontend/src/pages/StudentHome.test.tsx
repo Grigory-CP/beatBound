@@ -157,9 +157,9 @@ describe("Student dashboard", () => {
     await user.click(avatar);
     await user.keyboard("{Escape}");
     expect(avatar).toHaveAttribute("aria-expanded", "false");
-    expect(document.getElementById("sh-account-menu")).toBeNull();
+    expect(document.getElementById("app-account-menu")).toBeNull();
     await user.click(avatar);
-    const menu = document.getElementById("sh-account-menu");
+    const menu = document.getElementById("app-account-menu");
     expect(menu).not.toBeNull();
     await user.click(within(menu!).getByRole("button", { name: "Log out" }));
     expect(onLogout).toHaveBeenCalledOnce();

@@ -283,11 +283,14 @@ describe("progress reports", () => {
       name: "Room 101",
       teacher_id: TEACHER.id
     };
+    // Worked out from ROSTER_ROWS: (900 + 725) / 2, (240 + 130) / 2,
+    // (80 + 68.5) / 2 and 4 + 2.
     const CLASS_REPORT = {
       average_score: 812.5,
+      average_xp: 185,
       average_accuracy: 74.25,
-      total_battles_won: 9,
-      updated_at: "2026-11-21T12:00:00Z"
+      total_battles_won: 6,
+      updated_at: null
     };
     const ROSTER_ROWS = [
       {
@@ -318,18 +321,17 @@ describe("progress reports", () => {
 
     function classroomTables({
       classroom = CLASSROOM_ROW,
-      report = CLASS_REPORT
+      roster = ROSTER_ROWS
     } = {}) {
       const tables = {
         classrooms: fakeQuery({ data: classroom, error: null }),
-        classroom_reports: fakeQuery({ data: report, error: null }),
-        students: fakeQuery({ data: ROSTER_ROWS, error: null })
+        students: fakeQuery({ data: roster, error: null })
       };
       useTables(tables);
       return tables;
     }
 
-    it("returns the classroom report, student count and roster for its teacher", async () => {
+    it("works out the class totals from the roster, with the student count and roster", async () => {
       const tables = classroomTables();
 
       const res = await request(app)
@@ -350,15 +352,11 @@ describe("progress reports", () => {
         total_score: 900
       });
       expect(tables.classrooms.eq).toHaveBeenCalledWith("class_id", 7);
-      expect(tables.classroom_reports.eq).toHaveBeenCalledWith(
-        "classroom_id",
-        7
-      );
       expect(tables.students.eq).toHaveBeenCalledWith("classroom_id", 7);
     });
 
-    it("falls back to zeros when the classroom has no report row yet", async () => {
-      classroomTables({ report: null });
+    it("reports zeros for a classroom with no students yet", async () => {
+      classroomTables({ roster: [] });
 
       const res = await request(app)
         .get("/api/reports/classrooms/7")
@@ -367,6 +365,7 @@ describe("progress reports", () => {
       expect(res.status).toBe(200);
       expect(res.body.report).toEqual({
         average_score: 0,
+        average_xp: 0,
         average_accuracy: 0,
         total_battles_won: 0,
         updated_at: null

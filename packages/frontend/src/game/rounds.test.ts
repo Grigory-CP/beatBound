@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   patternAtTempo,
   pitchRoundNotes,
+  rhythmRoundPattern,
   rhythmRoundTempo,
   seededRandom,
   shuffled
@@ -111,5 +112,37 @@ describe("rhythm tempo variety", () => {
   it("scales the pattern to the round's tempo", () => {
     expect(patternAtTempo(steady, 80)).toEqual([0, 750, 1500, 2250]);
     expect(patternAtTempo(steady, 60)).toEqual(steady.beat_pattern);
+  });
+});
+
+describe("rhythm pattern variety", () => {
+  const config: RhythmConfig = {
+    beat_pattern: [0, 1000, 2000, 3000],
+    tempo_bpm: 60,
+    timing_window_ms: 200,
+    pattern_options: [
+      [0, 1000, 2000, 3000],
+      [0, 1000, 3000, 4000],
+      [0, 1000, 2000, 4000]
+    ]
+  };
+
+  it("uses every pattern once before repeating, and keeps a round stable", () => {
+    const rounds = [0, 1, 2].map((round) =>
+      rhythmRoundPattern(config, 42, round).join(",")
+    );
+    expect(new Set(rounds).size).toBe(3);
+    expect(rhythmRoundPattern(config, 42, 1)).toEqual(
+      rhythmRoundPattern(config, 42, 1)
+    );
+  });
+
+  it("falls back to beat_pattern and scales a pattern to another tempo", () => {
+    expect(
+      rhythmRoundPattern({ ...config, pattern_options: null }, 1, 0)
+    ).toEqual([0, 1000, 2000, 3000]);
+    expect(patternAtTempo(config, 120, [0, 1000, 3000])).toEqual([
+      0, 500, 1500
+    ]);
   });
 });

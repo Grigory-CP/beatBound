@@ -10,7 +10,9 @@ import {
   Volume2
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
+import { apiFetch } from "../api/client";
 import Mascot from "../components/Mascot";
+import ParentCode from "../components/ParentCode";
 import StepProgress from "../components/StepProgress";
 import { openMicrophone, type MicrophoneSession } from "../audio/microphone";
 import { playNote } from "../audio/tones";
@@ -20,11 +22,11 @@ import "./Tutorial.css";
 // First-run tutorial, shown once right after a student signs up (never on a
 // later login): what beatBound is, a sound and microphone check (so the
 // browser asks for the microphone here, not in the middle of a battle), and
-// how battles work.
+// how battles work, then the parent code to share with a parent.
 
 type MicState = "idle" | "asking" | "listening" | "heard" | "blocked";
 
-const STEPS = 3;
+const STEPS = 4;
 /** Microphone level that counts as "we can hear you". */
 const HEARD_RMS = 0.03;
 
@@ -42,6 +44,7 @@ export default function Tutorial() {
         {step === 0 && <WelcomeStep />}
         {step === 1 && <SoundCheckStep />}
         {step === 2 && <BattleStep />}
+        {step === 3 && <ParentStep />}
 
         <div className="tutorial-actions">
           {step > 0 && (
@@ -59,7 +62,7 @@ export default function Tutorial() {
               className="tutorial-primary"
               onClick={() => setStep(step + 1)}
             >
-              {step === 1 ? "Continue" : "Let's go"}
+              {step === 0 ? "Let's go" : step === 1 ? "Continue" : "Next"}
             </button>
           ) : (
             <>
@@ -275,6 +278,47 @@ function BattleStep() {
       <p className="tutorial-fine">
         <Pause size={15} aria-hidden="true" /> Need a break? “Pause and save”
         keeps your round and health for later.
+      </p>
+    </section>
+  );
+}
+
+function ParentStep() {
+  const [code, setCode] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    apiFetch<{ classroom: { parent_link_code: string } }>(
+      "/api/classrooms/mine"
+    )
+      .then((response) => {
+        if (active) setCode(response.classroom.parent_link_code);
+      })
+      .catch(() => {
+        // The dashboard shows the code too.
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return (
+    <section className="tutorial-step">
+      <h1 className="auth-heading">Bring a parent along</h1>
+      <p className="auth-subheading">
+        A parent or guardian can see your progress and set healthy practice
+        time.
+      </p>
+      <div className="tutorial-check">
+        <ParentCode code={code} loading={loading} />
+      </div>
+      <p className="tutorial-fine">
+        You can find this code any time on your dashboard under “Link a parent”,
+        or in your profile menu.
       </p>
     </section>
   );

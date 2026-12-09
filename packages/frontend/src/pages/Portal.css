@@ -109,8 +109,8 @@
   width: 36px;
   height: 36px;
   font-weight: 900;
-  color: #7c718c;
-  background: #e5e1ea;
+  color: #917b6c;
+  background: #f7e8cc;
   border-radius: 50%;
 }
 
@@ -323,13 +323,6 @@
   align-items: center;
   padding: 9px 0;
   border-bottom: 1px solid var(--dash-line);
-}
-
-.dash-switch-role {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  background: white;
 }
 
 @media (max-width: 800px) {

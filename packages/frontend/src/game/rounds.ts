@@ -94,12 +94,39 @@ export function rhythmRoundTempo(
   return order[round % options.length];
 }
 
-/** The beat pattern (ms) at another tempo. */
+/** All beat patterns a rhythm quest uses (ms at tempo_bpm). */
+export function patternOptions(config: RhythmConfig): number[][] {
+  const options = (config.pattern_options ?? []).filter(
+    (pattern) => Array.isArray(pattern) && pattern.length > 0
+  );
+  return options.length ? options : [config.beat_pattern];
+}
+
+/**
+ * The beat pattern for one round (ms at tempo_bpm). Like the tempo, rounds
+ * go through every pattern in a shuffled order before any repeats.
+ */
+export function rhythmRoundPattern(
+  config: RhythmConfig,
+  battleId: number,
+  round: number
+): number[] {
+  const options = patternOptions(config);
+  const cycle = Math.floor(round / options.length);
+  const order = shuffled(
+    options,
+    seededRandom(battleId * 61 + cycle * 1601 + 11)
+  );
+  return order[round % options.length];
+}
+
+/** A beat pattern (ms at tempo_bpm, beat_pattern by default) at another tempo. */
 export function patternAtTempo(
   config: RhythmConfig,
-  tempoBpm: number
+  tempoBpm: number,
+  pattern: number[] = config.beat_pattern
 ): number[] {
-  return config.beat_pattern.map((time) =>
+  return pattern.map((time) =>
     Math.round((time * config.tempo_bpm) / tempoBpm)
   );
 }

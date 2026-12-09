@@ -1,37 +1,13 @@
 .student-board-page {
   min-height: 100vh;
-  color: #221744;
+  color: #412316;
   background:
     radial-gradient(
       circle at 50% 15%,
       rgb(247 191 74 / 0.2),
       transparent 24rem
     ),
-    linear-gradient(180deg, #f4f9ff, #f3edff);
-}
-
-.student-board-page > header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 78px;
-  padding: 12px max(24px, calc((100% - 1050px) / 2));
-  background: rgb(255 255 255 / 0.9);
-  border-bottom: 1px solid rgb(83 60 135 / 0.13);
-}
-
-.student-board-brand,
-.student-board-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 900;
-  color: #6334d7;
-  text-decoration: none;
-}
-
-.student-board-back {
-  color: #6e6384;
+    linear-gradient(180deg, #f4f9ff, #f9efdb);
 }
 
 .student-board-page main {
@@ -56,7 +32,7 @@
   font-weight: 900;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: #7141dc;
+  color: #d48149;
 }
 
 .student-board-heading h1 {
@@ -66,7 +42,7 @@
 
 .student-board-heading span {
   margin-top: 8px;
-  color: #706581;
+  color: #876f5f;
 }
 
 .student-board-grid {
@@ -78,9 +54,9 @@
 .student-board-card {
   padding: 28px;
   background: rgb(255 255 255 / 0.94);
-  border: 1px solid rgb(83 60 135 / 0.13);
+  border: 1px solid rgb(131 91 64 / 0.13);
   border-radius: 24px;
-  box-shadow: 0 20px 50px rgb(61 39 106 / 0.1);
+  box-shadow: 0 20px 50px rgb(103 66 42 / 0.1);
 }
 
 .student-board-card h2,
@@ -90,7 +66,7 @@
 
 .student-board-card > p {
   margin-top: 3px;
-  color: #786e8b;
+  color: #917868;
 }
 
 .student-board-card ol {
@@ -107,20 +83,20 @@
   align-items: center;
   gap: 11px;
   padding: 13px;
-  background: #f6f3fb;
+  background: #f9f0dc;
   border-radius: 13px;
 }
 
 .student-board-card li[data-me="true"] {
-  background: #eee7ff;
-  outline: 2px solid #9a73f2;
+  background: #f9eed8;
+  outline: 2px solid #e2a983;
 }
 
 .student-board-rank {
   display: grid;
   place-items: center;
   font-weight: 900;
-  color: #7546dd;
+  color: #d5844e;
 }
 
 .student-board-card li > span:nth-child(2) {
@@ -129,7 +105,7 @@
 }
 
 .student-board-card small {
-  color: #7b718e;
+  color: #947b6b;
 }
 
 .student-board-card li > b {

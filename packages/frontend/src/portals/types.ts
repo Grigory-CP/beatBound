@@ -63,7 +63,9 @@ export interface RosterStudent {
 export interface ClassroomReportResponse {
   classroom: { class_id: number; name: string };
   report: {
+    /** Average of each student's total points (sum of best battle scores). */
     average_score: number;
+    average_xp?: number;
     average_accuracy: number;
     total_battles_won: number;
     updated_at: string | null;
@@ -80,6 +82,9 @@ export interface ClassroomLeaderboardRow {
   user_id: string;
   display_name: string;
   level: number;
+  /** Leaderboards rank by XP (100 per world cleared the first time). */
+  xp: number;
+  /** Sum of each world's best battle score; kept for reports. */
   total_score: number;
   average_accuracy: number;
   is_me: boolean;
@@ -89,7 +94,9 @@ export interface GlobalLeaderboardRow {
   rank: number;
   class_id: number;
   name: string;
-  average_score: number;
+  student_count: number;
+  /** Average XP of the classroom's students; classrooms rank by it. */
+  average_xp: number;
   average_accuracy: number;
   total_battles_won: number;
 }

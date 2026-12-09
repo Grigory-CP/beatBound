@@ -150,7 +150,7 @@
 .tutorial-primary {
   color: white;
   background: var(--tile-ink);
-  box-shadow: 0 5px 0 rgb(31 26 46 / 0.25);
+  box-shadow: 0 5px 0 rgb(44 30 25 / 0.25);
 }
 
 .tutorial-secondary {

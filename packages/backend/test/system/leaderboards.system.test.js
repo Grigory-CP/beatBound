@@ -30,7 +30,8 @@ function rosterRow(userId, displayName, totalScore, accuracy, level = 1) {
     user_id: userId,
     username: displayName.toLowerCase(),
     user: { display_name: displayName },
-    character: { level, xp: 0 },
+    // XP mirrors the score here so the ranking cases read the same.
+    character: { level, xp: totalScore ?? 0 },
     report:
       totalScore === null
         ? null
@@ -70,7 +71,7 @@ describe("leaderboards", () => {
       return tables;
     }
 
-    it("ranks by score, then accuracy, then name, with ties sharing a rank (1, 2, 2, 4)", async () => {
+    it("ranks by XP, then accuracy, then name, with ties sharing a rank (1, 2, 2, 4)", async () => {
       teacherTables();
 
       const res = await request(app)
@@ -90,6 +91,7 @@ describe("leaderboards", () => {
         user_id: STUDENT.id,
         display_name: "Nova",
         level: 4,
+        xp: 900,
         // No avatar/title in the row yet: the starter look is used.
         avatar: "pip",
         title: "newcomer",
@@ -97,8 +99,9 @@ describe("leaderboards", () => {
         average_accuracy: 80,
         is_me: false
       });
-      // A student without a report row counts as 0 points.
+      // A student without a report row counts as 0 XP and 0 points.
       expect(res.body.leaderboard[4]).toMatchObject({
+        xp: 0,
         total_score: 0,
         average_accuracy: 0
       });
@@ -224,29 +227,39 @@ describe("leaderboards", () => {
   });
 
   describe("GET /api/leaderboards/global", () => {
-    function reportRow(id, name, averageScore, battlesWon, isActive = true) {
+    // A classroom with students whose XP, battles won and accuracy are given.
+    function classRow(id, name, students, isActive = true) {
       return {
-        classroom_id: id,
-        average_score: averageScore,
-        average_accuracy: 70,
-        total_battles_won: battlesWon,
-        classroom: { name, is_active: isActive }
+        class_id: id,
+        name,
+        is_active: isActive,
+        students: students.map(([xp, won, accuracy]) => ({
+          character: { xp },
+          report: {
+            battles_played: accuracy === null ? 0 : won + 1,
+            battles_won: won,
+            average_accuracy: accuracy ?? 0
+          }
+        }))
       };
     }
 
     function useGlobal(rows) {
       const query = fakeQuery({ data: rows, error: null });
-      useTables({ classroom_reports: query });
+      useTables({ classrooms: query });
       return query;
     }
 
-    it("ranks active classrooms by average score then battles won, with shared ranks", async () => {
+    it("ranks active classrooms by average XP then battles won, with shared ranks", async () => {
       const query = useGlobal([
-        reportRow(4, "Room D", 99, 30, false),
-        reportRow(2, "Room B", 88.5, 10),
-        reportRow(5, "Room E", 50, 0),
-        reportRow(3, "Room C", 88.5, 7),
-        reportRow(1, "Room A", 88.5, 10)
+        classRow(4, "Room D", [[900, 9, 99]], false),
+        classRow(2, "Room B", [
+          [600, 6, 90],
+          [0, 0, null]
+        ]),
+        classRow(5, "Room E", [[100, 1, 70]]),
+        classRow(3, "Room C", [[300, 3, 80]]),
+        classRow(1, "Room A", [[300, 6, 75]])
       ]);
 
       const res = await request(app)
@@ -260,38 +273,41 @@ describe("leaderboards", () => {
         [3, "Room C"],
         [4, "Room E"]
       ]);
-      expect(query.eq).toHaveBeenCalledWith("classroom.is_active", true);
-      expect(query.order).toHaveBeenCalledWith("average_score", {
-        ascending: false
-      });
-      expect(query.limit).toHaveBeenCalledWith(20);
+      expect(query.eq).toHaveBeenCalledWith("is_active", true);
     });
 
-    it("returns class names and totals only, no student data", async () => {
-      const query = useGlobal([reportRow(1, "Room A", 88.5, 10)]);
+    it("returns class totals only, worked out from the students", async () => {
+      useGlobal([
+        classRow(1, "Room A", [
+          [600, 6, 90],
+          [0, 0, null]
+        ])
+      ]);
 
       const res = await request(app)
         .get("/api/leaderboards/global")
         .set("Cookie", asUser(TEACHER));
 
+      // A student who never played counts for XP but not for accuracy.
       expect(res.body.leaderboard).toEqual([
         {
           rank: 1,
           class_id: 1,
           name: "Room A",
-          average_score: 88.5,
-          average_accuracy: 70,
-          total_battles_won: 10
+          student_count: 2,
+          average_xp: 300,
+          average_accuracy: 90,
+          total_battles_won: 6
         }
       ]);
-      const [selected] = query.select.mock.calls[0];
-      expect(selected).not.toMatch(/students|users|display_name/);
     });
 
     it("returns at most the top 20 classrooms", async () => {
       useGlobal(
         Array.from({ length: 25 }, (_, i) =>
-          reportRow(i + 1, `Room ${String(i + 1).padStart(2, "0")}`, 100 - i, 0)
+          classRow(i + 1, `Room ${String(i + 1).padStart(2, "0")}`, [
+            [1000 - i * 10, 0, 50]
+          ])
         )
       );
 

@@ -1,13 +1,13 @@
 .battle-page {
   min-height: 100vh;
-  color: #221744;
+  color: #412316;
   background:
     radial-gradient(
       circle at 50% 30%,
-      rgb(135 92 255 / 0.25),
+      rgb(224 163 123 / 0.25),
       transparent 28rem
     ),
-    linear-gradient(180deg, #edfaff, #f7f1ff 55%, #e9e4ff);
+    linear-gradient(180deg, #edfaff, #f9f0dd 55%, #f8edd7);
 }
 
 .battle-header {
@@ -17,7 +17,7 @@
   min-height: 84px;
   padding: 12px max(24px, calc((100% - 1120px) / 2));
   background: rgb(255 255 255 / 0.92);
-  border-bottom: 1px solid rgb(79 57 128 / 0.14);
+  border-bottom: 1px solid rgb(124 86 61 / 0.14);
 }
 
 .battle-header > a,
@@ -27,7 +27,7 @@
   gap: 7px;
   width: fit-content;
   font-weight: 800;
-  color: #655b7a;
+  color: #806655;
   text-decoration: none;
 }
 
@@ -41,7 +41,7 @@
   font-weight: 900;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #7440e4;
+  color: #d6844e;
 }
 
 .battle-header > div strong {
@@ -68,9 +68,9 @@
   padding: 48px;
   text-align: center;
   background: rgb(255 255 255 / 0.94);
-  border: 2px solid rgb(100 63 185 / 0.14);
+  border: 2px solid rgb(179 113 69 / 0.14);
   border-radius: 30px;
-  box-shadow: 0 25px 65px rgb(57 36 104 / 0.14);
+  box-shadow: 0 25px 65px rgb(101 64 39 / 0.14);
 }
 
 .battle-intro-icon {
@@ -79,7 +79,7 @@
   width: 100px;
   height: 100px;
   color: white;
-  background: linear-gradient(145deg, #965eff, #5930d2);
+  background: linear-gradient(145deg, #e0a57d, #ca7238);
   border-radius: 27px;
   transform: rotate(-4deg);
 }
@@ -91,7 +91,7 @@
   font-weight: 900;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: #7440e4;
+  color: #d6844e;
 }
 
 .battle-intro h1,
@@ -105,7 +105,7 @@
 .battle-result > span {
   margin-top: 14px;
   font-size: 18px;
-  color: #706682;
+  color: #887060;
 }
 
 .battle-intro ul {
@@ -120,8 +120,8 @@
   padding: 9px 12px;
   font-size: 13px;
   font-weight: 800;
-  color: #5e4b87;
-  background: #f0eaff;
+  color: #93613f;
+  background: #f9efda;
   border-radius: 999px;
 }
 
@@ -137,9 +137,9 @@
   font-weight: 900;
   color: white;
   text-decoration: none;
-  background: linear-gradient(135deg, #7341e8, #9859f8);
+  background: linear-gradient(135deg, #d78752, #de9e73);
   border-radius: 13px;
-  box-shadow: 0 5px 0 #4f27ad;
+  box-shadow: 0 5px 0 #a65e2e;
 }
 
 .battle-intro button:disabled,
@@ -155,9 +155,9 @@
   width: 100%;
   padding: 28px;
   background: rgb(255 255 255 / 0.82);
-  border: 2px solid rgb(100 63 185 / 0.13);
+  border: 2px solid rgb(179 113 69 / 0.13);
   border-radius: 28px;
-  box-shadow: 0 22px 55px rgb(58 37 103 / 0.1);
+  box-shadow: 0 22px 55px rgb(100 64 40 / 0.1);
 }
 
 .battle-health p {
@@ -169,14 +169,14 @@
 
 .battle-health p span {
   font-weight: 800;
-  color: #796f8e;
+  color: #947a69;
 }
 
 .battle-health-track {
   display: block;
   overflow: hidden;
   height: 16px;
-  background: #ded9e7;
+  background: #f6e6c6;
   border-radius: 999px;
 }
 
@@ -196,13 +196,13 @@
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   place-items: center;
-  color: #7c48ed;
+  color: #d98e5c;
 }
 
 .battle-versus > span {
   font-size: 19px;
   font-weight: 1000;
-  color: #655a7a;
+  color: #806654;
 }
 
 .battle-enemy {
@@ -214,7 +214,7 @@
   background: #fff2f4;
   border: 4px solid white;
   border-radius: 50%;
-  box-shadow: 0 12px 26px rgb(74 42 119 / 0.14);
+  box-shadow: 0 12px 26px rgb(115 74 46 / 0.14);
 }
 
 .battle-task {
@@ -226,9 +226,9 @@
   margin-top: 28px;
   text-align: center;
   background: white;
-  border: 2px solid rgb(100 63 185 / 0.14);
+  border: 2px solid rgb(179 113 69 / 0.14);
   border-radius: 26px;
-  box-shadow: 0 18px 42px rgb(57 36 104 / 0.11);
+  box-shadow: 0 18px 42px rgb(101 64 39 / 0.11);
 }
 
 .battle-task > p:first-of-type {
@@ -237,7 +237,7 @@
   font-weight: 900;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #756a89;
+  color: #8f7564;
 }
 
 .battle-task h1 {
@@ -251,9 +251,9 @@
   width: 116px;
   height: 116px;
   color: white;
-  background: linear-gradient(145deg, #8253f1, #542cc4);
+  background: linear-gradient(145deg, #dc9668, #bc6a34);
   border-radius: 50%;
-  box-shadow: 0 12px 28px rgb(87 46 184 / 0.28);
+  box-shadow: 0 12px 28px rgb(177 103 53 / 0.28);
 }
 
 .battle-task .battle-tap {
@@ -297,16 +297,16 @@
 }
 
 .battle-task .battle-secondary {
-  color: #4f3a86;
-  background: #efe8ff;
-  box-shadow: 0 5px 0 #d3c6f2;
+  color: #82593e;
+  background: #f9eed9;
+  box-shadow: 0 5px 0 #f5e4c3;
 }
 
 .battle-help {
   margin-top: 14px;
   font-size: 14px;
   font-weight: 700;
-  color: #716684;
+  color: #8a7160;
 }
 
 .battle-task .battle-countdown {
@@ -315,8 +315,8 @@
   width: 116px;
   height: 116px;
   font-size: 64px;
-  color: #542cc4;
-  background: #f0eaff;
+  color: #bc6a34;
+  background: #f9efda;
   border-radius: 50%;
 }
 
@@ -328,10 +328,11 @@
 .battle-listen-progress {
   display: block;
   overflow: hidden;
-  width: min(320px, 100%);
+  width: 100%;
+  max-width: 320px;
   height: 14px;
   margin-top: 8px;
-  background: #ece7f5;
+  background: #f8ecd4;
   border-radius: 999px;
 }
 
@@ -352,17 +353,18 @@
 }
 
 .battle-listen-progress > span {
-  background: #7341e8;
+  background: #d78752;
 }
 
 .battle-pattern {
   position: relative;
-  width: min(360px, calc(100% - 24px));
+  width: calc(100% - 24px);
+  max-width: 360px;
   height: 22px;
   padding: 0;
   margin: 0 0 18px;
   list-style: none;
-  border-bottom: 2px dashed #ded9e7;
+  border-bottom: 2px dashed #f6e6c6;
 }
 
 .battle-pattern li {
@@ -371,13 +373,13 @@
   width: 16px;
   height: 16px;
   margin-left: -8px;
-  background: #cfc4e6;
+  background: #e4d2c6;
   border-radius: 50%;
   transition: transform 0.1s ease;
 }
 
 .battle-pattern li[data-state="cue"] {
-  background: #7341e8;
+  background: #d78752;
   transform: scale(1.4);
 }
 
@@ -398,8 +400,8 @@
   padding: 12px 16px;
   margin: 18px 0 0;
   font-weight: 700;
-  color: #5b4a82;
-  background: #f4efff;
+  color: #8d5e3f;
+  background: #f9f0dc;
   border-radius: 14px;
 }
 
@@ -408,7 +410,7 @@
   font-size: 15px;
   letter-spacing: normal;
   text-transform: none;
-  color: #5b4a82;
+  color: #8d5e3f;
 }
 
 .sr-only {
@@ -424,11 +426,11 @@
   display: grid;
   gap: 3px;
   margin: 22px 0 0;
-  color: #716684;
+  color: #8a7160;
 }
 
 .battle-feedback strong {
-  color: #3f2a76;
+  color: #72492e;
 }
 
 .battle-error {
@@ -443,7 +445,7 @@
   gap: 7px;
   margin-top: 18px;
   font-weight: 800;
-  color: #665a7e;
+  color: #856753;
 }
 
 .battle-result > svg {
@@ -451,15 +453,15 @@
 }
 
 .battle-result[data-won="false"] > svg {
-  color: #867a9e;
+  color: #a58773;
 }
 
 .battle-result > b {
   padding: 10px 18px;
   margin-top: 22px;
   font-size: 22px;
-  color: #5f2ed2;
-  background: #eee6ff;
+  color: #ca7136;
+  background: #f9eed8;
   border-radius: 999px;
 }
 
@@ -470,9 +472,9 @@
 }
 
 .battle-result button {
-  color: #5b4c79;
-  background: #eeeaf5;
-  box-shadow: 0 5px 0 #d2cbdf;
+  color: #825c43;
+  background: #f8edd5;
+  box-shadow: 0 5px 0 #e3d2c7;
 }
 
 .battle-state {
@@ -482,13 +484,13 @@
   min-height: 100vh;
   padding: 24px;
   text-align: center;
-  color: #281a50;
-  background: #f5f0ff;
+  color: #4c2819;
+  background: #f9f0dd;
 }
 
 .battle-state a {
   font-weight: 800;
-  color: #6332dc;
+  color: #d1783d;
 }
 
 @media (max-width: 760px) {
@@ -539,8 +541,8 @@
   padding: 0 8px;
   font-size: 22px;
   font-weight: 900;
-  color: #4f3a86;
-  background: #efe8ff;
+  color: #82593e;
+  background: #f9eed9;
   border-radius: 18px;
   transition:
     transform 0.15s ease,
@@ -549,7 +551,7 @@
 
 .battle-notes li[data-current="true"] {
   color: white;
-  background: linear-gradient(145deg, #8253f1, #542cc4);
+  background: linear-gradient(145deg, #dc9668, #bc6a34);
   transform: scale(1.12);
 }
 
@@ -603,14 +605,14 @@
 .battle-scoring h1 {
   margin: 0;
   font-size: 34px;
-  color: #3f2a76;
+  color: #72492e;
 }
 
 .battle-spinner {
   width: 58px;
   height: 58px;
-  border: 6px solid #ece5ff;
-  border-top-color: #7341e8;
+  border: 6px solid #f9eed8;
+  border-top-color: #d78752;
   border-radius: 50%;
   animation: battle-spin 0.8s linear infinite;
 }
@@ -628,7 +630,7 @@
   width: 100%;
   min-height: 220px;
   padding: 18px;
-  color: #3f2a76;
+  color: #72492e;
   background: transparent;
   box-shadow: none;
   animation: battle-pop 0.4s cubic-bezier(0.2, 1.4, 0.4, 1);
@@ -653,14 +655,14 @@
 
 .battle-reveal-detail {
   font-weight: 700;
-  color: #716684;
+  color: #8a7160;
 }
 
 .battle-reveal-next {
   margin-top: 10px;
   font-size: 14px;
   font-weight: 800;
-  color: #7341e8;
+  color: #d78752;
 }
 
 @keyframes battle-pop {
@@ -769,7 +771,7 @@
 
 .battle-result-stats div {
   padding: 10px;
-  background: #f4efff;
+  background: #f9f0dc;
   border-radius: 12px;
 }
 
@@ -777,14 +779,14 @@
   font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
-  color: #756a89;
+  color: #8f7564;
 }
 
 .battle-result-stats dd {
   margin: 4px 0 0;
   font-size: 26px;
   font-weight: 900;
-  color: #3f2a76;
+  color: #72492e;
 }
 
 .battle-result .battle-result-xp {
@@ -797,7 +799,7 @@
 
 .battle-result-xp strong {
   font-size: 22px;
-  color: #5f2ed2;
+  color: #ca7136;
 }
 
 .battle-result-xpbar {
@@ -805,7 +807,7 @@
   overflow: hidden;
   width: min(360px, 100%);
   height: 16px;
-  background: #ece7f5;
+  background: #f8ecd4;
   border-radius: 999px;
 }
 
@@ -826,7 +828,7 @@
 .battle-result-tip {
   margin-top: 10px;
   font-size: 14px;
-  color: #716684;
+  color: #8a7160;
 }
 
 .battle-result .battle-result-actions {
@@ -844,7 +846,7 @@
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgb(31 20 60 / 0.55);
+  background: rgb(57 30 19 / 0.55);
   animation: battle-fade 0.25s ease-out;
 }
 
@@ -891,7 +893,7 @@
   min-width: 96px;
   padding: 10px;
   font-weight: 800;
-  background: #f4efff;
+  background: #f9f0dc;
   border-radius: 14px;
 }
 
@@ -930,7 +932,7 @@
 
 .level-up-backdrop {
   min-height: 100vh;
-  background: rgb(31 20 60 / 0.55);
+  background: rgb(57 30 19 / 0.55);
 }
 
 .level-up-actions a,
@@ -941,11 +943,11 @@
   font-weight: 800;
   color: white;
   text-decoration: none;
-  background: #6b4fd8;
+  background: #d18756;
   border-radius: 12px;
 }
 
 .level-up-actions button {
-  color: #4f3a86;
-  background: #efe8ff;
+  color: #82593e;
+  background: #f9eed9;
 }

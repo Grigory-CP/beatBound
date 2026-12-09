@@ -96,20 +96,29 @@ export async function getClassroomReport(teacherId, classId) {
     throw new AppError(404, "classroom_not_found");
   }
 
-  const { data: report, error: reportError } = await adminSupabase
-    .from("classroom_reports")
-    .select("average_score, average_accuracy, total_battles_won, updated_at")
-    .eq("classroom_id", classId)
-    .maybeSingle();
-  if (reportError) throw reportError;
-
+  // Class totals come from the students themselves on every read (the stored
+  // classroom_reports averages were never updated after battles).
   const students = await getRoster(classId);
+  const played = students.filter(
+    (student) => (student.battles_played ?? 0) > 0
+  );
+  const average = (list, pick) =>
+    list.length
+      ? list.reduce((total, item) => total + Number(pick(item) ?? 0), 0) /
+        list.length
+      : 0;
   return {
     classroom: { class_id: classroom.class_id, name: classroom.name },
-    report: report ?? {
-      average_score: 0,
-      average_accuracy: 0,
-      total_battles_won: 0,
+    report: {
+      average_score:
+        Math.round(average(students, (s) => s.total_score) * 100) / 100,
+      average_xp: Math.round(average(students, (s) => s.xp)),
+      average_accuracy:
+        Math.round(average(played, (s) => s.average_accuracy) * 100) / 100,
+      total_battles_won: students.reduce(
+        (total, s) => total + Number(s.battles_won ?? 0),
+        0
+      ),
       updated_at: null
     },
     student_count: students.length,

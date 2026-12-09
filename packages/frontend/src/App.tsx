@@ -17,6 +17,13 @@ import BattleArena from "./pages/BattleArena";
 import Tutorial from "./pages/Tutorial";
 import { isRole, type Role } from "./auth/roles";
 
+// Keyed by world, so "Next world" (or any link to another world) opens a
+// fresh battle screen instead of keeping the last battle's state.
+function BattleRoute() {
+  const { levelNumber } = useParams();
+  return <BattleArena key={levelNumber} />;
+}
+
 function RolePage({ page: Page }: { page: ComponentType<{ role: Role }> }) {
   const { role } = useParams();
   // key resets form state when switching roles.
@@ -50,7 +57,7 @@ export default function App() {
         <Route path="/" element={<Welcome />} />
         <Route path="/home/*" element={<Home />} />
         <Route path="/quests" element={<QuestMap />} />
-        <Route path="/battle/:levelNumber" element={<BattleArena />} />
+        <Route path="/battle/:levelNumber" element={<BattleRoute />} />
         <Route path="/tutorial" element={<Tutorial />} />
 
         <Route path="/parent/*" element={<Navigate to="/home" replace />} />

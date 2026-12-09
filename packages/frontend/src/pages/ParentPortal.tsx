@@ -40,13 +40,6 @@ export default function ParentPortal({
   const [linkCode, setLinkCode] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const initials = displayName
-    .split(/\s+/)
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-
   async function loadChildren(preferredId?: string) {
     const response = await apiFetch<{ children: ChildSummary[] }>(
       "/api/parents/children"
@@ -161,7 +154,7 @@ export default function ParentPortal({
     <DashboardLayout
       theme="parent"
       nav={PARENT_NAV}
-      initials={initials || "P"}
+      displayName={displayName}
       onLogout={onLogout}
     >
       <section className="portal-heading">

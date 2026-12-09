@@ -13,11 +13,11 @@
   place-items: center;
   width: 46px;
   height: 46px;
-  color: #4f3a86;
+  color: #82593e;
   background: rgb(255 255 255 / 0.92);
-  border: 1px solid rgb(79 57 128 / 0.18);
+  border: 1px solid rgb(124 86 61 / 0.18);
   border-radius: 50%;
-  box-shadow: 0 8px 22px rgb(31 26 46 / 0.16);
+  box-shadow: 0 8px 22px rgb(44 30 25 / 0.16);
   transition:
     transform 0.15s ease,
     color 0.15s ease;
@@ -28,7 +28,7 @@
 }
 
 .music-toggle[data-silent="true"] {
-  color: #8a7fa3;
+  color: #aa8c78;
 }
 
 .music-panel {
@@ -36,11 +36,11 @@
   gap: 14px;
   width: 260px;
   padding: 16px;
-  color: #2b2240;
+  color: #3d2920;
   background: white;
-  border: 1px solid rgb(79 57 128 / 0.16);
+  border: 1px solid rgb(124 86 61 / 0.16);
   border-radius: 18px;
-  box-shadow: 0 16px 40px rgb(31 26 46 / 0.2);
+  box-shadow: 0 16px 40px rgb(44 30 25 / 0.2);
   animation: music-panel-in 0.18s ease-out;
 }
 
@@ -55,12 +55,12 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  color: #6d6384;
+  color: #8b6f5c;
   border-radius: 50%;
 }
 
 .music-close:hover {
-  background: #f2eefb;
+  background: #f9efda;
 }
 
 .music-row {
@@ -75,19 +75,19 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  color: #4f3a86;
-  background: #efe8ff;
+  color: #82593e;
+  background: #f9eed9;
   border-radius: 10px;
 }
 
 .music-mute[aria-pressed="true"] {
-  color: #8a7fa3;
-  background: #f2f0f6;
+  color: #aa8c78;
+  background: #f9eed8;
 }
 
 .music-row input[type="range"] {
   width: 100%;
-  accent-color: #6b4fd8;
+  accent-color: #d18756;
 }
 
 .music-value {
@@ -95,7 +95,7 @@
   font-size: 13px;
   font-weight: 800;
   text-align: right;
-  color: #6d6384;
+  color: #8b6f5c;
 }
 
 .music-song {
@@ -103,7 +103,7 @@
   gap: 6px;
   font-size: 13px;
   font-weight: 800;
-  color: #6d6384;
+  color: #8b6f5c;
 }
 
 .music-effects {
@@ -111,7 +111,7 @@
   gap: 6px;
   font-size: 13px;
   font-weight: 800;
-  color: #6d6384;
+  color: #8b6f5c;
 }
 
 .music-song select {
@@ -119,9 +119,9 @@
   font: inherit;
   font-size: 15px;
   font-weight: 700;
-  color: #2b2240;
+  color: #3d2920;
   background: #faf8ff;
-  border: 1px solid #ddd6ef;
+  border: 1px solid #f6e7c9;
   border-radius: 10px;
 }
 
