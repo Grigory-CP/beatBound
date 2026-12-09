@@ -325,11 +325,103 @@ describe("progress reports", () => {
     } = {}) {
       const tables = {
         classrooms: fakeQuery({ data: classroom, error: null }),
-        students: fakeQuery({ data: roster, error: null })
+        students: fakeQuery({ data: roster, error: null }),
+        challenges: fakeQuery({ data: WORLDS, error: null }),
+        battles: fakeQuery({ data: [], error: null })
       };
       useTables(tables);
       return tables;
     }
+
+    const WORLDS = [
+      { level_number: 1, title: "Warm-Up Meadow", type: "PITCH" },
+      { level_number: 2, title: "Note Forest", type: "RHYTHM" }
+    ];
+
+    it("adds each student's current world, last played, week minutes, pitch/rhythm accuracy and needs-help flag", async () => {
+      const kaiStats = {
+        user_id: KAI_ID,
+        last_played_at: "2026-12-08T09:00:00Z",
+        report: {
+          progress: [
+            {
+              best_accuracy: 92,
+              attempts: 1,
+              completed: true,
+              last_played_at: "2026-12-08T09:00:00Z",
+              challenge: { level_number: 1, type: "PITCH" }
+            },
+            {
+              best_accuracy: 48,
+              attempts: 4,
+              completed: false,
+              last_played_at: "2026-12-08T09:10:00Z",
+              challenge: { level_number: 2, type: "RHYTHM" }
+            }
+          ]
+        }
+      };
+      // students is read twice: the roster, then the stats.
+      const roster = fakeQuery({ data: ROSTER_ROWS, error: null });
+      const stats = fakeQuery({ data: [kaiStats], error: null });
+      const studentQueries = [roster, stats];
+      const battles = fakeQuery({
+        data: [
+          {
+            started_at: "2026-12-08T09:05:00Z",
+            ended_at: "2026-12-08T09:09:00Z",
+            character: { student_id: KAI_ID }
+          }
+        ],
+        error: null
+      });
+      const tables = {
+        classrooms: fakeQuery({ data: CLASSROOM_ROW, error: null }),
+        challenges: fakeQuery({ data: WORLDS, error: null }),
+        battles
+      };
+      const fallback = adminSupabase.from.getMockImplementation();
+      adminSupabase.from.mockImplementation((table) =>
+        table === "students"
+          ? studentQueries.shift()
+          : table in tables
+            ? tables[table]
+            : fallback(table)
+      );
+
+      const res = await request(app)
+        .get("/api/reports/classrooms/7")
+        .set("Cookie", asUser(TEACHER));
+
+      expect(res.status).toBe(200);
+      expect(res.body.students[0]).toMatchObject({
+        display_name: "Kai",
+        current_world: { level_number: 2, title: "Note Forest" },
+        worlds_cleared: 1,
+        last_played_at: "2026-12-08T09:10:00.000Z",
+        minutes_this_week: 4,
+        pitch_accuracy: 92,
+        rhythm_accuracy: 48,
+        current_world_attempts: 4,
+        needs_help: true
+      });
+      expect(res.body.students[1]).toMatchObject({
+        display_name: "Nova",
+        current_world: { level_number: 1, title: "Warm-Up Meadow" },
+        last_played_at: null,
+        minutes_this_week: 0,
+        needs_help: false
+      });
+      expect(stats.in).toHaveBeenCalledWith("user_id", [KAI_ID, STUDENT.id]);
+      expect(battles.in).toHaveBeenCalledWith("character.student_id", [
+        KAI_ID,
+        STUDENT.id
+      ]);
+      expect(battles.gte).toHaveBeenCalledWith(
+        "started_at",
+        expect.any(String)
+      );
+    });
 
     it("works out the class totals from the roster, with the student count and roster", async () => {
       const tables = classroomTables();
