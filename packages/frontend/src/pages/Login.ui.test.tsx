@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
@@ -166,13 +166,17 @@ describe("Logging in", () => {
     expect(
       screen.queryByRole("heading", { name: "Your classrooms" })
     ).not.toBeInTheDocument();
-    expect(requestsSent(fetchMock)).toEqual([
-      "POST /api/auth/login",
-      "GET /api/auth/me",
-      "GET /api/levels",
-      "GET /api/reports/me",
-      "GET /api/classrooms/mine"
-    ]);
+    // The dashboard asks for its data right after it first renders, so on a
+    // slow machine (CI) the heading can show before those requests start.
+    await waitFor(() =>
+      expect(requestsSent(fetchMock)).toEqual([
+        "POST /api/auth/login",
+        "GET /api/auth/me",
+        "GET /api/levels",
+        "GET /api/reports/me",
+        "GET /api/classrooms/mine"
+      ])
+    );
   });
 
   it("shows an error and stays on the login page when the password is wrong", async () => {
