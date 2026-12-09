@@ -19,6 +19,7 @@ import {
   Volume2,
   VolumeX
 } from "lucide-react";
+import { createPortal } from "react-dom";
 import { Link, useParams } from "react-router-dom";
 import { ApiError, apiFetch } from "../api/client";
 import {
@@ -1160,7 +1161,8 @@ function BattleResult({
       : { avatars: [], titles: [] };
   const finale = won && levelNumber === 6;
   const barFrom = xpBefore === null ? 0 : leveledUp ? 0 : xpBefore % 100;
-  const barTo = xpAfter === null ? 0 : xpAfter % 100;
+  // A level-up fills the bar all the way; otherwise it fills to the new XP.
+  const barTo = xpAfter === null ? 0 : leveledUp ? 100 : xpAfter % 100;
 
   return (
     <section
@@ -1267,43 +1269,46 @@ function BattleResult({
         </Link>
       </div>
 
-      {showLevelUp && levelAfter !== null && (
-        <div className="level-up-backdrop">
-          <div
-            className="level-up"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="level-up-title"
-          >
-            <p>Level up!</p>
-            <h2 id="level-up-title">You reached level {levelAfter}</h2>
-            {unlocks.avatars.length + unlocks.titles.length > 0 && (
-              <>
-                <span>New unlocks:</span>
-                <ul>
-                  {unlocks.avatars.map((item) => (
-                    <li key={item.id}>
-                      <Sprite sheet={item.sheet} height={64} />
-                      {item.name}
-                    </li>
-                  ))}
-                  {unlocks.titles.map((item) => (
-                    <li key={item.id}>
-                      <PixelIcon name="check" />“{item.name}” title
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-            <div className="level-up-actions">
-              <Link to="/home?look=1">Choose my look</Link>
-              <button type="button" onClick={() => setShowLevelUp(false)}>
-                Keep playing
-              </button>
+      {showLevelUp &&
+        levelAfter !== null &&
+        createPortal(
+          <div className="level-up-backdrop">
+            <div
+              className="level-up"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="level-up-title"
+            >
+              <p>Level up!</p>
+              <h2 id="level-up-title">You reached level {levelAfter}</h2>
+              {unlocks.avatars.length + unlocks.titles.length > 0 && (
+                <>
+                  <span>New unlocks:</span>
+                  <ul>
+                    {unlocks.avatars.map((item) => (
+                      <li key={item.id}>
+                        <Sprite sheet={item.sheet} height={64} />
+                        {item.name}
+                      </li>
+                    ))}
+                    {unlocks.titles.map((item) => (
+                      <li key={item.id}>
+                        <PixelIcon name="check" />“{item.name}” title
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              <div className="level-up-actions">
+                <Link to="/home?look=1">Choose my look</Link>
+                <button type="button" onClick={() => setShowLevelUp(false)}>
+                  Keep playing
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </section>
   );
 }

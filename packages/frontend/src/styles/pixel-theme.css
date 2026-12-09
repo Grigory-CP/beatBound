@@ -561,7 +561,7 @@
 /* ---------- Summary, level-up, look picker ---------- */
 
 .battle-page .battle-result-stats div,
-.battle-page .level-up li,
+.level-up-backdrop .level-up li,
 .look-picker .look-option {
   border-radius: 0;
   background: none;
@@ -592,7 +592,7 @@
   );
 }
 
-.battle-page .level-up,
+.level-up-backdrop .level-up,
 .look-picker {
   border-radius: 0;
   background: none;
@@ -603,7 +603,7 @@
   image-rendering: pixelated;
 }
 
-.battle-page .level-up h2,
+.level-up-backdrop .level-up h2,
 .battle-page .battle-result h1,
 .battle-page .battle-result-stats dd,
 .battle-page .battle-result-xp strong,
@@ -612,8 +612,8 @@
 }
 
 .battle-page .battle-result-actions a,
-.battle-page .level-up-actions a,
-.battle-page .level-up-actions button,
+.level-up-backdrop .level-up-actions a,
+.level-up-backdrop .level-up-actions button,
 .look-picker .look-actions button {
   color: white;
   font-family: var(--font-pixel);
@@ -636,7 +636,7 @@
     stretch;
 }
 
-.battle-page .level-up-actions button,
+.level-up-backdrop .level-up-actions button,
 .look-picker .look-actions .look-cancel {
   color: var(--px-ink);
   border-width: var(--px) calc(var(--px) * 2) calc(var(--px) * 5);
