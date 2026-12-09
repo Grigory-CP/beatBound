@@ -552,3 +552,128 @@
   background: linear-gradient(145deg, #8253f1, #542cc4);
   transform: scale(1.12);
 }
+
+.battle-task > * {
+  animation: battle-fade 0.3s ease-out;
+}
+
+@keyframes battle-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.battle-quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 460px;
+  padding: 14px 20px;
+  margin-top: 6px;
+  font-size: 18px;
+  font-weight: 900;
+  color: #8a3b00;
+  background: #fff1d6;
+  border: 2px solid #f6c66b;
+  border-radius: 16px;
+  animation: battle-quiet-pulse 1.2s ease-in-out infinite;
+}
+
+.battle-quiet.is-ready {
+  color: #2f7a43;
+  background: #e6f7ea;
+  border-color: #9ad8a8;
+  animation: none;
+}
+
+@keyframes battle-quiet-pulse {
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+.battle-scoring {
+  display: grid;
+  place-items: center;
+  gap: 16px;
+  min-height: 220px;
+}
+
+.battle-scoring h1 {
+  margin: 0;
+  font-size: 34px;
+  color: #3f2a76;
+}
+
+.battle-spinner {
+  width: 58px;
+  height: 58px;
+  border: 6px solid #ece5ff;
+  border-top-color: #7341e8;
+  border-radius: 50%;
+  animation: battle-spin 0.8s linear infinite;
+}
+
+@keyframes battle-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.battle-task .battle-reveal {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 220px;
+  padding: 18px;
+  color: #3f2a76;
+  background: transparent;
+  box-shadow: none;
+  animation: battle-pop 0.4s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.battle-reveal-score {
+  font-family: var(--font-display);
+  font-size: 84px;
+  font-weight: 900;
+  line-height: 1;
+  color: #e0622f;
+}
+
+.battle-reveal[data-passed="true"] .battle-reveal-score {
+  color: #2f9a4d;
+}
+
+.battle-reveal-label {
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.battle-reveal-detail {
+  font-weight: 700;
+  color: #716684;
+}
+
+.battle-reveal-next {
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #7341e8;
+}
+
+@keyframes battle-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battle-task > *,
+  .battle-quiet,
+  .battle-task .battle-reveal {
+    animation: none;
+  }
+}

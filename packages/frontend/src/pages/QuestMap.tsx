@@ -3,7 +3,6 @@ import {
   Check,
   ChevronLeft,
   Lock,
-  Map,
   Music,
   Sparkles,
   Swords
@@ -11,6 +10,7 @@ import {
 import { Link } from "react-router-dom";
 import { ApiError, apiFetch } from "../api/client";
 import type { LevelsResponse } from "../game/types";
+import PageLoader from "../components/PageLoader";
 import "./QuestMap.css";
 
 export default function QuestMap() {
@@ -53,12 +53,7 @@ export default function QuestMap() {
   }
 
   if (!data) {
-    return (
-      <main className="quest-state" aria-live="polite">
-        <Map size={44} aria-hidden="true" />
-        <h1>Loading your quest map…</h1>
-      </main>
-    );
+    return <PageLoader message="Loading your quest map…" />;
   }
 
   const xpIntoLevel = data.character.xp % 100;

@@ -14,6 +14,7 @@ import { Link } from "react-router-dom";
 import { apiFetch } from "../api/client";
 import Mascot from "../components/Mascot";
 import NoteGlyph from "../components/NoteGlyph";
+import Skeleton from "../components/Skeleton";
 import type { LevelsResponse, QuestLevel } from "../game/types";
 import type { StudentReportResponse } from "../portals/types";
 import "./StudentHome.css";
@@ -65,6 +66,9 @@ export default function StudentHome({
     };
   }, []);
 
+  // Until the data arrives, gray placeholder blocks stand in for numbers
+  // (never a misleading 0 or "Play quest" label).
+  const loading = !error && (!levels || !report || !classroom);
   const completed =
     levels?.levels.filter((level) => level.completed).length ?? 0;
   const nextQuest = levels?.levels.find(
@@ -83,22 +87,38 @@ export default function StudentHome({
         <section className="sh-hero" aria-labelledby="sh-hero-title">
           <div className="sh-hero-text">
             <p className="sh-eyebrow sh-eyebrow-brand">
-              {levels
-                ? `Level ${levels.character.level} · ${levels.character.xp} XP`
-                : "Your musical adventure"}
+              {levels ? (
+                `Level ${levels.character.level} · ${levels.character.xp} XP`
+              ) : (
+                <Skeleton width={150} height={14} />
+              )}
             </p>
             <h1 id="sh-hero-title">Let&rsquo;s make music, {firstName}!</h1>
             <p className="sh-hero-sub">
               Clear quests with 70% accuracy to earn XP and unlock the next
               world.
             </p>
-            <Link to="/quests" className="sh-button-primary">
-              <Play size={18} aria-hidden="true" />
-              {nextQuest ? `Play ${nextQuest.title}` : "Open quest map"}
-            </Link>
+            {levels ? (
+              <Link to="/quests" className="sh-button-primary sh-fade-in">
+                <Play size={18} aria-hidden="true" />
+                {nextQuest ? `Play ${nextQuest.title}` : "Open quest map"}
+              </Link>
+            ) : (
+              <Skeleton
+                className="sh-button-skeleton"
+                width={220}
+                height={50}
+                radius={14}
+              />
+            )}
           </div>
           <NoteGlyph className="sh-hero-note" />
           <CharacterProgress levels={levels} />
+          {loading && (
+            <span className="sr-only" role="status">
+              Loading your progress…
+            </span>
+          )}
         </section>
 
         {error && (
@@ -119,13 +139,25 @@ export default function StudentHome({
             </Link>
           </div>
           {levels ? (
-            <ul className="sh-moves">
+            <ul className="sh-moves sh-fade-in">
               {levels.levels.slice(0, 4).map((level) => (
                 <QuestCard key={level.challenge_id} level={level} />
               ))}
             </ul>
           ) : (
-            <p className="sh-loading">Loading quests…</p>
+            <ul className="sh-moves" role="status" aria-label="Loading quests">
+              {[0, 1, 2, 3].map((index) => (
+                <li key={index}>
+                  <div className="sh-move sh-move-skeleton">
+                    <Skeleton width={48} height={48} radius={14} />
+                    <Skeleton width="40%" height={12} />
+                    <Skeleton width="75%" height={20} />
+                    <Skeleton width="90%" height={13} />
+                    <Skeleton width="55%" height={13} />
+                  </div>
+                </li>
+              ))}
+            </ul>
           )}
         </section>
 
@@ -133,7 +165,13 @@ export default function StudentHome({
           <section className="sh-panel" aria-labelledby="sh-progress-title">
             <div className="sh-panel-head">
               <h2 id="sh-progress-title">Quest progress</h2>
-              <span className="sh-panel-meta">{completed} of 6 cleared</span>
+              <span className="sh-panel-meta">
+                {levels ? (
+                  `${completed} of 6 cleared`
+                ) : (
+                  <Skeleton width={90} height={14} />
+                )}
+              </span>
             </div>
             <div className="sh-real-progress">
               <span
@@ -148,11 +186,23 @@ export default function StudentHome({
               <dl>
                 <div>
                   <dt>Average accuracy</dt>
-                  <dd>{Math.round(report?.report.average_accuracy ?? 0)}%</dd>
+                  <dd>
+                    {report ? (
+                      `${Math.round(report.report.average_accuracy)}%`
+                    ) : (
+                      <Skeleton width={60} height={26} />
+                    )}
+                  </dd>
                 </div>
                 <div>
                   <dt>Battles won</dt>
-                  <dd>{report?.report.battles_won ?? 0}</dd>
+                  <dd>
+                    {report ? (
+                      report.report.battles_won
+                    ) : (
+                      <Skeleton width={40} height={26} />
+                    )}
+                  </dd>
                 </div>
               </dl>
             </div>
@@ -170,10 +220,18 @@ export default function StudentHome({
                 <Trophy size={28} />
               </span>
               <div>
-                <strong>{classroom?.name ?? "Loading classroom…"}</strong>
-                {classroom && <small>Teacher: {classroom.teacher_name}</small>}
-                {classroom && (
-                  <small>Parent code: {classroom.parent_link_code}</small>
+                {classroom ? (
+                  <>
+                    <strong>{classroom.name}</strong>
+                    <small>Teacher: {classroom.teacher_name}</small>
+                    <small>Parent code: {classroom.parent_link_code}</small>
+                  </>
+                ) : (
+                  <>
+                    <Skeleton width={160} height={18} />
+                    <Skeleton width={120} height={12} />
+                    <Skeleton width={140} height={12} />
+                  </>
                 )}
               </div>
               <Link to="/home/leaderboards">
@@ -286,7 +344,11 @@ function CharacterProgress({ levels }: { levels: LevelsResponse | null }) {
       <div className="sh-goal-text">
         <p className="sh-goal-label">Character progress</p>
         <p className="sh-goal-value">
-          Level {levels?.character.level ?? 1} · {xp} XP
+          {levels ? (
+            `Level ${levels.character.level} · ${xp} XP`
+          ) : (
+            <Skeleton width={140} height={22} />
+          )}
         </p>
         <span
           className="sh-meter"

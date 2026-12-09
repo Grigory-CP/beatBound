@@ -6,7 +6,7 @@ import { openMicrophone } from "../audio/microphone";
 import { playNote } from "../audio/tones";
 import Tutorial from "./Tutorial";
 
-vi.mock("../audio/tones", () => ({ playNote: vi.fn(() => 10) }));
+vi.mock("../audio/tones", () => ({ playNote: vi.fn(() => 50) }));
 vi.mock("../audio/microphone", () => ({ openMicrophone: vi.fn() }));
 
 function renderTutorial() {
@@ -38,6 +38,10 @@ describe("First-signup tutorial", () => {
 
     await user.click(screen.getByRole("button", { name: "Play a test note" }));
     expect(playNote).toHaveBeenCalledWith("C4", 1200);
+    expect(screen.getByRole("button", { name: "Playing…" })).toBeDisabled();
+    expect(
+      await screen.findByRole("button", { name: "Play a test note" })
+    ).toBeEnabled();
     await user.click(screen.getByRole("button", { name: "Allow microphone" }));
     expect(await screen.findByText(/We can hear you/)).toBeInTheDocument();
     expect(close).toHaveBeenCalled();

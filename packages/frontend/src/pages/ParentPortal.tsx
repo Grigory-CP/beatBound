@@ -16,6 +16,7 @@ import type {
   GameSettings,
   StudentReportResponse
 } from "../portals/types";
+import { SkeletonRows } from "../components/Skeleton";
 import "./Dashboard.css";
 import "./Portal.css";
 
@@ -221,7 +222,7 @@ export default function ParentPortal({
           </form>
         </section>
       ) : loading && !report ? (
-        <p className="portal-loading">Loading progress…</p>
+        <SkeletonRows rows={3} label="Loading progress" />
       ) : selectedChild && report && settings ? (
         view === "controls" ? (
           <ParentControls

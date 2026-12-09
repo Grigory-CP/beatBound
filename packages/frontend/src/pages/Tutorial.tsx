@@ -114,8 +114,10 @@ function WelcomeStep() {
 function SoundCheckStep() {
   const [mic, setMic] = useState<MicState>("idle");
   const [level, setLevel] = useState(0);
+  const [playing, setPlaying] = useState(false);
   const session = useRef<MicrophoneSession | null>(null);
   const timer = useRef<number | null>(null);
+  const noteTimer = useRef<number | null>(null);
 
   function stopListening() {
     if (timer.current !== null) window.clearInterval(timer.current);
@@ -124,7 +126,19 @@ function SoundCheckStep() {
     session.current = null;
   }
 
-  useEffect(() => stopListening, []);
+  useEffect(
+    () => () => {
+      stopListening();
+      if (noteTimer.current !== null) window.clearTimeout(noteTimer.current);
+    },
+    []
+  );
+
+  function playTestNote() {
+    const duration = playNote("C4", 1200);
+    setPlaying(true);
+    noteTimer.current = window.setTimeout(() => setPlaying(false), duration);
+  }
 
   async function checkMicrophone() {
     setMic("asking");
@@ -163,9 +177,10 @@ function SoundCheckStep() {
         <button
           type="button"
           className="tutorial-secondary"
-          onClick={() => playNote("C4", 1200)}
+          onClick={playTestNote}
+          disabled={playing}
         >
-          Play a test note
+          {playing ? "Playing…" : "Play a test note"}
         </button>
       </div>
 

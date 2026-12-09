@@ -21,6 +21,7 @@ import type {
   GlobalLeaderboardRow,
   StudentReportResponse
 } from "../portals/types";
+import { SkeletonRows } from "../components/Skeleton";
 import "./Dashboard.css";
 import "./Portal.css";
 
@@ -250,7 +251,7 @@ export default function TeacherPortal({
 
       {error && <p className="portal-alert">{error}</p>}
       {loading ? (
-        <p className="portal-loading">Loading classrooms…</p>
+        <SkeletonRows rows={3} label="Loading classrooms" />
       ) : view === "classes" ? (
         <TeacherClasses
           classes={classes}
@@ -557,7 +558,7 @@ function TeacherReports({
                   </ul>
                 </>
               ) : (
-                <p className="portal-muted">Loading student report…</p>
+                <SkeletonRows rows={3} label="Loading student report" />
               )}
             </>
           ) : (

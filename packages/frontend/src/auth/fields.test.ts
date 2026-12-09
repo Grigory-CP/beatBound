@@ -58,7 +58,7 @@ describe("validateFields", () => {
     ])("rejects a class code that is %s", (_, classCode) => {
       const errors = validateFields(
         aboutYou,
-        form({ displayName: "Nova", classCode })
+        form({ displayName: "Nova", lastInitial: "K", classCode })
       );
 
       expect(errors).toEqual({
@@ -71,7 +71,7 @@ describe("validateFields", () => {
       expect(
         validateFields(
           aboutYou,
-          form({ displayName: "Nova", classCode: "K7MP2Q" })
+          form({ displayName: "Nova", lastInitial: "K", classCode: "K7MP2Q" })
         )
       ).toEqual({});
     });
@@ -102,5 +102,24 @@ describe("validateFields", () => {
     expect(
       validateFields(aboutYou, form({ displayName: "Alex", linkCode: "ABC" }))
     ).toEqual({ linkCode: "Invite codes are 8 letters and numbers." });
+  });
+});
+
+describe("student last initial", () => {
+  const [aboutYou] = SIGNUP_STEPS.student;
+
+  it("needs exactly one letter", () => {
+    expect(
+      validateFields(
+        aboutYou,
+        form({ displayName: "Nova", lastInitial: "", classCode: "K7MP2Q" })
+      )
+    ).toEqual({ lastInitial: "Please enter one letter." });
+    expect(
+      validateFields(
+        aboutYou,
+        form({ displayName: "Nova", lastInitial: "7", classCode: "K7MP2Q" })
+      )
+    ).toEqual({ lastInitial: "Please enter one letter." });
   });
 });

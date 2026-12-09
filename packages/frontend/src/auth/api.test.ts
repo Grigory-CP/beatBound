@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "../api/client";
-import { loginBody, mapAuthError } from "./api";
+import { loginBody, mapAuthError, studentDisplayName } from "./api";
 import { EMPTY_FORM } from "./fields";
 
 describe("mapAuthError", () => {
@@ -93,5 +93,17 @@ describe("loginBody", () => {
       identifier: "samira@school.test",
       password: " keep spaces "
     });
+  });
+});
+
+describe("studentDisplayName", () => {
+  it("adds the last initial as a capital letter and a period", () => {
+    expect(
+      studentDisplayName({
+        ...EMPTY_FORM,
+        displayName: " Nova ",
+        lastInitial: "k"
+      })
+    ).toBe("Nova K.");
   });
 });

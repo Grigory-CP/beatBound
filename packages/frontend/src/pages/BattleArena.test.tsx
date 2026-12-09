@@ -229,11 +229,15 @@ describe("Battle arena", () => {
       noisy: false
     });
     await user.click(screen.getByRole("button", { name: "Check my note" }));
+    expect(await screen.findByText("Scoring…")).toBeInTheDocument();
     expect(
       await screen.findByText(
-        /Heard C5 .* on pitch \(another octave counts too\)/
+        /Heard C5 .* on pitch \(another octave counts too\)/,
+        {},
+        { timeout: 3000 }
       )
     ).toBeInTheDocument();
+    expect(screen.getByText("100%")).toBeInTheDocument();
     const turnCall = fetchMock.mock.calls.find(
       ([input]) => String(input) === "/api/battles/7/turns"
     );
@@ -310,8 +314,13 @@ describe("Battle arena", () => {
     await user.click(sing);
 
     expect(
-      await screen.findByText(`${shown[0]} on pitch · ${shown[1]} missed`)
+      await screen.findByText(
+        `${shown[0]} on pitch · ${shown[1]} missed`,
+        {},
+        { timeout: 3000 }
+      )
     ).toBeInTheDocument();
+    expect(screen.getByText("Keep going!")).toBeInTheDocument();
     const turnCall = fetchMock.mock.calls.find(
       ([input]) => String(input) === "/api/battles/7/turns"
     );

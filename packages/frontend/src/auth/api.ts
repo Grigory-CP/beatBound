@@ -16,7 +16,8 @@ export function signupBody(role: Role, form: AuthForm) {
       return {
         username: form.username.trim().toLowerCase(),
         password: form.password,
-        displayName,
+        // First name plus last initial ("Nova K."), shown on leaderboards.
+        displayName: studentDisplayName(form),
         classCode: form.classCode
       };
     case "teacher":
@@ -29,6 +30,12 @@ export function signupBody(role: Role, form: AuthForm) {
     case "parent":
       return { email: form.email.trim(), password: form.password, displayName };
   }
+}
+
+export function studentDisplayName(form: AuthForm) {
+  const first = form.displayName.trim();
+  const initial = form.lastInitial.trim().charAt(0).toUpperCase();
+  return initial ? `${first} ${initial}.` : first;
 }
 
 export function loginBody(role: Role, form: AuthForm) {

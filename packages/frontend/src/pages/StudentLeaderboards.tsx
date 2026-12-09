@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, Medal, Music, Trophy } from "lucide-react";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../api/client";
+import Skeleton, { SkeletonRows } from "../components/Skeleton";
 import type {
   ClassroomLeaderboardRow,
   GlobalLeaderboardRow
@@ -9,7 +10,8 @@ import type {
 import "./StudentLeaderboards.css";
 
 export default function StudentLeaderboards() {
-  const [classroomName, setClassroomName] = useState("Your classroom");
+  const [classroomName, setClassroomName] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
   const [classRows, setClassRows] = useState<ClassroomLeaderboardRow[]>([]);
   const [globalRows, setGlobalRows] = useState<GlobalLeaderboardRow[]>([]);
   const [ownClassId, setOwnClassId] = useState<number | null>(null);
@@ -34,9 +36,12 @@ export default function StudentLeaderboards() {
       setOwnClassId(classroom.classroom.class_id);
       setClassRows(local.leaderboard);
       setGlobalRows(global.leaderboard);
+      setLoading(false);
     }
     load().catch(() => {
-      if (active) setError("Leaderboards could not be loaded.");
+      if (!active) return;
+      setError("Leaderboards could not be loaded.");
+      setLoading(false);
     });
     return () => {
       active = false;
@@ -62,8 +67,12 @@ export default function StudentLeaderboards() {
         </section>
         {error && <p className="student-board-error">{error}</p>}
         <div className="student-board-grid">
-          <Ranking title={classroomName} rows={classRows} />
-          <GlobalRanking rows={globalRows} ownClassId={ownClassId} />
+          <Ranking title={classroomName} rows={classRows} loading={loading} />
+          <GlobalRanking
+            rows={globalRows}
+            ownClassId={ownClassId}
+            loading={loading}
+          />
         </div>
       </main>
     </div>
@@ -72,16 +81,22 @@ export default function StudentLeaderboards() {
 
 function Ranking({
   title,
-  rows
+  rows,
+  loading
 }: {
-  title: string;
+  title: string | null;
   rows: ClassroomLeaderboardRow[];
+  loading: boolean;
 }) {
   return (
     <section className="student-board-card">
-      <h2>{title}</h2>
+      <h2>
+        {title ??
+          (loading ? <Skeleton width={180} height={26} /> : "Your classroom")}
+      </h2>
       <p>Your class</p>
-      <ol>
+      {loading && <SkeletonRows rows={5} label="Loading your class ranks" />}
+      <ol className="student-board-list">
         {rows.map((row) => (
           <li key={row.user_id} data-me={row.is_me}>
             <span className="student-board-rank">
@@ -95,23 +110,26 @@ function Ranking({
           </li>
         ))}
       </ol>
-      {!rows.length && <span>No quest scores yet.</span>}
+      {!loading && !rows.length && <span>No quest scores yet.</span>}
     </section>
   );
 }
 
 function GlobalRanking({
   rows,
-  ownClassId
+  ownClassId,
+  loading
 }: {
   rows: GlobalLeaderboardRow[];
   ownClassId: number | null;
+  loading: boolean;
 }) {
   return (
     <section className="student-board-card">
       <h2>Top classrooms</h2>
       <p>Across beatBound</p>
-      <ol>
+      {loading && <SkeletonRows rows={5} label="Loading top classrooms" />}
+      <ol className="student-board-list">
         {rows.slice(0, 10).map((row) => (
           <li key={row.class_id} data-me={row.class_id === ownClassId}>
             <span className="student-board-rank">#{row.rank}</span>
@@ -123,7 +141,7 @@ function GlobalRanking({
           </li>
         ))}
       </ol>
-      {!rows.length && <span>No classroom scores yet.</span>}
+      {!loading && !rows.length && <span>No classroom scores yet.</span>}
     </section>
   );
 }

@@ -10,7 +10,8 @@ import {
   Shield,
   Swords,
   Trophy,
-  Volume2
+  Volume2,
+  VolumeX
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { ApiError, apiFetch } from "../api/client";
@@ -55,6 +56,7 @@ import type {
   RhythmConfig,
   TurnResult
 } from "../game/types";
+import PageLoader from "../components/PageLoader";
 import "./BattleArena.css";
 
 type Feedback = { message: string; accuracy: number };
@@ -84,6 +86,20 @@ const REFERENCE_NOTE_MS = 1500;
 /** In a sequence, each note's window is its hold time plus this much. */
 const SEQUENCE_EXTRA_MS = 1000;
 const SEQUENCE_PREVIEW_NOTE_MS = 700;
+
+/** "Scoring…" stays up at least this long, so the step is visible. */
+export const SCORING_MIN_MS = 600;
+/** How long the round's score is shown before the next round appears. */
+export const REVEAL_MS = 2200;
+
+const wait = (ms: number) =>
+  new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
+/** Resolve with the promise's value, but no sooner than ms. */
+async function atLeast<T>(promise: Promise<T>, ms: number): Promise<T> {
+  const [value] = await Promise.all([promise, wait(ms)]);
+  return value;
+}
 
 function healthPercent(current: number, maximum: number) {
   return Math.max(0, Math.min(100, (current / maximum) * 100));
@@ -116,6 +132,8 @@ export default function BattleArena() {
   );
   const [activeCue, setActiveCue] = useState<number | null>(null);
   const [playingNote, setPlayingNote] = useState(false);
+  const [scoring, setScoring] = useState(false);
+  const [reveal, setReveal] = useState<Feedback | null>(null);
 
   const leaving = useRef(false);
   const timers = useRef<number[]>([]);
@@ -226,24 +244,34 @@ export default function BattleArena() {
   async function submitRound(accuracy: number, message: string) {
     if (!battle) return;
     setBusy(true);
+    setScoring(true);
     setError(null);
     try {
-      const response = await apiFetch<TurnResult>(
-        `/api/battles/${battle.battle_id}/turns`,
-        {
+      const response = await atLeast(
+        apiFetch<TurnResult>(`/api/battles/${battle.battle_id}/turns`, {
           method: "POST",
           body: JSON.stringify({
             accuracy: Math.round(accuracy * 100) / 100,
             score: Math.round(accuracy * 10)
           })
-        }
+        }),
+        SCORING_MIN_MS
       );
+      if (leaving.current) return;
       setBattle(response.battle);
       setResult(response.level_result);
       setFeedback({ accuracy, message });
+      // Show the score big for a moment, then fade into the next round.
+      if (response.battle.status !== "COMPLETED") {
+        setReveal({ accuracy, message });
+        timers.current.push(
+          window.setTimeout(() => setReveal(null), REVEAL_MS)
+        );
+      }
     } catch {
       setError("That round could not be saved. Please try it again.");
     } finally {
+      setScoring(false);
       setBusy(false);
     }
   }
@@ -540,7 +568,7 @@ export default function BattleArena() {
   if (error && !level) {
     return <BattleState message={error} />;
   }
-  if (!level) return <BattleState message="Loading battle…" />;
+  if (!level) return <PageLoader message="Loading battle…" />;
 
   const rhythmConfig =
     level.type === "RHYTHM" ? (level.config as RhythmConfig) : null;
@@ -628,7 +656,32 @@ export default function BattleArena() {
             </section>
 
             <section className="battle-task" aria-live="polite">
-              {battle.status === "PAUSED" ? (
+              {scoring ? (
+                <div className="battle-scoring" role="status">
+                  <span className="battle-spinner" aria-hidden="true" />
+                  <h1>Scoring…</h1>
+                </div>
+              ) : reveal ? (
+                <button
+                  type="button"
+                  className="battle-reveal"
+                  data-passed={reveal.accuracy >= 70}
+                  onClick={() => setReveal(null)}
+                >
+                  <span className="battle-reveal-score">
+                    {Math.round(reveal.accuracy)}%
+                  </span>
+                  <span className="battle-reveal-label">
+                    {reveal.accuracy >= 90
+                      ? "Amazing!"
+                      : reveal.accuracy >= 70
+                        ? "Nice hit!"
+                        : "Keep going!"}
+                  </span>
+                  <span className="battle-reveal-detail">{reveal.message}</span>
+                  <span className="battle-reveal-next">Next round →</span>
+                </button>
+              ) : battle.status === "PAUSED" ? (
                 <>
                   <Pause size={42} aria-hidden="true" />
                   <h1>Battle paused</h1>
@@ -676,7 +729,7 @@ export default function BattleArena() {
                   {notice}
                 </p>
               )}
-              {feedback && (
+              {feedback && !reveal && !scoring && (
                 <p className="battle-feedback">
                   <strong>{Math.round(feedback.accuracy)}% accurate</strong>
                   {feedback.message}
@@ -738,7 +791,16 @@ function PitchTask({
         >
           {capture.seconds}
         </h1>
-        <span className="battle-help">Stay quiet while we check the room.</span>
+        {capture.seconds > 1 ? (
+          <span className="battle-quiet" role="status">
+            <VolumeX size={22} aria-hidden="true" />
+            Shh! Stay quiet, we're checking the room's noise.
+          </span>
+        ) : (
+          <span className="battle-quiet is-ready" role="status">
+            Breathe in… get ready!
+          </span>
+        )}
       </>
     );
   }
