@@ -447,6 +447,28 @@
   margin: 0;
 }
 
+.portal-archive-confirm.is-warning {
+  border-left: 4px solid var(--danger, #b3261e);
+}
+
+.portal-archived-note {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.portal-archived-note > .portal-archive-confirm {
+  justify-self: stretch;
+  margin-top: 0;
+}
+
+.portal-archived-note > p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
 .portal-archive-confirm > div {
   display: flex;
   flex-wrap: wrap;

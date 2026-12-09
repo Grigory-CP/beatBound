@@ -251,8 +251,10 @@ export default function StudentHome({
               <div>
                 {classroom ? (
                   <>
-                    <strong>{classroom.name}</strong>
-                    <small>Teacher: {classroom.teacher_name}</small>
+                    <strong>{classroom.name ?? "No class yet"}</strong>
+                    {classroom.teacher_name && (
+                      <small>Teacher: {classroom.teacher_name}</small>
+                    )}
                     <small>Parent code: {classroom.parent_link_code}</small>
                   </>
                 ) : (
@@ -269,6 +271,7 @@ export default function StudentHome({
             </div>
             {classroom?.is_active === false && (
               <ClassEnded
+                classroom={classroom}
                 onJoined={(next) => {
                   setClassroom(next);
                   setJoinedName(next.name);

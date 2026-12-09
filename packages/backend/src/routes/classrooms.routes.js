@@ -1,15 +1,27 @@
 import { Router } from "express";
 import {
   createClassroom,
+  deleteClassroom,
   getRoster,
   getStudentClassroom,
   INVALID_CLASS_CODE_MESSAGE,
-  joinClassroom
+  joinClassroom,
+  purgeExpiredClassrooms
 } from "../services/classrooms.service.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { AppError } from "../errors.js";
 
 const router = Router();
+const CLASSROOM_COLUMNS =
+  "class_id, name, class_code, is_active, archived_at, created_at";
+
+function parseClassId(raw) {
+  const id = Number(raw);
+  if (!/^\d+$/.test(raw) || !Number.isSafeInteger(id) || id <= 0) {
+    throw new AppError(400, "invalid_id");
+  }
+  return id;
+}
 
 router.post(
   "/",
@@ -29,10 +41,12 @@ router.post(
 
 router.get("/", requireAuth, requireRole("TEACHER"), async (req, res, next) => {
   try {
+    // Archived classrooms past their 30 days are deleted first.
+    await purgeExpiredClassrooms();
     // RLS is the real guard; this filter is defense in depth.
     const { data, error } = await req.supabase
       .from("classrooms")
-      .select("class_id, name, class_code, is_active, created_at")
+      .select(CLASSROOM_COLUMNS)
       .eq("teacher_id", req.user.id)
       .order("created_at");
     if (error) throw error;
@@ -97,7 +111,7 @@ router.get(
 
       const { data: classroom, error } = await req.supabase
         .from("classrooms")
-        .select("class_id, name, class_code, is_active, created_at")
+        .select(CLASSROOM_COLUMNS)
         .eq("class_id", id)
         .maybeSingle();
       if (error) throw error;
@@ -145,12 +159,26 @@ router.patch(
         .from("classrooms")
         .update(fields)
         .eq("class_id", id)
-        .select("class_id, name, class_code, is_active, created_at")
+        .select(CLASSROOM_COLUMNS)
         .maybeSingle();
       if (error) throw error;
       if (!classroom) throw new AppError(404, "classroom_not_found");
 
       res.json({ classroom });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+router.delete(
+  "/:id",
+  requireAuth,
+  requireRole("TEACHER"),
+  async (req, res, next) => {
+    try {
+      const id = parseClassId(req.params.id);
+      res.json(await deleteClassroom(req.user.id, id));
     } catch (err) {
       next(err);
     }

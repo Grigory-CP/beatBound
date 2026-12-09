@@ -26,6 +26,7 @@ export default function StudentLeaderboards({
   const [classRows, setClassRows] = useState<ClassroomLeaderboardRow[]>([]);
   const [globalRows, setGlobalRows] = useState<GlobalLeaderboardRow[]>([]);
   const [ownClassId, setOwnClassId] = useState<number | null>(null);
+  const [noClass, setNoClass] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -33,17 +34,23 @@ export default function StudentLeaderboards({
     async function load() {
       const [classroom, global] = await Promise.all([
         apiFetch<{
-          classroom: { class_id: number; name: string; teacher_name: string };
+          classroom: { class_id: number | null; name: string | null };
         }>("/api/classrooms/mine"),
         apiFetch<{ leaderboard: GlobalLeaderboardRow[] }>(
           "/api/leaderboards/global"
         )
       ]);
-      const local = await apiFetch<{
-        leaderboard: ClassroomLeaderboardRow[];
-      }>(`/api/leaderboards/classroom/${classroom.classroom.class_id}`);
+      // A student whose class was deleted has no class leaderboard.
+      const classId = classroom.classroom.class_id;
+      const local =
+        classId === null
+          ? { leaderboard: [] }
+          : await apiFetch<{
+              leaderboard: ClassroomLeaderboardRow[];
+            }>(`/api/leaderboards/classroom/${classId}`);
       if (!active) return;
-      setClassroomName(classroom.classroom.name);
+      setNoClass(classId === null);
+      setClassroomName(classroom.classroom.name ?? "No class yet");
       setOwnClassId(classroom.classroom.class_id);
       setClassRows(local.leaderboard);
       setGlobalRows(global.leaderboard);
@@ -73,7 +80,12 @@ export default function StudentLeaderboards({
         </section>
         {error && <p className="student-board-error">{error}</p>}
         <div className="student-board-grid">
-          <Ranking title={classroomName} rows={classRows} loading={loading} />
+          <Ranking
+            title={classroomName}
+            rows={classRows}
+            loading={loading}
+            noClass={noClass}
+          />
           <GlobalRanking
             rows={globalRows}
             ownClassId={ownClassId}
@@ -89,11 +101,13 @@ export default function StudentLeaderboards({
 function Ranking({
   title,
   rows,
-  loading
+  loading,
+  noClass = false
 }: {
   title: string | null;
   rows: ClassroomLeaderboardRow[];
   loading: boolean;
+  noClass?: boolean;
 }) {
   return (
     <section className="student-board-card">
@@ -126,7 +140,13 @@ function Ranking({
           </li>
         ))}
       </ol>
-      {!loading && !rows.length && <span>No quest scores yet.</span>}
+      {!loading && !rows.length && (
+        <span>
+          {noClass
+            ? "Join a class with a code from your teacher to see your class ranks."
+            : "No quest scores yet."}
+        </span>
+      )}
     </section>
   );
 }

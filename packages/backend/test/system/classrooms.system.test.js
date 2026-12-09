@@ -132,6 +132,7 @@ describe("teacher creates and lists classrooms", () => {
 
   describe("GET /api/classrooms", () => {
     it("lists the teacher's classrooms through the user-scoped client", async () => {
+      adminSupabase.rpc.mockResolvedValue({ data: 0, error: null });
       const query = fakeQuery({ data: [ROOM_101], error: null });
       const userClient = { from: vi.fn(() => query) };
       createUserClient.mockReturnValue(userClient);
@@ -146,6 +147,27 @@ describe("teacher creates and lists classrooms", () => {
       expect(createUserClient).toHaveBeenCalledWith(TEACHER.token);
       expect(userClient.from).toHaveBeenCalledWith("classrooms");
       expect(query.eq).toHaveBeenCalledWith("teacher_id", TEACHER.id);
+      // Classrooms archived more than 30 days ago are deleted first.
+      expect(adminSupabase.rpc).toHaveBeenCalledWith(
+        "purge_expired_classrooms"
+      );
+    });
+
+    it("still lists the classrooms when the 30-day purge fails", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      adminSupabase.rpc.mockResolvedValue({
+        data: null,
+        error: { message: "timeout" }
+      });
+      const query = fakeQuery({ data: [ROOM_101], error: null });
+      createUserClient.mockReturnValue({ from: vi.fn(() => query) });
+
+      const res = await request(app)
+        .get("/api/classrooms")
+        .set("Cookie", asUser(TEACHER));
+
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({ classrooms: [ROOM_101] });
     });
 
     it("returns 403 forbidden for a student", async () => {
@@ -241,6 +263,7 @@ describe("teacher creates and lists classrooms", () => {
     }
 
     it("moves a student from an archived class into the new one", async () => {
+      adminSupabase.rpc.mockResolvedValue({ data: 0, error: null });
       const tables = joinTables({ currentActive: false, codeMatch: true });
 
       const res = await request(app)
@@ -255,6 +278,7 @@ describe("teacher creates and lists classrooms", () => {
           name: "Room 202",
           teacher_name: TEACHER.displayName,
           is_active: true,
+          archived_at: null,
           parent_link_code: "PARENT12"
         }
       });
@@ -323,6 +347,151 @@ describe("teacher creates and lists classrooms", () => {
         .send({ class_code: "R2D2C3" });
 
       expect(res.status).toBe(401);
+    });
+  });
+
+  describe("DELETE /api/classrooms/:id", () => {
+    function classroomsTable(row) {
+      const lookup = fakeQuery({ data: row, error: null });
+      const del = fakeQuery({ data: null, error: null });
+      const queue = [lookup, del];
+      const fallback = adminSupabase.from.getMockImplementation();
+      adminSupabase.from.mockImplementation((table) =>
+        table === "classrooms" ? queue.shift() : fallback(table)
+      );
+      return { lookup, del };
+    }
+
+    it("deletes the teacher's archived classroom", async () => {
+      const { lookup, del } = classroomsTable({
+        class_id: 7,
+        is_active: false
+      });
+
+      const res = await request(app)
+        .delete("/api/classrooms/7")
+        .set("Cookie", asUser(TEACHER));
+
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({ class_id: 7, deleted: true });
+      expect(lookup.eq).toHaveBeenCalledWith("teacher_id", TEACHER.id);
+      expect(del.delete).toHaveBeenCalled();
+      expect(del.eq).toHaveBeenCalledWith("class_id", 7);
+      expect(del.eq).toHaveBeenCalledWith("teacher_id", TEACHER.id);
+    });
+
+    it("returns 409 class_active for a classroom that isn't archived", async () => {
+      const { del } = classroomsTable({ class_id: 7, is_active: true });
+
+      const res = await request(app)
+        .delete("/api/classrooms/7")
+        .set("Cookie", asUser(TEACHER));
+
+      expect(res.status).toBe(409);
+      expect(res.body).toEqual({
+        error: "class_active",
+        message: "Archive the class before deleting it"
+      });
+      expect(del.delete).not.toHaveBeenCalled();
+    });
+
+    it("returns 404 classroom_not_found for another teacher's classroom", async () => {
+      const { del } = classroomsTable(null);
+
+      const res = await request(app)
+        .delete("/api/classrooms/8")
+        .set("Cookie", asUser(TEACHER));
+
+      expect(res.status).toBe(404);
+      expect(res.body).toMatchObject({ error: "classroom_not_found" });
+      expect(del.delete).not.toHaveBeenCalled();
+    });
+
+    it("returns 400 invalid_id for a malformed id", async () => {
+      const res = await request(app)
+        .delete("/api/classrooms/abc")
+        .set("Cookie", asUser(TEACHER));
+
+      expect(res.status).toBe(400);
+      expect(adminSupabase.from).not.toHaveBeenCalledWith("classrooms");
+    });
+
+    it("returns 403 forbidden for a student", async () => {
+      const res = await request(app)
+        .delete("/api/classrooms/7")
+        .set("Cookie", asUser(STUDENT));
+
+      expect(res.status).toBe(403);
+    });
+  });
+
+  describe("GET /api/classrooms/mine", () => {
+    beforeEach(() => {
+      adminSupabase.rpc.mockResolvedValue({ data: 0, error: null });
+    });
+
+    function mineTables(student, classroom) {
+      const fallback = adminSupabase.from.getMockImplementation();
+      const tables = {
+        students: fakeQuery({ data: student, error: null }),
+        classrooms: fakeQuery({ data: classroom, error: null })
+      };
+      adminSupabase.from.mockImplementation((table) =>
+        table in tables ? tables[table] : fallback(table)
+      );
+      return tables;
+    }
+
+    it("returns an archived classroom with the day it was archived", async () => {
+      mineTables(
+        { classroom_id: 7, parent_link_code: "PARENT12" },
+        {
+          class_id: 7,
+          name: "Room 101",
+          teacher_id: TEACHER.id,
+          is_active: false,
+          archived_at: "2026-12-01T10:00:00Z"
+        }
+      );
+
+      const res = await request(app)
+        .get("/api/classrooms/mine")
+        .set("Cookie", asUser(STUDENT));
+
+      expect(res.status).toBe(200);
+      expect(res.body.classroom).toEqual({
+        class_id: 7,
+        name: "Room 101",
+        teacher_name: TEACHER.displayName,
+        is_active: false,
+        archived_at: "2026-12-01T10:00:00Z",
+        parent_link_code: "PARENT12"
+      });
+      expect(adminSupabase.rpc).toHaveBeenCalledWith(
+        "purge_expired_classrooms"
+      );
+    });
+
+    it("returns no classroom, but the parent code, after the class was deleted", async () => {
+      const tables = mineTables(
+        { classroom_id: null, parent_link_code: "PARENT12" },
+        null
+      );
+
+      const res = await request(app)
+        .get("/api/classrooms/mine")
+        .set("Cookie", asUser(STUDENT));
+
+      expect(res.status).toBe(200);
+      expect(res.body.classroom).toEqual({
+        class_id: null,
+        name: null,
+        teacher_name: null,
+        is_active: false,
+        archived_at: null,
+        parent_link_code: "PARENT12"
+      });
+      expect(tables.classrooms.select).not.toHaveBeenCalled();
     });
   });
 });

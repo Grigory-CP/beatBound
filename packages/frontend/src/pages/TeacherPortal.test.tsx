@@ -1,8 +1,8 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
-import { requestsSent, stubApi } from "../test/fakeApi";
+import { requestsSent, stubApi, type FakeResponse } from "../test/fakeApi";
 import TeacherPortal from "./TeacherPortal";
 
 const STUDENT_ID = "11111111-1111-4111-8111-111111111111";
@@ -137,7 +137,8 @@ describe("Teacher archives and restores classes", () => {
       class_id: 7,
       name: "Rhythm Explorers",
       class_code: "K7MP2Q",
-      is_active: isActive
+      is_active: isActive,
+      archived_at: isActive ? null : "2026-12-01T12:00:00Z"
     };
     return {
       "GET /api/classrooms": { status: 200, body: { classrooms: [room] } },
@@ -200,7 +201,7 @@ describe("Teacher archives and restores classes", () => {
       name: "Archive Rhythm Explorers?"
     });
     expect(confirm).toHaveTextContent(
-      "Students keep their progress and can still play; the class code stops working. You can restore it later."
+      "Students keep their progress and can still play; the class code stops working. You can restore it within 30 days; after that it is deleted automatically."
     );
     expect(requestsSent(fetchMock)).not.toContain("PATCH /api/classrooms/7");
 
@@ -244,5 +245,43 @@ describe("Teacher archives and restores classes", () => {
         String(input) === "/api/classrooms/7" && init?.method === "PATCH"
     );
     expect(JSON.parse(String(patch?.[1]?.body))).toEqual({ is_active: true });
+  });
+
+  it("shows when an archived class is deleted and warns before deleting it", async () => {
+    const routes: Record<string, FakeResponse> = {
+      ...classRoutes(false),
+      "DELETE /api/classrooms/7": {
+        status: 200,
+        body: { class_id: 7, deleted: true }
+      }
+    };
+    const fetchMock = stubApi(routes);
+    const user = userEvent.setup();
+    renderClasses();
+
+    expect(
+      await screen.findByText(/Deleted automatically on Dec 31, 2026/)
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Delete class" }));
+    const warning = screen.getByRole("group", {
+      name: "Delete Rhythm Explorers?"
+    });
+    expect(warning).toHaveTextContent("This can't be undone.");
+    expect(warning).toHaveTextContent(
+      "they will no longer see Rhythm Explorers, its teacher or its class leaderboard"
+    );
+    expect(requestsSent(fetchMock)).not.toContain("DELETE /api/classrooms/7");
+
+    routes["GET /api/classrooms"] = { status: 200, body: { classrooms: [] } };
+    await user.click(
+      within(warning).getByRole("button", {
+        name: "Delete Rhythm Explorers for good"
+      })
+    );
+
+    expect(requestsSent(fetchMock)).toContain("DELETE /api/classrooms/7");
+    await waitFor(() =>
+      expect(screen.queryByText("Rhythm Explorers")).not.toBeInTheDocument()
+    );
   });
 });

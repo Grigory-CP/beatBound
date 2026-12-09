@@ -257,5 +257,53 @@ describe("Student dashboard", () => {
       });
       expect(requestsSent(fetchMock)).toContain("PATCH /api/classrooms/mine");
     });
+
+    it("says when an archived class disappears", async () => {
+      renderHome({
+        "GET /api/classrooms/mine": {
+          status: 200,
+          body: {
+            classroom: {
+              ...archived["GET /api/classrooms/mine"].body.classroom,
+              archived_at: "2026-12-01T12:00:00Z"
+            }
+          }
+        }
+      });
+
+      expect(
+        await screen.findByText(
+          /On Dec 31, 2026 this class disappears from your dashboard\./
+        )
+      ).toBeInTheDocument();
+    });
+
+    it("shows the deleted-class note and still shows the parent code", async () => {
+      renderHome({
+        "GET /api/classrooms/mine": {
+          status: 200,
+          body: {
+            classroom: {
+              class_id: null,
+              name: null,
+              teacher_name: null,
+              is_active: false,
+              archived_at: null,
+              parent_link_code: "PARENT88"
+            }
+          }
+        }
+      });
+
+      expect(
+        await screen.findByText("Your teacher deleted your class.")
+      ).toBeInTheDocument();
+      expect(screen.getByText("No class yet")).toBeInTheDocument();
+      expect(screen.queryByText(/Teacher:/)).not.toBeInTheDocument();
+      expect(screen.getByLabelText("Parent code")).toHaveTextContent(
+        "PARENT88"
+      );
+      expect(screen.getByLabelText("New class code")).toBeInTheDocument();
+    });
   });
 });

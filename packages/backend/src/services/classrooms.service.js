@@ -39,7 +39,56 @@ export async function getRoster(classId) {
     .sort((a, b) => a.display_name.localeCompare(b.display_name));
 }
 
+// Archived classrooms are deleted 30 days after archiving (migration
+// 20261209000500). There is no scheduler: the backend runs the purge before
+// it shows classrooms to a teacher or a student. A failed purge is logged and
+// never blocks the page; the next request tries again.
+export const DAYS_BEFORE_DELETE = 30;
+
+export async function purgeExpiredClassrooms() {
+  try {
+    const { error } = await adminSupabase.rpc("purge_expired_classrooms");
+    if (error) console.error(error);
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+// A teacher deletes one of their archived classrooms for good. Students stay
+// (their classroom becomes null; XP, character and reports are kept) and can
+// join a new classroom with a code. 409 class_active while it is still active,
+// so deleting always takes two steps: archive, then delete.
+export async function deleteClassroom(teacherId, classId) {
+  const { data: classroom, error } = await adminSupabase
+    .from("classrooms")
+    .select("class_id, is_active")
+    .eq("class_id", classId)
+    .eq("teacher_id", teacherId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!classroom) throw new AppError(404, "classroom_not_found");
+  if (classroom.is_active) {
+    throw new AppError(
+      409,
+      "class_active",
+      "Archive the class before deleting it"
+    );
+  }
+
+  const { error: deleteError } = await adminSupabase
+    .from("classrooms")
+    .delete()
+    .eq("class_id", classId)
+    .eq("teacher_id", teacherId);
+  if (deleteError) throw deleteError;
+  return { class_id: classId, deleted: true };
+}
+
+// The student's classroom. After their classroom was deleted, every classroom
+// field is null (is_active false) and only the parent link code is set.
 export async function getStudentClassroom(studentId) {
+  await purgeExpiredClassrooms();
+
   const { data: student, error: studentError } = await adminSupabase
     .from("students")
     .select("classroom_id, parent_link_code")
@@ -48,13 +97,23 @@ export async function getStudentClassroom(studentId) {
   if (studentError) throw studentError;
   if (!student) throw new AppError(404, "classroom_not_found");
 
+  const noClassroom = {
+    class_id: null,
+    name: null,
+    teacher_name: null,
+    is_active: false,
+    archived_at: null,
+    parent_link_code: student.parent_link_code
+  };
+  if (student.classroom_id == null) return noClassroom;
+
   const { data: classroom, error: classroomError } = await adminSupabase
     .from("classrooms")
-    .select("class_id, name, teacher_id, is_active")
+    .select("class_id, name, teacher_id, is_active, archived_at")
     .eq("class_id", student.classroom_id)
     .maybeSingle();
   if (classroomError) throw classroomError;
-  if (!classroom) throw new AppError(404, "classroom_not_found");
+  if (!classroom) return noClassroom;
 
   const { data: teacher, error: teacherError } = await adminSupabase
     .from("users")
@@ -69,6 +128,7 @@ export async function getStudentClassroom(studentId) {
     name: classroom.name,
     teacher_name: teacher.display_name,
     is_active: classroom.is_active,
+    archived_at: classroom.archived_at ?? null,
     parent_link_code: student.parent_link_code
   };
 }
