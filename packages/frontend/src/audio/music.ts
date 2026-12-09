@@ -1,24 +1,71 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { audioContext } from "./tones";
 
-// Background music. Each track is one looping MP3 in public/music/; replace a
-// file with another MP3 of the same name to change the song. Tracks
-// crossfade when the screen changes, and gameplay can "duck" the music:
-// lower it under a reference note, or fade it out while the microphone
-// listens or a rhythm round runs (a song at another tempo would throw off
-// tapping). Browsers only allow audio after the first click or key press, so
-// the music starts then. Muting is remembered on this device.
+// Background music. Each screen type ("scene") has a few songs to choose
+// from; each song is one looping MP3 in public/music/ named <scene>-<n>.mp3.
+// Replace a file with another MP3 of the same name to change a song. Songs
+// crossfade when the screen or the chosen song changes, and gameplay can
+// "duck" the music: lower it under a reference note, or fade it out while
+// the microphone listens or a rhythm round runs (a song at another tempo
+// would throw off tapping). Browsers only allow audio after the first click
+// or key press, so the music starts then. Mute, volume and song choices are
+// remembered on this device.
 
 export type Track = "lobby" | "student" | "battle" | "calm";
 
-const VOLUME = 0.35;
+export interface Song {
+  id: string;
+  title: string;
+}
+
+export const MUSIC_LIBRARY: Record<Track, Song[]> = {
+  lobby: [
+    { id: "lobby-1", title: "Morning Melody" },
+    { id: "lobby-2", title: "Sunny Steps" },
+    { id: "lobby-3", title: "Pixel Parade" }
+  ],
+  student: [
+    { id: "student-1", title: "Quest Bounce" },
+    { id: "student-2", title: "Level Up" },
+    { id: "student-3", title: "Hometown Groove" }
+  ],
+  battle: [
+    { id: "battle-1", title: "Boss Rush" },
+    { id: "battle-2", title: "Monster March" },
+    { id: "battle-3", title: "Final Stand" }
+  ],
+  calm: [
+    { id: "calm-1", title: "Quiet Study" },
+    { id: "calm-2", title: "Soft Focus" },
+    { id: "calm-3", title: "Evening Notes" }
+  ]
+};
+
+export const SCENE_LABEL: Record<Track, string> = {
+  lobby: "Lobby music",
+  student: "Dashboard music",
+  battle: "Battle music",
+  calm: "Background music"
+};
+
+/** Loudest music gain (slider at 100%); the default slider is 50%. */
+const MAX_GAIN = 0.7;
+const DEFAULT_VOLUME = 0.5;
 const FADE_SECONDS = 1.2;
 const DUCK_TIME_CONSTANT = 0.15;
-const MUTE_KEY = "bb_music_muted";
+const STORAGE_KEY = "bb_music_settings";
 
 interface Channel {
   element: HTMLAudioElement;
   gain: GainNode;
+}
+
+export interface MusicState {
+  muted: boolean;
+  /** 0 to 1, from the volume slider. */
+  volume: number;
+  choices: Record<Track, string>;
+  scene: Track | null;
 }
 
 const supported =
@@ -27,26 +74,76 @@ const supported =
   typeof window.Audio !== "undefined";
 
 let master: GainNode | null = null;
-const channels = new Map<Track, Channel>();
-let current: Track | null = null;
+const channels = new Map<string, Channel>();
+let playingSong: string | null = null;
 let unlocked = false;
 const ducks = new Map<string, number>();
 const listeners = new Set<() => void>();
-let muted = readMuted();
+let state: MusicState = readSettings();
 
-function readMuted() {
+function defaultChoices(): Record<Track, string> {
+  return {
+    lobby: "lobby-1",
+    student: "student-1",
+    battle: "battle-1",
+    calm: "calm-1"
+  };
+}
+
+function readSettings(): MusicState {
+  const fallback: MusicState = {
+    muted: false,
+    volume: DEFAULT_VOLUME,
+    choices: defaultChoices(),
+    scene: null
+  };
   try {
-    return window.localStorage.getItem(MUTE_KEY) === "1";
+    const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "{}");
+    const choices = { ...fallback.choices };
+    for (const scene of Object.keys(MUSIC_LIBRARY) as Track[]) {
+      const id = saved.choices?.[scene];
+      if (MUSIC_LIBRARY[scene].some((song) => song.id === id)) {
+        choices[scene] = id;
+      }
+    }
+    return {
+      muted: saved.muted === true,
+      volume:
+        typeof saved.volume === "number" &&
+        saved.volume >= 0 &&
+        saved.volume <= 1
+          ? saved.volume
+          : DEFAULT_VOLUME,
+      choices,
+      scene: null
+    };
   } catch {
-    return false;
+    return fallback;
   }
 }
 
+function update(next: Partial<MusicState>) {
+  state = { ...state, ...next };
+  try {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        muted: state.muted,
+        volume: state.volume,
+        choices: state.choices
+      })
+    );
+  } catch {
+    // Storage can be unavailable (private mode); settings last this visit.
+  }
+  listeners.forEach((listener) => listener());
+}
+
 function targetVolume() {
-  if (muted) return 0;
+  if (state.muted) return 0;
   let level = 1;
   for (const value of ducks.values()) level = Math.min(level, value);
-  return VOLUME * level;
+  return MAX_GAIN * state.volume * level;
 }
 
 function output(): GainNode | null {
@@ -72,12 +169,12 @@ function applyVolume() {
   );
 }
 
-function channel(track: Track): Channel | null {
+function channel(songId: string): Channel | null {
   const node = output();
   if (!node) return null;
-  let found = channels.get(track);
+  let found = channels.get(songId);
   if (!found) {
-    const element = new Audio(`${import.meta.env.BASE_URL}music/${track}.mp3`);
+    const element = new Audio(`${import.meta.env.BASE_URL}music/${songId}.mp3`);
     element.loop = true;
     element.preload = "auto";
     const gain = node.context.createGain();
@@ -87,7 +184,7 @@ function channel(track: Track): Channel | null {
       .connect(gain)
       .connect(node);
     found = { element, gain };
-    channels.set(track, found);
+    channels.set(songId, found);
   }
   return found;
 }
@@ -100,20 +197,23 @@ function fade(target: Channel, to: number) {
   target.gain.gain.linearRampToValueAtTime(to, now + FADE_SECONDS);
 }
 
+/** Crossfade to the chosen song of the current scene. */
 function startCurrent() {
-  if (!unlocked || !current) return;
-  const playing = channel(current);
+  if (!unlocked || !state.scene) return;
+  const songId = state.choices[state.scene];
+  const playing = channel(songId);
   if (!playing) return;
+  playingSong = songId;
   void playing.element.play().catch(() => {
     // Still blocked or the file is missing: stay silent.
   });
   fade(playing, 1);
-  for (const [track, other] of channels) {
-    if (track === current) continue;
+  for (const [id, other] of channels) {
+    if (id === songId) continue;
     fade(other, 0);
     window.setTimeout(
       () => {
-        if (current !== track) other.element.pause();
+        if (playingSong !== id) other.element.pause();
       },
       FADE_SECONDS * 1000 + 100
     );
@@ -134,11 +234,18 @@ if (supported) {
   window.addEventListener("keydown", unlock);
 }
 
-/** Switch to a track (crossfade). */
+/** Switch to a scene's music (crossfade). */
 export function playTrack(track: Track) {
-  if (!supported || track === current) return;
-  current = track;
-  startCurrent();
+  if (track === state.scene) return;
+  update({ scene: track });
+  if (supported) startCurrent();
+}
+
+/** Choose the song for a scene; plays it now if that scene is on. */
+export function chooseSong(track: Track, songId: string) {
+  if (!MUSIC_LIBRARY[track].some((song) => song.id === songId)) return;
+  update({ choices: { ...state.choices, [track]: songId } });
+  if (supported && state.scene === track) startCurrent();
 }
 
 /** Lower the music for a reason; the lowest active level wins. */
@@ -152,18 +259,21 @@ export function releaseMusic(reason: string) {
 }
 
 export function isMusicMuted() {
-  return muted;
+  return state.muted;
 }
 
 export function setMusicMuted(value: boolean) {
-  muted = value;
-  try {
-    window.localStorage.setItem(MUTE_KEY, value ? "1" : "0");
-  } catch {
-    // Storage can be unavailable (private mode); the choice lasts this visit.
-  }
+  update({ muted: value });
   applyVolume();
-  listeners.forEach((listener) => listener());
+}
+
+export function setMusicVolume(value: number) {
+  update({ volume: Math.max(0, Math.min(1, value)) });
+  applyVolume();
+}
+
+export function getMusicState() {
+  return state;
 }
 
 function subscribe(listener: () => void) {
@@ -171,8 +281,12 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
+export function useMusicState() {
+  return useSyncExternalStore(subscribe, getMusicState, getMusicState);
+}
+
 export function useMusicMuted() {
-  return useSyncExternalStore(subscribe, isMusicMuted, isMusicMuted);
+  return useMusicState().muted;
 }
 
 /** Play a track while this screen is shown (null leaves the music as is). */

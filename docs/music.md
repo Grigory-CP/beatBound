@@ -1,15 +1,18 @@
 # Background music
 
-beatBound plays one looping track per kind of screen. Each track is a single
-MP3 in `packages/frontend/public/music/`. To change a song, replace the file
-with another MP3 **of the same name**; no code changes are needed.
+beatBound plays a looping song for each kind of screen, and players can pick
+one of three songs per screen from the music button (bottom-left corner).
+Each song is one MP3 in `packages/frontend/public/music/`. To change a song,
+replace its file with another MP3 **of the same name**; to rename it in the
+picker, edit its title in `MUSIC_LIBRARY` in
+`packages/frontend/src/audio/music.ts`.
 
-| File          | Plays on                                               |
-| ------------- | ------------------------------------------------------ |
-| `lobby.mp3`   | Start page, log-in, sign-up and the first-run tutorial |
-| `student.mp3` | Student dashboard, leaderboards and the quest map      |
-| `battle.mp3`  | Battle screen                                          |
-| `calm.mp3`    | Every teacher and parent page                          |
+| Screen                                     | Files                                             | Picker titles                             |
+| ------------------------------------------ | ------------------------------------------------- | ----------------------------------------- |
+| Start page, log-in, sign-up, tutorial      | `lobby-1.mp3`, `lobby-2.mp3`, `lobby-3.mp3`       | Morning Melody, Sunny Steps, Pixel Parade |
+| Student dashboard, leaderboards, quest map | `student-1.mp3`, `student-2.mp3`, `student-3.mp3` | Quest Bounce, Level Up, Hometown Groove   |
+| Battle screen                              | `battle-1.mp3`, `battle-2.mp3`, `battle-3.mp3`    | Boss Rush, Monster March, Final Stand     |
+| Teacher and parent pages                   | `calm-1.mp3`, `calm-2.mp3`, `calm-3.mp3`          | Quiet Study, Soft Focus, Evening Notes    |
 
 The current files are placeholder loops generated for this project (original
 audio, no license needed). Replace them before the final demo if better songs
@@ -27,7 +30,8 @@ are found.
 
 - Music starts after the first click or key press (browsers block sound
   before that), and crossfades when the screen changes.
-- The music button in the bottom-left corner mutes it; the choice is
+- The music button in the bottom-left corner opens a panel with mute, a
+  volume slider and the song picker for the current screen. All three are
   remembered on that device.
 - Battles: the music is lowered under "Hear the note", and fades out while the
   microphone listens (so the song is not graded as the student's voice) and
@@ -45,9 +49,17 @@ are found.
 
 ## Credits
 
-| File          | Title       | Artist         | Source         | License       |
-| ------------- | ----------- | -------------- | -------------- | ------------- |
-| `lobby.mp3`   | Placeholder | beatBound team | Generated loop | Original work |
-| `student.mp3` | Placeholder | beatBound team | Generated loop | Original work |
-| `battle.mp3`  | Placeholder | beatBound team | Generated loop | Original work |
-| `calm.mp3`    | Placeholder | beatBound team | Generated loop | Original work |
+| File            | Title       | Artist         | Source         | License       |
+| --------------- | ----------- | -------------- | -------------- | ------------- |
+| `lobby-1.mp3`   | Placeholder | beatBound team | Generated loop | Original work |
+| `lobby-2.mp3`   | Placeholder | beatBound team | Generated loop | Original work |
+| `lobby-3.mp3`   | Placeholder | beatBound team | Generated loop | Original work |
+| `student-1.mp3` | Placeholder | beatBound team | Generated loop | Original work |
+| `student-2.mp3` | Placeholder | beatBound team | Generated loop | Original work |
+| `student-3.mp3` | Placeholder | beatBound team | Generated loop | Original work |
+| `battle-1.mp3`  | Placeholder | beatBound team | Generated loop | Original work |
+| `battle-2.mp3`  | Placeholder | beatBound team | Generated loop | Original work |
+| `battle-3.mp3`  | Placeholder | beatBound team | Generated loop | Original work |
+| `calm-1.mp3`    | Placeholder | beatBound team | Generated loop | Original work |
+| `calm-2.mp3`    | Placeholder | beatBound team | Generated loop | Original work |
+| `calm-3.mp3`    | Placeholder | beatBound team | Generated loop | Original work |
