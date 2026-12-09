@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Lock, X } from "lucide-react";
 import { apiFetch } from "../api/client";
+import { playSfx } from "../audio/sfx";
 import { AVATARS, TITLES } from "../game/cosmetics";
 import Sprite from "./Sprite";
 import "./LookPicker.css";
@@ -45,11 +46,13 @@ export default function LookPicker({
         "/api/characters/me",
         { method: "PATCH", body: JSON.stringify({ avatar, title }) }
       );
+      playSfx("equip");
       onSaved({
         avatar: response.character.avatar,
         title: response.character.title
       });
     } catch {
+      playSfx("denied");
       setError("Your look could not be saved. Please try again.");
     } finally {
       setSaving(false);

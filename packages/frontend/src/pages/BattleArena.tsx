@@ -36,6 +36,7 @@ import {
   noteToMidi
 } from "../audio/pitch";
 import { duckMusic, releaseMusic } from "../audio/music";
+import { holdSfx, playSfx, preloadSfx, releaseSfx } from "../audio/sfx";
 import {
   audioContext,
   heardAt,
@@ -170,6 +171,7 @@ export default function BattleArena() {
     clicks.current = [];
     releaseMusic("rhythm");
     releaseMusic("cue");
+    releaseSfx("rhythm");
   }, []);
 
   useEffect(() => {
@@ -178,8 +180,25 @@ export default function BattleArena() {
       leaving.current = true;
       clearSchedule();
       releaseMusic("listen");
+      releaseSfx("listen");
     };
   }, [clearSchedule]);
+
+  // Load the battle sounds early so the first hit is on time.
+  useEffect(() => {
+    preloadSfx([
+      "encounter",
+      "slash",
+      "impact",
+      "miss",
+      "enemy-death",
+      "debuff",
+      "pause",
+      "unpause",
+      "xp",
+      "level-up"
+    ]);
+  }, []);
 
   // The student's chosen avatar fights for them (XP unlocks).
   useEffect(() => {
@@ -265,7 +284,9 @@ export default function BattleArena() {
       });
       setBattle(response.battle);
       setOtherBattle(null);
+      playSfx("encounter");
     } catch (requestError) {
+      playSfx("denied");
       setError(
         requestError instanceof ApiError &&
           requestError.code === "time_limit_reached"
@@ -297,6 +318,9 @@ export default function BattleArena() {
       setBattle(response.battle);
       setResult(response.level_result);
       setFeedback({ accuracy, message });
+      // A swing at the monster (or a miss), then its counter-attack.
+      playSfx(response.turn.player_damage > 0 ? "slash" : "miss");
+      if (response.turn.enemy_damage > 0) playSfx("impact", 350);
       // Hit sparks on whoever took damage this round.
       setHits((current) => ({
         enemy: current.enemy + (response.turn.player_damage > 0 ? 1 : 0),
@@ -304,6 +328,10 @@ export default function BattleArena() {
       }));
       if (response.battle.status === "COMPLETED") {
         // Let the finishing blow play before the summary.
+        playSfx(
+          response.battle.outcome === "WON" ? "enemy-death" : "debuff",
+          500
+        );
         setEnding(true);
         timers.current.push(
           window.setTimeout(() => setEnding(false), ENDING_MS)
@@ -349,10 +377,12 @@ export default function BattleArena() {
   // graded as the student's voice, and comes back afterwards.
   async function checkPitch() {
     duckMusic("listen", 0);
+    holdSfx("listen");
     try {
       await listenAndGrade();
     } finally {
       releaseMusic("listen");
+      releaseSfx("listen");
     }
   }
 
@@ -479,8 +509,10 @@ export default function BattleArena() {
     setNotice(null);
     setError(null);
     if (mode === "play") setRhythmErrors(null);
-    // A song at another tempo would throw off the count, so it fades out.
+    // A song at another tempo would throw off the count, so it fades out,
+    // and effects wait until the round is over.
     duckMusic("rhythm", 0);
+    holdSfx("rhythm");
 
     let context: AudioContext;
     try {
@@ -549,6 +581,7 @@ export default function BattleArena() {
       patternStart.current + last + Math.max(beat, config.timing_window_ms * 3);
     at(end, () => {
       releaseMusic("rhythm");
+      releaseSfx("rhythm");
       setActiveCue(null);
       setRhythm({ phase: "idle" });
       if (mode === "play") void finishRhythm(pattern, config.timing_window_ms);
@@ -606,7 +639,9 @@ export default function BattleArena() {
         { method: "POST" }
       );
       setBattle(response.battle);
+      playSfx(action === "pause" ? "pause" : "unpause");
     } catch {
+      playSfx("denied");
       setError(`The battle could not ${action}.`);
     } finally {
       setBusy(false);
@@ -1163,6 +1198,12 @@ function BattleResult({
   const barFrom = xpBefore === null ? 0 : leveledUp ? 0 : xpBefore % 100;
   // A level-up fills the bar all the way; otherwise it fills to the new XP.
   const barTo = xpAfter === null ? 0 : leveledUp ? 100 : xpAfter % 100;
+
+  // A chime as the XP bar fills, and a fanfare when a level is reached.
+  useEffect(() => {
+    if (xpGained > 0) playSfx("xp", 300);
+    if (leveledUp) playSfx("level-up", 1200);
+  }, [xpGained, leveledUp]);
 
   return (
     <section

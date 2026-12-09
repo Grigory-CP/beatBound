@@ -38,7 +38,6 @@
     "vitest": "^5.1.0"
   },
   "dependencies": {
-    "@fontsource/pixelify-sans": "^5.3.1",
     "lucide-react": "^1.66.0",
     "pitchy": "^4.1.0",
     "react": "^19.3.1",

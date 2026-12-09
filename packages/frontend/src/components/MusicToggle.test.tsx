@@ -7,6 +7,7 @@ import {
   setMusicMuted,
   setMusicVolume
 } from "../audio/music";
+import { getSfxState, setSfxEnabled, setSfxVolume } from "../audio/sfx";
 import MusicToggle from "./MusicToggle";
 
 function saved() {
@@ -48,5 +49,33 @@ describe("Music controls", () => {
     expect(
       screen.queryByRole("dialog", { name: "Music settings" })
     ).not.toBeInTheDocument();
+  });
+
+  it("turns sound effects off and on and sets their volume", async () => {
+    setSfxEnabled(true);
+    setSfxVolume(0.6);
+    const user = userEvent.setup();
+    render(<MusicToggle />);
+
+    await user.click(screen.getByRole("button", { name: "Music settings" }));
+    const slider = screen.getByRole("slider", { name: "Sound effects volume" });
+    expect(slider).toHaveValue("60");
+
+    fireEvent.change(slider, { target: { value: "30" } });
+    expect(getSfxState().volume).toBe(0.3);
+
+    await user.click(
+      screen.getByRole("button", { name: "Turn sound effects off" })
+    );
+    expect(getSfxState().enabled).toBe(false);
+    expect(slider).toBeDisabled();
+    expect(
+      JSON.parse(window.localStorage.getItem("bb_sfx_settings") ?? "{}")
+    ).toEqual({ enabled: false, volume: 0.3 });
+
+    await user.click(
+      screen.getByRole("button", { name: "Turn sound effects on" })
+    );
+    expect(getSfxState().enabled).toBe(true);
   });
 });

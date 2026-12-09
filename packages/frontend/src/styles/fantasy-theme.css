@@ -1,0 +1,337 @@
+/*
+ * Fantasy UI theme. Restyles the student game screens with the "Fantasy UI
+ * Free" pack by ToffeeCraft (see docs/art-credits.md): wooden frames with
+ * brass corners around parchment panels, wooden plank buttons, a dragon
+ * health bar for monsters and wooden icon tiles. Sprites live in
+ * public/fantasy/ and are drawn as 9-slice frames at 2x scale (1 sprite pixel
+ * = 2 screen pixels). The page background stays purple.
+ *
+ * This file only overrides the art of pixel-theme.css (layout stays there).
+ * Remove its import in main.tsx to go back to the purple Crusenho pack.
+ *
+ * Headings, buttons and numbers use the BoldPixels font by YukiPixels
+ * (CC BY-SA 4.0), self-hosted in src/assets/fonts. Body text stays Outfit.
+ */
+
+@font-face {
+  font-family: "BoldPixels";
+  src:
+    url("../assets/fonts/boldpixels.woff2") format("woff2"),
+    url("../assets/fonts/boldpixels.woff") format("woff");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --fx: 2px;
+  --font-pixel: "BoldPixels", "Outfit", system-ui, sans-serif;
+  --wood-ink: #37180f;
+  --wood-dark: #5d3a2b;
+  --wood: #a35d2f;
+  --wood-light: #c07f3f;
+  --parchment: #f6e7c4;
+  --parchment-light: #fbf1d9;
+  --parchment-text: #3b2116;
+  --gold: #f0b840;
+  --plank-text: #fff3d6;
+}
+
+/* ---------- Frames ---------- */
+
+/* Wooden frame around parchment (sprite: the wooden board, interior
+   repainted as parchment). */
+.student-home .sh-panel,
+.student-home .sh-goal,
+.quest-page .quest-card,
+.quest-page .quest-summary,
+.battle-page .battle-stage,
+.battle-page .battle-task,
+.battle-page .battle-intro,
+.battle-page .battle-result,
+.student-board-page .student-board-card,
+.tutorial-page .tutorial-card,
+.music-control .music-panel,
+.level-up-backdrop .level-up,
+.look-picker {
+  color: var(--parchment-text);
+  border-width: calc(var(--fx) * 10);
+  border-image: url("/fantasy/frame.png") 10 fill / calc(var(--fx) * 10) / 0
+    stretch;
+}
+
+/* Parchment cards (drawn in the pack's palette). */
+.student-home .sh-move,
+.tutorial-page .tutorial-points li,
+.tutorial-page .tutorial-check,
+.tutorial-page .tutorial-cards article,
+.student-board-page .student-board-card li,
+.quest-page .quest-level-chip,
+.battle-page .battle-notes li,
+.music-control .music-toggle {
+  border-width: calc(var(--fx) * 2) var(--fx) calc(var(--fx) * 5);
+  border-image: url("/fantasy/card.png") 2 1 5 1 fill / calc(var(--fx) * 2)
+    var(--fx) calc(var(--fx) * 5) / 0 stretch;
+  border-radius: 0;
+  image-rendering: pixelated;
+}
+
+.quest-page .quest-level-chip {
+  background: none;
+  border-style: solid;
+}
+
+.student-home .sh-move:not(.is-locked):active,
+.student-home .sh-classroom-card,
+.student-home .sh-change-look,
+.battle-page .battle-result-stats div,
+.level-up-backdrop .level-up li,
+.look-picker .look-option {
+  border-width: calc(var(--fx) * 2) var(--fx) calc(var(--fx) * 3);
+  border-image: url("/fantasy/card-pressed.png") 2 1 3 1 fill /
+    calc(var(--fx) * 2) var(--fx) calc(var(--fx) * 3) / 0 stretch;
+}
+
+.student-home .sh-move:not(.is-locked):active {
+  transform: translateY(calc(var(--fx) * 2));
+}
+
+/* Hero: a solid wooden board with light text. */
+.student-home .sh-hero {
+  color: var(--plank-text);
+  border-width: calc(var(--fx) * 10);
+  border-image: url("/fantasy/board.png") 10 fill / calc(var(--fx) * 10) / 0
+    stretch;
+  text-shadow: 0 2px 0 var(--wood-ink);
+}
+
+.student-home .sh-hero h1,
+.student-home .sh-hero .sh-hero-sub {
+  color: var(--plank-text);
+}
+
+.student-home .sh-hero .sh-goal {
+  text-shadow: none;
+}
+
+.student-home .sh-hero .sh-eyebrow-brand {
+  color: var(--gold);
+}
+
+/* ---------- Buttons: wooden planks ---------- */
+
+.student-home .sh-button-primary,
+.quest-page .quest-play,
+.battle-page .battle-intro button,
+.battle-page
+  .battle-task
+  button:not(.battle-secondary):not(.battle-tap):not(.battle-reveal),
+.battle-page .battle-result a,
+.tutorial-page .tutorial-primary,
+.battle-page .battle-result-actions a,
+.level-up-backdrop .level-up-actions a,
+.look-picker .look-actions button,
+.student-home .sh-nav a[aria-current="page"],
+.quest-page .quest-topbar nav a[aria-current="page"],
+.battle-page .battle-target-note,
+.battle-page .battle-notes li[data-current="true"],
+.quest-page .quest-node {
+  color: var(--plank-text);
+  text-shadow: 0 2px 0 var(--wood-ink);
+  border-width: calc(var(--fx) * 5) calc(var(--fx) * 4);
+  border-image: url("/fantasy/plank.png") 5 4 fill / calc(var(--fx) * 5)
+    calc(var(--fx) * 4) / 0 round;
+  border-radius: 0;
+  box-shadow: 0 var(--fx) 0 rgb(55 24 15 / 0.45);
+  image-rendering: pixelated;
+}
+
+/* Gold planks for the big moments: TAP, the count-in, Next world, cleared
+   worlds on the map. */
+.battle-page .battle-task .battle-tap,
+.battle-page .battle-task .battle-countdown,
+.battle-page .battle-result-actions .battle-result-next,
+.quest-page .quest-path li[data-status="completed"] .quest-node {
+  color: var(--wood-ink);
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.45);
+  border-width: calc(var(--fx) * 5) calc(var(--fx) * 4);
+  border-image: url("/fantasy/plank-gold.png") 5 4 fill / calc(var(--fx) * 5)
+    calc(var(--fx) * 4) / 0 round;
+  border-radius: 0;
+  image-rendering: pixelated;
+}
+
+.battle-page .battle-task .battle-tap {
+  box-shadow: 0 calc(var(--fx) * 2) 0 var(--wood-ink);
+}
+
+/* Light planks for second choices. */
+.battle-page .battle-task .battle-secondary,
+.battle-page .battle-result button,
+.tutorial-page .tutorial-secondary,
+.student-home .sh-button-outline,
+.level-up-backdrop .level-up-actions button,
+.look-picker .look-actions .look-cancel {
+  color: var(--wood-ink);
+  text-shadow: none;
+  border-width: calc(var(--fx) * 5) calc(var(--fx) * 4);
+  border-image: url("/fantasy/plank-light.png") 5 4 fill / calc(var(--fx) * 5)
+    calc(var(--fx) * 4) / 0 round;
+  border-radius: 0;
+  box-shadow: none;
+  image-rendering: pixelated;
+}
+
+.quest-page .quest-path li[data-status="locked"] .quest-node {
+  color: #e9e2d6;
+  border-image: url("/fantasy/plank.png") 5 4 fill / calc(var(--fx) * 5)
+    calc(var(--fx) * 4) / 0 round;
+  filter: grayscale(1) brightness(0.8);
+}
+
+/* ---------- Section titles: wooden signs ---------- */
+
+.student-home .sh-section-head h2,
+.student-board-page .student-board-card h2,
+.battle-page .battle-header > div {
+  padding: var(--fx) calc(var(--fx) * 6);
+  color: var(--plank-text);
+  text-shadow: 0 2px 0 var(--wood-ink);
+  border-width: calc(var(--fx) * 5) calc(var(--fx) * 5);
+  border-image: url("/fantasy/plank-wide.png") 5 5 fill / calc(var(--fx) * 5)
+    calc(var(--fx) * 5) / 0 round;
+}
+
+.battle-page .battle-header > div span {
+  color: var(--gold);
+}
+
+/* ---------- Bars ---------- */
+
+.battle-page .battle-health-track,
+.student-home .sh-meter,
+.student-home .sh-real-progress > span,
+.quest-page .quest-xp-meter,
+.battle-page .battle-result-xpbar {
+  box-sizing: content-box;
+  height: calc(var(--fx) * 6);
+  overflow: visible;
+  border-width: calc(var(--fx) * 3) calc(var(--fx) * 8);
+  border-image: url("/fantasy/bar.png") 3 8 fill / calc(var(--fx) * 3)
+    calc(var(--fx) * 8) / 0 stretch;
+}
+
+.battle-page .battle-health-track > span,
+.student-home .sh-meter > span,
+.student-home .sh-real-progress > span > span,
+.quest-page .quest-xp-meter > span,
+.battle-page .battle-result-xpbar > span {
+  display: block;
+  height: 100%;
+  max-width: 100%;
+  background: linear-gradient(#ffe08a 0 33%, var(--gold) 33% 70%, #c98a1c 70%);
+}
+
+.battle-page .battle-health-track > span {
+  background: linear-gradient(#a6f27a 0 33%, #5fc93a 33% 70%, #2f8f24 70%);
+}
+
+/* Monsters get the dragon bar: the dragon's head bites the left end. */
+.battle-page .battle-health[data-enemy="true"] .battle-health-track {
+  position: relative;
+  margin: calc(var(--fx) * 9) 0 0 calc(var(--fx) * 20);
+  border-image-source: url("/fantasy/bar-red.png");
+}
+
+.battle-page .battle-health[data-enemy="true"] .battle-health-track::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--fx) * -12);
+  left: calc(var(--fx) * -28);
+  width: calc(var(--fx) * 28);
+  height: calc(var(--fx) * 21);
+  background: url("/fantasy/dragon-head.png") no-repeat 0 0 / 100% 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.battle-page .battle-health[data-enemy="true"] .battle-health-track > span {
+  background: linear-gradient(#e0201a 0 33%, #ab120b 33% 70%, #870600 70%);
+}
+
+/* ---------- Page chrome ---------- */
+
+.student-home .sh-topbar,
+.quest-page .quest-topbar,
+.battle-page .battle-header,
+.student-board-page > header {
+  background: var(--parchment);
+  border-bottom: calc(var(--fx) * 2) solid var(--wood-ink);
+  box-shadow: 0 calc(var(--fx) * 3) 0 var(--wood);
+}
+
+.battle-page .battle-quiet,
+.battle-page .battle-notice,
+.battle-page .battle-meter,
+.battle-page .battle-listen-progress,
+.battle-page .battle-enemy,
+.battle-page .battle-pattern li,
+.music-control .music-mute,
+.music-control .music-song select {
+  border-color: var(--wood-ink);
+}
+
+.battle-page .battle-quiet {
+  background: var(--gold);
+}
+
+.student-board-page .student-board-card li[data-me="true"] {
+  outline-color: var(--gold);
+}
+
+.tutorial-page .steps-segment[data-state="done"] {
+  background: var(--wood);
+}
+
+.tutorial-page .steps-segment[data-state="next"],
+.tutorial-page .steps-segment[data-state="todo"] {
+  background: var(--parchment);
+}
+
+/* ---------- Type ---------- */
+
+/* BoldPixels is drawn on a pixel grid; whole-number sizes keep it crisp. */
+.student-home h1,
+.student-home h2,
+.quest-page h1,
+.quest-page h2,
+.battle-page h1,
+.student-board-page h1,
+.student-board-page h2,
+.tutorial-page .auth-heading,
+.tutorial-page h2,
+.page-loader h1,
+.look-picker h2,
+.level-up-backdrop .level-up h2 {
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  -webkit-font-smoothing: none;
+}
+
+.student-home .sh-button-primary,
+.student-home .sh-button-outline,
+.quest-page .quest-play,
+.battle-page .battle-intro button,
+.battle-page .battle-task button:not(.battle-tap):not(.battle-reveal),
+.battle-page .battle-result button,
+.battle-page .battle-result a,
+.tutorial-page .tutorial-primary,
+.tutorial-page .tutorial-secondary,
+.level-up-backdrop .level-up-actions a,
+.level-up-backdrop .level-up-actions button,
+.look-picker .look-actions button,
+.student-home .sh-change-look {
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
