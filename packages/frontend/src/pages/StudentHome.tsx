@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
-  CheckCircle2,
   ChevronRight,
   Lock,
   LogOut,
   Music,
-  Play,
   Target,
   Trophy
 } from "lucide-react";
@@ -14,6 +12,7 @@ import { Link } from "react-router-dom";
 import { apiFetch } from "../api/client";
 import Mascot from "../components/Mascot";
 import NoteGlyph from "../components/NoteGlyph";
+import PixelIcon from "../components/PixelIcon";
 import Skeleton from "../components/Skeleton";
 import type { LevelsResponse, QuestLevel } from "../game/types";
 import type { StudentReportResponse } from "../portals/types";
@@ -100,7 +99,7 @@ export default function StudentHome({
             </p>
             {levels ? (
               <Link to="/quests" className="sh-button-primary sh-fade-in">
-                <Play size={18} aria-hidden="true" />
+                <PixelIcon name="play" />
                 {nextQuest ? `Play ${nextQuest.title}` : "Open quest map"}
               </Link>
             ) : (
@@ -367,7 +366,7 @@ function CharacterProgress({ levels }: { levels: LevelsResponse | null }) {
 
 function QuestCard({ level }: { level: QuestLevel }) {
   const icon = level.completed ? (
-    <CheckCircle2 size={24} />
+    <PixelIcon name="check" />
   ) : level.unlocked ? (
     level.type === "PITCH" ? (
       <Music size={24} />

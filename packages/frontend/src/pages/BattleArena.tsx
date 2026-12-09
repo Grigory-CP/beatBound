@@ -57,6 +57,7 @@ import type {
   TurnResult
 } from "../game/types";
 import PageLoader from "../components/PageLoader";
+import PixelIcon from "../components/PixelIcon";
 import "./BattleArena.css";
 
 type Feedback = { message: string; accuracy: number };
@@ -668,6 +669,7 @@ export default function BattleArena() {
                   data-passed={reveal.accuracy >= 70}
                   onClick={() => setReveal(null)}
                 >
+                  <PixelIcon name={reveal.accuracy >= 70 ? "check" : "cross"} />
                   <span className="battle-reveal-score">
                     {Math.round(reveal.accuracy)}%
                   </span>

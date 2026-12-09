@@ -1,0 +1,476 @@
+/*
+ * Pixel UI theme (preview). Applies the "Complete UI Essential Pack" by
+ * Crusenho (CC BY 4.0, see docs/art-credits.md) to the student-facing game
+ * screens. Sprites live in public/ui/ and are drawn as 9-slice frames with
+ * border-image at 3x scale (1 sprite pixel = 3 screen pixels).
+ * Remove the import in main.tsx to switch the theme off.
+ */
+
+:root {
+  --px: 3px;
+  --px-ink: #000000;
+  --px-cream: #fffdf5;
+  --px-peach: #ffc579;
+  --px-blue: #267ae9;
+  --px-blue-light: #4fb8ff;
+  --px-blue-dark: #1b4ab9;
+  --px-orange: #ffa61f;
+  --px-orange-light: #ffd156;
+  --px-orange-dark: #e36f1f;
+  --px-green: #14ee14;
+  --px-green-dark: #07a807;
+  --px-red: #ee0004;
+  --px-red-dark: #a40003;
+  --px-sky: #cfeeff;
+  --font-pixel: "Pixelify Sans", "Outfit", system-ui, sans-serif;
+}
+
+/* ---------- 9-slice frames ---------- */
+
+/* Cream panel with a peach base (sprite: InputField01a). */
+.student-home .sh-panel,
+.student-home .sh-goal,
+.quest-page .quest-card,
+.quest-page .quest-summary,
+.quest-page .quest-level-chip,
+.battle-page .battle-stage,
+.battle-page .battle-task,
+.battle-page .battle-intro,
+.battle-page .battle-result,
+.student-board-page .student-board-card,
+.tutorial-page .tutorial-card,
+.music-control .music-panel {
+  background: none;
+  border-style: solid;
+  border-width: var(--px) var(--px) calc(var(--px) * 4) var(--px);
+  border-image: url("/ui/panel.png") 1 1 4 1 fill / var(--px) var(--px)
+    calc(var(--px) * 4) var(--px) / 0 stretch;
+  border-radius: 0;
+  box-shadow: none;
+  image-rendering: pixelated;
+}
+
+/* Raised cream card with a thick peach base (sprite: Button01a). */
+.student-home .sh-move,
+.tutorial-page .tutorial-points li,
+.tutorial-page .tutorial-check,
+.tutorial-page .tutorial-cards article,
+.student-board-page .student-board-card li {
+  --card: transparent;
+  --edge: transparent;
+  background: none;
+  border-style: solid;
+  border-width: var(--px) calc(var(--px) * 2) calc(var(--px) * 8);
+  border-image: url("/ui/card.png") 1 2 8 2 fill / var(--px) calc(var(--px) * 2)
+    calc(var(--px) * 8) / 0 stretch;
+  border-radius: 0;
+  box-shadow: none;
+  image-rendering: pixelated;
+}
+
+.student-home .sh-move:not(.is-locked):active {
+  border-width: var(--px) calc(var(--px) * 2) calc(var(--px) * 5);
+  border-image: url("/ui/card-pressed.png") 1 2 5 2 fill / var(--px)
+    calc(var(--px) * 2) calc(var(--px) * 5) / 0 stretch;
+  transform: translateY(calc(var(--px) * 3));
+}
+
+/* Blue hero frame (sprite: FrameSlot02a). */
+.student-home .sh-hero {
+  color: white;
+  background: none;
+  border-style: solid;
+  border-width: calc(var(--px) * 3);
+  border-image: url("/ui/button-blue.png") 3 fill / calc(var(--px) * 3) / 0
+    stretch;
+  border-radius: 0;
+  box-shadow: none;
+  image-rendering: pixelated;
+}
+
+.student-home .sh-hero h1,
+.student-home .sh-hero .sh-hero-sub {
+  color: white;
+}
+
+.student-home .sh-hero .sh-eyebrow-brand {
+  color: var(--px-orange-light);
+}
+
+.student-home .sh-hero-note {
+  opacity: 0.25;
+}
+
+/* ---------- Buttons ---------- */
+
+/* Primary: blue (sprite: FrameSlot02a). */
+.student-home .sh-button-primary,
+.quest-page .quest-play,
+.battle-page .battle-intro button,
+.battle-page
+  .battle-task
+  button:not(.battle-secondary):not(.battle-tap):not(.battle-reveal),
+.battle-page .battle-result a,
+.tutorial-page .tutorial-primary {
+  color: white;
+  font-family: var(--font-pixel);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 0 var(--px-blue-dark);
+  background: none;
+  border-style: solid;
+  border-width: calc(var(--px) * 3);
+  border-image: url("/ui/button-blue.png") 3 fill / calc(var(--px) * 3) / 0
+    stretch;
+  border-radius: 0;
+  box-shadow: 0 var(--px) 0 var(--px-ink);
+  image-rendering: pixelated;
+  transition: transform 0.08s ease;
+}
+
+/* Secondary: cream (sprite: Button01a). */
+.battle-page .battle-task .battle-secondary,
+.battle-page .battle-result button,
+.tutorial-page .tutorial-secondary,
+.student-home .sh-button-outline {
+  color: var(--px-ink);
+  font-family: var(--font-pixel);
+  font-weight: 700;
+  background: none;
+  border-style: solid;
+  border-width: var(--px) calc(var(--px) * 2) calc(var(--px) * 8);
+  border-image: url("/ui/card.png") 1 2 8 2 fill / var(--px) calc(var(--px) * 2)
+    calc(var(--px) * 8) / 0 stretch;
+  border-radius: 0;
+  box-shadow: none;
+  image-rendering: pixelated;
+  transition: transform 0.08s ease;
+}
+
+.student-home .sh-button-primary:active,
+.quest-page .quest-play:active,
+.battle-page .battle-intro button:active,
+.battle-page .battle-task button:active,
+.battle-page .battle-result a:active,
+.battle-page .battle-result button:active,
+.tutorial-page .tutorial-primary:active,
+.tutorial-page .tutorial-secondary:active {
+  transform: translateY(var(--px));
+  box-shadow: none;
+}
+
+/* Big orange TAP pad (sprite: FrameSlot03a). */
+.battle-page .battle-task .battle-tap {
+  font-family: var(--font-pixel);
+  color: var(--px-ink);
+  background: none;
+  border-style: solid;
+  border-width: calc(var(--px) * 2);
+  border-image: url("/ui/button-orange.png") 2 fill / calc(var(--px) * 2) / 0
+    stretch;
+  border-radius: 0;
+  box-shadow: 0 calc(var(--px) * 2) 0 var(--px-ink);
+  image-rendering: pixelated;
+}
+
+/* ---------- Headings and text ---------- */
+
+.student-home h1,
+.student-home h2,
+.quest-page h1,
+.quest-page h2,
+.battle-page h1,
+.student-board-page h1,
+.student-board-page h2,
+.tutorial-page .auth-heading,
+.tutorial-page h2,
+.page-loader h1,
+.student-home .sh-brand,
+.quest-page .quest-brand,
+.student-board-page .student-board-brand,
+.battle-page .battle-header strong,
+.student-home .sh-goal-value,
+.battle-page .battle-reveal-score,
+.battle-page .battle-rounds {
+  font-family: var(--font-pixel);
+  letter-spacing: 0;
+}
+
+/* Ribbon behind section titles (sprite: Banner03a). */
+.student-home .sh-section-head h2,
+.student-board-page .student-board-card h2,
+.battle-page .battle-header > div {
+  display: inline-block;
+  width: fit-content;
+  padding: calc(var(--px) * 1) calc(var(--px) * 5) calc(var(--px) * 2)
+    calc(var(--px) * 7);
+  color: var(--px-ink);
+  border-style: solid;
+  border-width: calc(var(--px) * 2) calc(var(--px) * 2) calc(var(--px) * 3)
+    calc(var(--px) * 4);
+  border-image: url("/ui/banner.png") 2 2 3 4 fill / calc(var(--px) * 2)
+    calc(var(--px) * 2) calc(var(--px) * 3) calc(var(--px) * 4) / 0 stretch;
+  image-rendering: pixelated;
+}
+
+.battle-page .battle-header > div {
+  justify-self: center;
+}
+
+/* ---------- Bars ---------- */
+
+.battle-page .battle-health-track,
+.student-home .sh-meter,
+.student-home .sh-real-progress > span,
+.quest-page .quest-xp-meter {
+  height: calc(var(--px) * 8);
+  padding: var(--px) var(--px) calc(var(--px) * 2);
+  background: none;
+  border-style: solid;
+  border-width: var(--px) var(--px) calc(var(--px) * 2);
+  border-image: url("/ui/bar.png") 1 1 2 1 fill / var(--px) var(--px)
+    calc(var(--px) * 2) / 0 stretch;
+  border-radius: 0;
+  image-rendering: pixelated;
+}
+
+.battle-page .battle-health-track > span,
+.student-home .sh-meter > span,
+.student-home .sh-real-progress > span > span,
+.quest-page .quest-xp-meter > span {
+  border-radius: 0;
+  background: linear-gradient(
+    var(--px-orange-light) 0 34%,
+    var(--px-orange) 34% 70%,
+    var(--px-orange-dark) 70%
+  );
+}
+
+.battle-page .battle-health-track > span {
+  background: linear-gradient(
+    #8cff8c 0 30%,
+    var(--px-green) 30% 70%,
+    var(--px-green-dark) 70%
+  );
+}
+
+.battle-page .battle-health[data-enemy="true"] .battle-health-track > span {
+  background: linear-gradient(
+    #ff6a6d 0 30%,
+    var(--px-red) 30% 70%,
+    var(--px-red-dark) 70%
+  );
+}
+
+/* ---------- Page chrome ---------- */
+
+.student-home,
+.quest-page,
+.battle-page,
+.student-board-page,
+.page-loader {
+  background-color: var(--px-sky);
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.35) var(--px), transparent var(--px)),
+    linear-gradient(
+      90deg,
+      rgb(255 255 255 / 0.35) var(--px),
+      transparent var(--px)
+    );
+  background-size: 48px 48px;
+}
+
+.student-home .sh-topbar,
+.quest-page .quest-topbar,
+.battle-page .battle-header,
+.student-board-page > header {
+  background: var(--px-cream);
+  border-bottom: var(--px) solid var(--px-ink);
+  box-shadow: 0 calc(var(--px) * 2) 0 var(--px-peach);
+}
+
+.student-home .sh-nav a[aria-current="page"],
+.quest-page .quest-topbar nav a[aria-current="page"] {
+  color: white;
+  background: none;
+  border-style: solid;
+  border-width: calc(var(--px) * 3);
+  border-image: url("/ui/button-blue.png") 3 fill / calc(var(--px) * 3) / 0
+    stretch;
+  border-radius: 0;
+  image-rendering: pixelated;
+}
+
+.student-home .sh-nav a[aria-current="page"]::after,
+.quest-page .quest-topbar nav a[aria-current="page"]::after {
+  display: none;
+}
+
+.student-home .sh-brand-tile,
+.student-home .sh-move-icon,
+.student-home .sh-avatar,
+.student-home .sh-classroom-card > span {
+  border-radius: 0;
+  box-shadow: 0 0 0 var(--px) var(--px-ink);
+}
+
+/* ---------- Selection brackets on hover/focus (sprite: Select02a) ---------- */
+
+.student-home .sh-move,
+.quest-page .quest-card {
+  position: relative;
+}
+
+.student-home .sh-move:not(.is-locked)::after,
+.quest-page .quest-card::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--px) * -5);
+  pointer-events: none;
+  border-style: solid;
+  border-width: calc(var(--px) * 10);
+  border-image: url("/ui/select.png") 10 / calc(var(--px) * 10) / 0 stretch;
+  image-rendering: pixelated;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.student-home .sh-move:not(.is-locked):hover::after,
+.student-home .sh-move:not(.is-locked):focus-visible::after,
+.quest-page .quest-card:hover::after,
+.quest-page .quest-card:focus-within::after {
+  opacity: 1;
+  animation: px-select 0.8s steps(2) infinite;
+}
+
+@keyframes px-select {
+  50% {
+    inset: calc(var(--px) * -3);
+  }
+}
+
+.student-home .sh-move:not(.is-locked):hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.student-home .sh-move.is-locked {
+  filter: grayscale(0.85);
+  opacity: 0.75;
+}
+
+/* ---------- Battle details ---------- */
+
+.battle-page .battle-target-note,
+.battle-page .battle-task .battle-countdown {
+  border-radius: 0;
+  font-family: var(--font-pixel);
+  background: none;
+  border-style: solid;
+  border-width: calc(var(--px) * 3);
+  border-image: url("/ui/button-blue.png") 3 fill / calc(var(--px) * 3) / 0
+    stretch;
+  box-shadow: none;
+  image-rendering: pixelated;
+}
+
+.battle-page .battle-task .battle-countdown {
+  color: var(--px-ink);
+  border-width: calc(var(--px) * 2);
+  border-image: url("/ui/button-orange.png") 2 fill / calc(var(--px) * 2) / 0
+    stretch;
+}
+
+.battle-page .battle-notes li {
+  border-radius: 0;
+  font-family: var(--font-pixel);
+  background: none;
+  border-style: solid;
+  border-width: var(--px) calc(var(--px) * 2) calc(var(--px) * 8);
+  border-image: url("/ui/card.png") 1 2 8 2 fill / var(--px) calc(var(--px) * 2)
+    calc(var(--px) * 8) / 0 stretch;
+  image-rendering: pixelated;
+}
+
+.battle-page .battle-notes li[data-current="true"] {
+  color: white;
+  border-width: calc(var(--px) * 3);
+  border-image: url("/ui/button-blue.png") 3 fill / calc(var(--px) * 3) / 0
+    stretch;
+}
+
+.battle-page .battle-quiet,
+.battle-page .battle-notice,
+.battle-page .battle-meter,
+.battle-page .battle-listen-progress {
+  border-radius: 0;
+  border: var(--px) solid var(--px-ink);
+  box-shadow: 0 var(--px) 0 var(--px-ink);
+}
+
+.battle-page .battle-quiet {
+  background: var(--px-orange-light);
+}
+
+.battle-page .battle-meter > span,
+.battle-page .battle-listen-progress > span {
+  border-radius: 0;
+}
+
+.battle-page .battle-enemy {
+  border-radius: 0;
+  border: var(--px) solid var(--px-ink);
+  box-shadow: 0 calc(var(--px) * 2) 0 var(--px-ink);
+}
+
+.battle-page .battle-pattern li {
+  border-radius: 0;
+  border: var(--px) solid var(--px-ink);
+}
+
+.pixel-icon {
+  width: auto;
+  height: 1.1em;
+  image-rendering: pixelated;
+  vertical-align: middle;
+}
+
+.battle-reveal .pixel-icon {
+  height: 48px;
+}
+
+/* ---------- Music control ---------- */
+
+.music-control .music-toggle {
+  border-radius: 0;
+  background: none;
+  border-style: solid;
+  border-width: var(--px) calc(var(--px) * 2) calc(var(--px) * 8);
+  border-image: url("/ui/card.png") 1 2 8 2 fill / var(--px) calc(var(--px) * 2)
+    calc(var(--px) * 8) / 0 stretch;
+  box-shadow: none;
+  image-rendering: pixelated;
+}
+
+.music-control .music-mute,
+.music-control .music-song select {
+  border-radius: 0;
+  border: var(--px) solid var(--px-ink);
+}
+
+.music-control .music-panel strong {
+  font-family: var(--font-pixel);
+}
+
+/* ---------- Loader ---------- */
+
+.page-loader-notes {
+  color: var(--px-blue);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .student-home .sh-move:not(.is-locked):hover::after,
+  .quest-page .quest-card:hover::after {
+    animation: none;
+  }
+}
