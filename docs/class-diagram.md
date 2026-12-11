@@ -1,6 +1,6 @@
 # beatBound class diagrams
 
-Last updated: [DIAGRAM_DATE]
+Last updated: 12/11/2026
 
 The diagram source file (draw.io, `.drawio`) lives in [`design/umls/`](../design/umls/), next to the exported images below. Edit it in draw.io or the VS Code Draw.io Integration extension and export the PNGs again after a change. SRD section 5.3 describes each diagram in more detail.
 

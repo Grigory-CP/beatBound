@@ -7,7 +7,7 @@ Lead Engineer: Amogh Arora; Scrum Master: Grigory Polunin; Product Owner: Edgar 
 Requirements: [beatBound_SRD.md](beatBound_SRD.md). Tests: [TESTING.md](TESTING.md).
 
 - **Live app:** https://beat-bound-nu.vercel.app
-- **UI prototype:** [Figma prototype](https://www.figma.com/make/18JlT3f2e0OcpgPRaQReHi/BeatBound-Interactive?t=KF3fgFpejH62BOHb-20&fullscreen=1) (password: `maroon-steep-slaw-hatch`), last updated [FIGMA_DATE]
+- **UI prototype:** [Figma prototype](https://www.figma.com/make/18JlT3f2e0OcpgPRaQReHi/BeatBound-Interactive?t=KF3fgFpejH62BOHb-20&fullscreen=1) (password, if Figma asks for one: `maroon-steep-slaw-hatch`), last updated 12/11/2026
 
 ## Documentation
 
