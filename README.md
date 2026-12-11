@@ -6,6 +6,17 @@ Lead Engineer: Amogh Arora; Scrum Master: Grigory Polunin; Product Owner: Edgar 
 
 Requirements: [beatBound_SRD.md](beatBound_SRD.md). Tests: [TESTING.md](TESTING.md).
 
+- **Live app:** https://beat-bound-nu.vercel.app
+- **UI prototype:** [Figma prototype](https://www.figma.com/make/18JlT3f2e0OcpgPRaQReHi/BeatBound-Interactive?t=KF3fgFpejH62BOHb-20&fullscreen=1) (password: `maroon-steep-slaw-hatch`), last updated [FIGMA_DATE]
+
+## Documentation
+
+- [docs/architecture.md](docs/architecture.md): monorepo layout and where each TE4 architecture module lives in the code
+- [docs/class-diagram.md](docs/class-diagram.md): class, use case and per-area UML diagrams
+- [TESTING.md](TESTING.md): unit, system, UI and end-to-end tests, and how to run them
+- [beatBound_SRD.md](beatBound_SRD.md): software requirements specification (user stories, API, database, traceability)
+- [docs/](docs/): gameplay spec, Supabase setup, music and art credits
+
 ## What it does
 
 - **Students** join a class with a code, then play 6 worlds of pitch and rhythm battles (bosses in Worlds 3 and 6). Singing is graded in the browser with Pitchy (any octave, ±50 cents, room-noise gate); rhythm rounds have a count-in, a metronome and tap grading. Damage follows accuracy: a 70% average defeats the monster. Clearing a world gives 100 XP; levels unlock avatars and leaderboard titles. Battles pause and resume, even after a refresh.
@@ -16,6 +27,13 @@ Requirements: [beatBound_SRD.md](beatBound_SRD.md). Tests: [TESTING.md](TESTING.
 Stack: React 19 + Vite + TypeScript (`packages/frontend`), Express 5 (`packages/backend`), Supabase PostgreSQL + Auth (`supabase/migrations`). Deployed as two Vercel projects; see [Access control](#access-control-te6).
 
 ## Running locally
+
+Prerequisites:
+
+- **Node.js 22**, the version in `.nvmrc` (`nvm use` picks it up).
+- **A Supabase project** (free tier is enough) for the database and Auth; its URL and keys go in the backend `.env`. First-time setup: [docs/supabase-setup.md](docs/supabase-setup.md).
+
+Steps:
 
 - Backend: `cd packages/backend`, copy `.env.example` to `.env` and fill in `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `SUPABASE_PUBLISHABLE_KEY`, then run `npm install` and `npm run dev` to start on `:4000`.
 - Frontend: `cd packages/frontend`, run `npm install`, then `npm run dev` to start on `:3000`, which proxies `/api` to `:4000`.
@@ -30,7 +48,7 @@ npm install   # once
 npm test      # all backend and frontend tests (Vitest)
 ```
 
-Use `npm test -w backend` or `npm test -w frontend` for one package.
+Use `npm test -w backend` or `npm test -w frontend` for one package. End-to-end tests (Playwright, real browser, every `/api` call mocked) run separately with `npm run -w frontend e2e`; see [TESTING.md › End-to-end tests](TESTING.md#end-to-end-tests-playwright).
 
 - **TDD:** pitch grading utilities (`packages/frontend/src/audio/pitch.ts`) built red → green → refactor. The commits and test output are in [TESTING.md › TDD](TESTING.md#tdd-pitch-grading-utilities).
 - **Unit:** auth middleware, error handler, form validation and API error mapping, each tested on its own.

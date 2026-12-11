@@ -1,6 +1,6 @@
 # Testing beatBound
 
-beatBound has **382 automated tests** in 45 files: 219 in the backend (18 files) and 163 in the frontend (27 files). They need no database, no `.env` file and no network, and they run on every pull request to `main` (GitHub Actions, `.github/workflows/ci-testing.yml`) together with ESLint, Prettier and the frontend build.
+beatBound has **382 automated tests** in 45 files: 219 in the backend (18 files) and 163 in the frontend (27 files). They need no database, no `.env` file and no network, and they run on every pull request to `main` (GitHub Actions, `.github/workflows/ci-testing.yml`) together with ESLint, Prettier and the frontend build. Two Playwright end-to-end tests run separately ([below](#end-to-end-tests-playwright)); they are not part of `npm test` or the counts above.
 
 ## Tools
 
@@ -10,6 +10,7 @@ beatBound has **382 automated tests** in 45 files: 219 in the backend (18 files)
 | [Supertest](https://github.com/ladjs/supertest)                                                                                                                                                     | Backend system tests: real HTTP requests to the Express `app` (`src/app.js`) without opening a port                           |
 | [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/) + [user-event](https://testing-library.com/docs/user-event/intro/) + [jsdom](https://github.com/jsdom/jsdom) | Frontend UI tests: render pages in a simulated browser, find elements by role, label and text, and type and click like a user |
 | [jest-dom](https://github.com/testing-library/jest-dom)                                                                                                                                             | Readable DOM assertions such as `toBeInTheDocument()` (loaded in `packages/frontend/src/test/setup.ts`)                       |
+| [Playwright](https://playwright.dev/)                                                                                                                                                               | End-to-end tests: real Chromium against the Vite dev server, with every `/api` call answered by `page.route`                  |
 
 ## Running tests
 
@@ -91,6 +92,27 @@ UI tests replace `fetch` with a fake backend (`frontend/src/test/fakeApi.ts`) th
 | `src/components/LookPicker.test.tsx`     | Only unlocked avatars and titles can be chosen                                                                                   | 1     |
 | `src/pages/QuestMap.test.tsx`            | Completed, available and locked worlds                                                                                           | 1     |
 | `src/App.test.tsx`                       | Unknown addresses go to the welcome page                                                                                         | 1     |
+
+## End-to-end tests (Playwright)
+
+Two happy-path tests in `packages/frontend/e2e/happy-path.spec.ts` drive the real frontend in Chromium, the way a user would (labels, buttons and links):
+
+| Test    | Steps                                                                                                                                                                         |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Student | Log in → dashboard → quest map (one world open, one locked) → start the World 1 battle → play one rhythm round (count-in, tap) → the turn is sent → the result screen with XP |
+| Teacher | Log in → dashboard with the classroom → Classes tab → the roster with each student's world and the needs-help flag                                                            |
+
+Run them from the repository root (the first time, download the browser with `npx -w frontend playwright install chromium`):
+
+```bash
+npm run -w frontend e2e
+```
+
+`packages/frontend/playwright.config.ts` starts the Vite dev server on port 3000 (or reuses one that is already running) and runs the tests in Chromium. They take about 15 seconds.
+
+**What is mocked:** every request to `/api/*`. A small helper in the spec answers each `METHOD /api/path` the page calls (login, `/api/auth/me`, levels, reports, classroom, character, battle start and turn; for the teacher, classrooms, the class report and the global leaderboard) with canned JSON, and records any other `/api` request, which fails the test. No backend, Supabase project, `.env` file or test account is used, so nothing is written anywhere. The browser, React app, routing, rendering, the rhythm round's Web Audio timing and tap grading are all real. The student test uses a rhythm world because pitch worlds need a microphone.
+
+**CI:** `.github/workflows/ci-testing.yml` installs Chromium and runs `npm run -w frontend e2e` after `npm test`. The tests passed 10 out of 10 runs in a row locally (`--repeat-each=5`), and CI retries a failed test once.
 
 ## TDD: pitch grading utilities
 
@@ -223,7 +245,7 @@ None are needed:
 ## Limitations and future tests
 
 - **Database rules aren't tested.** The RLS policies and SQL functions (`create_classroom`, `record_level_attempt`, `start_battle`, `submit_battle_turn`, `set_battle_status`, `link_parent_to_student`) run only in Postgres, and the tests mock them. The system tests prove the API sends the right arguments and handles each error, not that the SQL computes damage, XP or unlocks correctly. Future: run them against a local Supabase (`npx supabase start`) or write pgTAP tests.
-- **No real-browser end-to-end tests.** jsdom doesn't do layout, CSS or real cookies, so the httpOnly cookie flow is only checked by `credentials: "include"` and the backend tests. Future: Playwright against the running frontend and backend.
+- **End-to-end tests mock the API.** The Playwright tests run a real browser but answer every `/api` call themselves, so the httpOnly cookie flow and the frontend and backend together are only checked by `credentials: "include"`, the backend tests and manual checks on the deployed site. Future: run Playwright against the backend and a local Supabase (`npx supabase start`).
 - **Audio input isn't tested.** The pitch math is covered, but not microphone capture or pitch detection. Future: feed fake audio streams (recorded or generated tones) into the detector.
 - **Not every endpoint has a system test yet:** sign-up/login/refresh, the classroom roster (covered indirectly by the class report and leaderboards), levels, and battle start/pause/resume/abandon/history. The battle screen's UI tests cover the frontend side of those flows, and the same `fakeSupabase.js` helper can cover the routes.
-- **CI runs the tests**, but not against a real database or browser; the database functions were checked by hand on a local PostgreSQL copy of all migrations when they changed.
+- **CI runs the tests**, but not against a real database (the E2E tests use a real browser with a mocked API); the database functions were checked by hand on a local PostgreSQL copy of all migrations when they changed.
