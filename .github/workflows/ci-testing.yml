@@ -24,3 +24,6 @@ jobs:
       - run: npm run -w frontend lint
       - run: npm run -w frontend build
       - run: npm test
+      # E2E happy paths (Playwright, all /api calls mocked): about 30 s.
+      - run: npx -w frontend playwright install --with-deps chromium
+      - run: npm run -w frontend e2e
